@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Five-Minute Verification Routine – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html">Homework</a><a href="../resources.html" class="on">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../resources.html">← Resources</a><span>Download: <a href="ISYE504_Handout_Five_Minute_Verification_Routine.md" download>Markdown</a> · <a href="ISYE504_Handout_Five_Minute_Verification_Routine.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="the-five-minute-verification-routine">The Five-Minute Verification Routine</h1>
+<p><em>This handout was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<h3 id="five-checks-in-this-order-on-every-model-before-you-believe-it.">Five checks, in this order, on every model before you believe it.</h3>
+<blockquote>
+<p><strong>Objective.</strong> Catch the errors that leave you holding a model that <em>runs</em> and is <em>wrong</em> — yours, an AI’s, or a colleague’s spreadsheet.</p>
+</blockquote>
+<hr />
+<h2 id="why">Why</h2>
+<p>A solver will hand you the optimal solution to the wrong model and never mention that anything is off. An AI tool will hand you a model that reads beautifully and is missing a constraint. The errors that matter here are not typos: a constraint dropped, an objective flipped, an index that doesn’t line up with the data, an infeasibility “fixed” by deleting the constraint that caused it, a formula used outside the assumptions it was derived under. Every one of them returns a number, and the number looks like a number.</p>
+<p>So you check. Not by re-deriving anything — by running five cheap tests aimed squarely at those five failures. The examples below all use the Week 1 Carpenter’s Dilemma.</p>
+<hr />
+<h2 id="the-routine">The routine</h2>
+<h3 id="units">1. Units</h3>
+<p>Read each constraint term by term and say the units out loud. They have to agree.</p>
+<blockquote>
+<p><em>board-feet per table × tables + board-feet per chair × chairs ≤ board-feet available.</em> Consistent.</p>
+</blockquote>
+<p><strong>What this catches.</strong> Transcription slips, “helpful” AI rewrites, and any place a per-unit figure got used as a total. You can’t add hours to dollars.</p>
+<h3 id="variable-definitions">2. Variable definitions</h3>
+<p>Write out what every variable means in words. Then read the objective and each constraint again, asking one question: does it still mean that here?</p>
+<blockquote>
+<p><em>T = oak tables <strong>produced</strong> next week</em>, whole tables — not “tables,” and not <em>sold</em>.</p>
+</blockquote>
+<p><strong>What this catches.</strong> A variable that quietly changes meaning between lines: produced in one place and sold in another, weekly in one and annual in the next, a quantity where you meant a rate. Nobody spots this by reading for sense. You have to go looking for it.</p>
+<h3 id="constraint-count">3. Constraint count</h3>
+<p>List your constraints in English first. Count them. Count the ones in the model. The two numbers have to match.</p>
+<blockquote>
+<p><em>Lumber, labor, four chairs per table, whole units, nothing negative → five. The model has five.</em></p>
+</blockquote>
+<p><strong>What this catches.</strong> A <strong>missing</strong> constraint, which is the mistake AI makes most often and the only error on this list you cannot find by reading. A constraint that isn’t there looks like nothing at all until you count against a list you wrote yourself.</p>
+<h3 id="tiny-instance">4. Tiny instance</h3>
+<p>Shrink the problem until it’s small enough to check in your head. Two products, not forty. One week, not twelve. Work out one plan you know is legal, then confirm the model agrees it’s legal and reports an optimum at least as good.</p>
+<blockquote>
+<p><em>One table forces four chairs: 40 board-feet, 13 hours, $220 profit. The model reports $660, which is better. Consistent.</em></p>
+</blockquote>
+<p><strong>What this catches.</strong> Sign errors, inequalities pointing the wrong way, off-by-one indexing, an objective aimed the wrong direction. If the model calls your hand-checked plan infeasible, trust the arithmetic and suspect the model.</p>
+<h3 id="perturb-one-input">5. Perturb one input</h3>
+<p>Change one number and check that the answer moves the way it obviously should. More labor available, and profit goes up or stays put, never down. A more expensive input, and total cost goes up or stays put. One change at a time — two at once tell you nothing.</p>
+<blockquote>
+<p><em>Ten more labor hours: $660 → $810. Fifty more board-feet: still $660. Lumber was never the binding limit, and now you know that too.</em></p>
+</blockquote>
+<p><strong>What this catches.</strong> Flipped objectives and constraints attached to the wrong variable. It is also the check that most often turns up the insight the manager actually wanted.</p>
+<hr />
+<h2 id="limits">Limits</h2>
+<p>The routine says nothing about whether this is the <em>right kind</em> of model for the decision in front of you. It also says nothing about your data: a model can pass all five checks and still rest on a number somebody guessed in a meeting in 2019. Where your parameters came from is part of your formulation, and in this course you’re expected to say so.</p>
+<hr />
+<p><em>ISYE 504, Fall 2026 · Northern Illinois University · Dr. Ziteng Wang</em></p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

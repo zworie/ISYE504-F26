@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optional supplemental practice – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../../index.html">Home</a><a href="../../../weeks.html" class="on">Weeks</a><a href="../../../homework.html">Homework</a><a href="../../../resources.html">Resources</a><a href="../../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk04_Supplement_Practice.md" download>Markdown</a> · <a href="ISYE504_Wk04_Supplement_Practice.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
+<h2 id="week-4-supplemental-practice-linear-programs-that-do-not-look-linear">Week 4 Supplemental Practice — Linear Programs That Do Not Look Linear</h2>
+<p>Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</p>
+<p><em>This assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><strong>Learning objective.</strong> Write a ratio requirement and a multi-month cash balance as linear constraints, solve them, and check the translation.</p>
+<p><strong>Status.</strong> Optional and ungraded. These two problems accompany the supplemental reading <em>Four Linear Programs That Do Not Look Linear</em> (<code>ISYE504_Wk04_Supplement_Advanced_LP_Models.md</code>) and its lab. Neither the reading nor these problems is assessed in homework or exams.</p>
+<hr />
+<h3 id="working-the-problems">Working the problems</h3>
+<ol type="1">
+<li><strong>Use the starter notebook</strong>, <code>ISYE504_Wk04_Supplement_Practice_Starter.ipynb</code>. It carries the setup cells, the model files and a cell for each part.</li>
+<li>In <code>waterman.mod</code> and <code>maple.mod</code>, <strong>edit only the lines marked <code># TODO</code></strong>; Problem 1(c) calls for two further model files. Neither <code>.dat</code> file is edited.</li>
+<li><strong>Print <code>solve_result</code> first</strong> on every solve.</li>
+<li><strong>Show the step</strong> between each requirement as stated and its linear form.</li>
+</ol>
+<p><strong>AI use.</strong> Permitted. The supplemental reading, §6, names the ways AI tools most often go wrong on these translations; Problems 1(d) and 2(d) are built on them.</p>
+<hr />
+<p><em>The companies and data are constructed for this course.</em></p>
+<h2 id="problem-1-two-requirements-stated-as-ratios">Problem 1 · Two requirements stated as ratios</h2>
+<p><em>Topic: ratio constraints and their denominators. Supplemental reading, §3.</em></p>
+<p>Waterman Pump needs <strong>8,000 good impellers</strong> next month. Defective impellers are scrapped on receipt, so Waterman must buy more than 8,000. Four suppliers can provide them:</p>
+<table>
+<thead>
+<tr>
+<th>Supplier</th>
+<th>Price ($/unit)</th>
+<th>Capacity (units/month)</th>
+<th>Defect rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>North</td>
+<td>5.20</td>
+<td>5,000</td>
+<td>0.8%</td>
+</tr>
+<tr>
+<td>Prairie</td>
+<td>4.60</td>
+<td>4,000</td>
+<td>2.0%</td>
+</tr>
+<tr>
+<td>River</td>
+<td>4.10</td>
+<td>6,000</td>
+<td>3.5%</td>
+</tr>
+<tr>
+<td>Summit</td>
+<td>4.85</td>
+<td>3,000</td>
+<td>1.2%</td>
+</tr>
+</tbody>
+</table>
+<p>Purchasing must meet two policies in addition to the 8,000 good units:</p>
+<ul>
+<li><strong>Quality.</strong> The blended defect rate of all impellers received must not exceed <strong>1.8%</strong>.</li>
+<li><strong>Supply risk.</strong> No single supplier may provide more than <strong>40% of all impellers received</strong>.</li>
+</ul>
+<p><strong>The formulation, as far as it is given.</strong> Let <span class="math inline">\(S\)</span> be the suppliers. Data: <span class="math inline">\(c_s\)</span>, <span class="math inline">\(k_s\)</span> and <span class="math inline">\(\delta_s\)</span> are the price, capacity and defect rate of supplier <span class="math inline">\(s\)</span>; <span class="math inline">\(n = 8{,}000\)</span> is the number of good units required; <span class="math inline">\(q = 0.018\)</span> is the defect-rate target; <span class="math inline">\(h = 0.40\)</span> is the largest share allowed from one supplier. Decision: <span class="math inline">\(x_s\)</span> = impellers bought from supplier <span class="math inline">\(s\)</span>.</p>
+<p><span class="math display">\[
+\min \; \sum_{s \in S} c_s\, x_s
+\qquad \text{s.t.} \qquad
+\sum_{s \in S} (1-\delta_s)\, x_s \ge n, \qquad 0 \le x_s \le k_s \;\; \text{for all } s \in S,
+\]</span></p>
+<p>plus the two policies, which are Problem 1’s work.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(S\)</span></td>
+<td><code>SUPPLIERS</code></td>
+<td>index set</td>
+</tr>
+<tr>
+<td><span class="math inline">\(c_s\)</span>, <span class="math inline">\(k_s\)</span>, <span class="math inline">\(\delta_s\)</span></td>
+<td><code>price</code>, <code>cap</code>, <code>defect</code></td>
+<td>$ per unit, units per month, fraction defective</td>
+</tr>
+<tr>
+<td><span class="math inline">\(n\)</span>, <span class="math inline">\(q\)</span>, <span class="math inline">\(h\)</span></td>
+<td><code>need</code>, <code>target</code>, <code>share_max</code></td>
+<td>good units, defect-rate target, largest share</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_s\)</span></td>
+<td><code>Buy</code></td>
+<td>units bought from supplier <span class="math inline">\(s\)</span></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>Cost</code>, <code>GoodUnits</code>, <code>Quality</code>, <code>Share</code></td>
+<td>the objective and the constraints</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a)</strong> Write each policy first as the ratio it is stated as, and then as a <strong>linear</strong> constraint in the symbols above, showing the step between the two. For each, state in words what the denominator is.</p>
+<p><strong>(b)</strong> Add both constraints to <code>waterman.mod</code>, named <code>Quality</code> and <code>Share</code>, and solve. Report the solve status, the monthly cost, the purchase from each supplier, the total units received, the blended defect rate and the largest single-supplier share.</p>
+<p><strong>(c)</strong> Re-solve twice more: with neither policy, and with the quality policy only. Report the cost of each, and state what the quality policy costs Waterman per month and what the supply-risk policy costs on top of it.</p>
+<p><strong>(d)</strong> A colleague wrote the two policies as</p>
+<pre><code>subject to Quality:
+    sum {s in SUPPLIERS} defect[s] * Buy[s] &lt;= target * need;
+
+subject to Share {s in SUPPLIERS}:
+    Buy[s] &lt;= share_max * need;</code></pre>
+<p>and reports a cost of $38,219.81. State what each of the colleague’s constraints actually requires, whether the colleague’s plan violates either of Waterman’s stated policies, and what the error costs.</p>
+<hr />
+<h2 id="problem-2-a-cash-plan-across-six-months">Problem 2 · A cash plan across six months</h2>
+<p><em>Topic: multi-period balances and timing. Supplemental reading, §4.</em></p>
+<p>Maple Park Machine forecasts its net operating cash flow for July through December, in thousands of dollars:</p>
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th>Jul</th>
+<th>Aug</th>
+<th>Sep</th>
+<th>Oct</th>
+<th>Nov</th>
+<th>Dec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(t\)</span></td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Net cash flow ($000)</td>
+<td>−45</td>
+<td>−70</td>
+<td>+25</td>
+<td>−40</td>
+<td>+60</td>
+<td>+110</td>
+</tr>
+</tbody>
+</table>
+<p>The company starts July with $30,000 and must hold at least $15,000 at the end of every month. It can:</p>
+<ul>
+<li>draw on a <strong>credit line</strong>, up to $60,000 in any month, repaid with <strong>1.4%</strong> interest the following month;</li>
+<li>take a <strong>two-month note</strong>, up to $50,000 in any month from July through October, repaid with <strong>2.4%</strong> interest two months later;</li>
+<li>hold its month-end balance in a <strong>money-market account</strong> that earns <strong>0.4%</strong> and is available the following month. The opening $30,000 is not a month-end balance and earns nothing in July.</li>
+</ul>
+<p>The objective is to end December with as much cash as possible, with all borrowing repaid.</p>
+<p><strong>The formulation, as far as it is given.</strong> Data: <span class="math inline">\(f_t\)</span>, <span class="math inline">\(s_0\)</span>, <span class="math inline">\(m\)</span>, <span class="math inline">\(r^L\)</span>, <span class="math inline">\(\bar b\)</span>, <span class="math inline">\(r^N\)</span>, <span class="math inline">\(\bar n\)</span>, <span class="math inline">\(r^I\)</span> as in the supplemental reading, §4.2. Decisions: <span class="math inline">\(b_t\)</span> (line drawn in month <span class="math inline">\(t\)</span>), <span class="math inline">\(n_t\)</span> (note taken in month <span class="math inline">\(t\)</span>), <span class="math inline">\(y_t\)</span> (cash at the end of month <span class="math inline">\(t\)</span>).</p>
+<p><span class="math display">\[
+\max \; y_6 \qquad \text{s.t.} \qquad
+y_t \ge m, \quad 0 \le b_t \le \bar b, \quad 0 \le n_t \le \bar n, \quad b_6 = 0, \quad n_5 = n_6 = 0,
+\]</span></p>
+<p>plus a cash balance for each month, which is Problem 2’s work. The AMPL names are those of the Hinckley model in the supplemental reading (<code>Line</code>, <code>Note</code>, <code>Cash</code>, <code>flow</code>, <code>start_cash</code>, <code>line_rate</code>, <code>note_rate</code>, <code>invest_rate</code>, …).</p>
+<p><strong>(a)</strong> Write the cash balance for a general month <span class="math inline">\(t\)</span> in symbols. State what the balance for month 1 becomes, and which terms vanish in months 1 and 2 and why.</p>
+<p><strong>(b)</strong> Write the balance in <code>maple.mod</code> as the constraint family <code>Balance</code>, and solve. Report the solve status, the cash at the end of December, and the line draw, the note and the month-end cash in each month.</p>
+<p><strong>(c)</strong> Maple Park takes a $1 note in September. Reading only your <code>Balance</code> constraint, state the month in which it is repaid and the amount repaid, and identify the term of the constraint that says so.</p>
+<p><strong>(d)</strong> A colleague asked an AI tool to write the same model. The tool’s <code>Balance</code> constraint is</p>
+<pre><code>subject to Balance {t in MONTHS}:
+    Cash[t] = (if t = 1 then start_cash else (1 + invest_rate) * Cash[t-1])
+            + flow[t] + Line[t] + Note[t]
+            - (if t &gt; 1 then (1 + line_rate) * Line[t-1] else 0)
+            - (if t &gt; 3 then (1 + note_rate) * Note[t-3] else 0);</code></pre>
+<p>and the tool reported that Maple Park can end December with $117,857.20. Identify the error. Then, using the tool’s model — the cell is provided — report its schedule, and state <strong>which borrowing is never repaid within the six months</strong>, how much, and why the tool’s model reports more cash than yours. Name the check that would have caught the error before anyone read the ending cash.</p>
+<hr />
+<hr />
+<p><em>ISYE 504, Fall 2026 · Northern Illinois University · Dr. Ziteng Wang</em></p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

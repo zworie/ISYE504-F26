@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 6: Network models – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html" class="on">Homework</a><a href="../resources.html">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../homework.html">← Homework</a><span>Download: <a href="ISYE504_HW6.md" download>Markdown</a> · <a href="ISYE504_HW6.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
+<h2 id="homework-6-network-models-weeks-7-and-8">Homework 6 — Network Models (Weeks 7 and 8)</h2>
+<p>Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</p>
+<p><em>This assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><strong>Learning objective.</strong> Formulate a distribution problem as a network of nodes and arcs, write its flow-conservation equations and arc capacities, solve it in AMPL with one model file, read the plan node by node, and judge what a capacity costs; then solve shortest-path and maximum-flow problems directly with <code>networkx</code>, and read a minimum cut as a bottleneck.</p>
+<hr />
+<h3 id="what-is-different-about-this-assignment">What is different about this assignment</h3>
+<p>Homework 4 graded integer formulation on paper and Homework 5 graded reading solver output. This set covers both network weeks. Problems 1 and 3 grade the Week 7 material: <strong>writing the network down</strong> (nodes, arcs, net demands, flow-conservation equations and capacities) and <strong>writing it as an AMPL data file</strong> that the Week 7 <code>network.mod</code> solves unchanged. Problem 2 grades the Week 8 material: shortest path and maximum flow, solved with <code>networkx</code> and no AMPL. Every number you report must be one your notebook printed.</p>
+<p>The set is issued in Week 7 and spans both network weeks: Problems 1 and 3 can be completed after the Week 7 lab, and Problem 2 after the Week 8 lab. The due date was posted in the course LMS. This is the last homework before the midterm.</p>
+<hr />
+<h3 id="ai-use">AI use</h3>
+<p><strong>Permitted, and you must disclose it</strong> per the syllabus policy — name the tool and model and include a sharable link to the complete chat and prompt history. A statement that you used none is also a disclosure, and is fine.</p>
+<p>Problem 3 audits an AI-written model that passes the check the Week 7 lab taught. Whatever a tool tells you, the evidence graded on this set is <strong>your notebook’s output</strong> and your reasoning from it.</p>
+<p>You remain responsible for everything you submit and you must be able to defend it in office hours without your notes.</p>
+<hr />
+<h3 id="instructions-read-before-you-start">Instructions — read before you start</h3>
+<ol type="1">
+<li><strong>Use the starter notebook</strong>, <code>ISYE504_HW6_Starter.ipynb</code>. It carries the setup cells, <code>network.mod</code> exactly as in the Week 7 notes §2.4 and lab, the node-account cell from the lab, and a cell for each part. <strong>Do not edit <code>network.mod</code>.</strong> Problem 2 needs only <code>networkx</code>.</li>
+<li><strong>Write formulations in algebraic symbols</strong> (single letters with subscripts), and data files with the AMPL names. Each problem gives the symbol for each node.</li>
+<li><strong>Print <code>solve_result</code> first</strong> on every AMPL solve, and read the plan only if it is <code>solved</code>.</li>
+<li><strong>Report answers in the result cells</strong> provided. The numbers there must be the numbers your notebook produced.</li>
+<li><strong>Submit the notebook</strong> — a shared link or an uploaded <code>.ipynb</code>. Run <strong>Runtime → Restart and run all</strong> first and confirm it runs clean on a fresh runtime. Every solve takes under a second.</li>
+<li><strong>100 points</strong>: Problem 1, 40; Problem 2, 35; Problem 3, 25. About 90 minutes across the two weeks. Due date posted in the course LMS.</li>
+</ol>
+<hr />
+<h2 id="problem-1-hampshire-packaging-two-plants-two-cross-docks-40-points">Problem 1 · Hampshire Packaging: two plants, two cross-docks (40 points)</h2>
+<p><em>Topic: transshipment, flow conservation, the dummy sink, reading a plan node by node, minimum-cost flow with lane limits. Week 7 notes §§2–4 and §6; Week 7 lab Part 2.</em></p>
+<p>Hampshire Packaging makes corrugated shipping cases at two plants and supplies five customers. Freight moves directly from a plant to a customer on three lanes; everything else passes through one of two cross-docks, at Huntley and at Bolingbrook. Trucks also run from Huntley to Bolingbrook. Quantities are in pallets per week and costs in dollars per pallet.</p>
+<p><em>The company and its data are constructed for this assignment.</em></p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Symbol</th>
+<th>AMPL name</th>
+<th>Supply</th>
+<th>Demand</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hampshire plant</td>
+<td><span class="math inline">\(H\)</span></td>
+<td><code>Hampshire</code></td>
+<td>450</td>
+<td></td>
+</tr>
+<tr>
+<td>Sandwich plant</td>
+<td><span class="math inline">\(S\)</span></td>
+<td><code>Sandwich</code></td>
+<td>400</td>
+<td></td>
+</tr>
+<tr>
+<td>Huntley cross-dock</td>
+<td><span class="math inline">\(U\)</span></td>
+<td><code>Huntley</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Bolingbrook cross-dock</td>
+<td><span class="math inline">\(B\)</span></td>
+<td><code>Bolingbrook</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Rockford customer</td>
+<td><span class="math inline">\(R\)</span></td>
+<td><code>Rockford</code></td>
+<td></td>
+<td>150</td>
+</tr>
+<tr>
+<td>Elgin customer</td>
+<td><span class="math inline">\(E\)</span></td>
+<td><code>Elgin</code></td>
+<td></td>
+<td>180</td>
+</tr>
+<tr>
+<td>Schaumburg customer</td>
+<td><span class="math inline">\(M\)</span></td>
+<td><code>Schaumburg</code></td>
+<td></td>
+<td>160</td>
+</tr>
+<tr>
+<td>Naperville customer</td>
+<td><span class="math inline">\(N\)</span></td>
+<td><code>Naperville</code></td>
+<td></td>
+<td>140</td>
+</tr>
+<tr>
+<td>Joliet customer</td>
+<td><span class="math inline">\(J\)</span></td>
+<td><code>Joliet</code></td>
+<td></td>
+<td>120</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Arc</th>
+<th>$/pallet</th>
+<th>Arc</th>
+<th>$/pallet</th>
+<th>Arc</th>
+<th>$/pallet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(H \to U\)</span></td>
+<td>0.40</td>
+<td><span class="math inline">\(U \to R\)</span></td>
+<td>0.90</td>
+<td><span class="math inline">\(B \to M\)</span></td>
+<td>0.80</td>
+</tr>
+<tr>
+<td><span class="math inline">\(H \to B\)</span></td>
+<td>1.10</td>
+<td><span class="math inline">\(U \to E\)</span></td>
+<td>0.40</td>
+<td><span class="math inline">\(B \to N\)</span></td>
+<td>0.30</td>
+</tr>
+<tr>
+<td><span class="math inline">\(S \to U\)</span></td>
+<td>1.20</td>
+<td><span class="math inline">\(U \to M\)</span></td>
+<td>0.60</td>
+<td><span class="math inline">\(B \to J\)</span></td>
+<td>0.40</td>
+</tr>
+<tr>
+<td><span class="math inline">\(S \to B\)</span></td>
+<td>0.60</td>
+<td><span class="math inline">\(U \to B\)</span></td>
+<td>0.70</td>
+<td><span class="math inline">\(H \to R\)</span></td>
+<td>1.20</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(S \to N\)</span></td>
+<td>1.00</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(S \to J\)</span></td>
+<td>1.10</td>
+</tr>
+</tbody>
+</table>
+<p>Write <span class="math inline">\(x_{ij}\)</span> for the pallets per week on the arc from node <span class="math inline">\(i\)</span> to node <span class="math inline">\(j\)</span>, so that <span class="math inline">\(x_{HU}\)</span> is the flow from Hampshire to Huntley.</p>
+<p><strong>(a) (7 pts)</strong> Classify each of the nine nodes as a supply, demand or transshipment node and give its net demand <span class="math inline">\(b_k\)</span>. Compare total supply with total demand, and state what must be added to the network before flow conservation can hold at every node (notes §2.3), with its net demand and arcs. Then state how many decision variables and how many conservation equations the completed model has, and why.</p>
+<p><strong>(b) (7 pts)</strong> Write the conservation equations for <strong>Huntley</strong>, <strong>Bolingbrook</strong> and <strong>Schaumburg</strong> in full, in symbols, in the form <em>flow in − flow out = net demand</em> (notes §2.1). Then state in words what the Bolingbrook equation requires.</p>
+<p><strong>(c) (10 pts)</strong> Complete <code>hampshire.dat</code> in the starter, in the layout of the lab’s <code>elburn.dat</code> and including the dummy sink, and solve it with <code>network.mod</code>. Report the status, the weekly cost, every arc with positive flow, and the node account. Confirm with <code>num_instances()</code> that the counts match your answer to (a).</p>
+<p><strong>(d) (6 pts)</strong> From the plan: (i) which plant has unused capacity, and how much? Read the answer from the dummy sink’s arcs. (ii) How many pallets pass through each cross-dock, and to whom do they go? (iii) The arc <span class="math inline">\(U \to B\)</span> carries nothing. Explain why, using the costs of the routes into Bolingbrook.</p>
+<p><strong>(e) (10 pts)</strong> Two lanes now have weekly limits: Hampshire → Huntley can carry at most <strong>250</strong> pallets (the cross-dock’s inbound door appointments), and Bolingbrook → Naperville at most <strong>90</strong> (one carrier). Write the limits in a second data file, <code>hampshire_limits.dat</code>, read after <code>hampshire.dat</code> as in the Week 7 lab (<code>hampshire.dat</code> itself stays unchanged; Problem 3 uses it), and re-solve. Report (i) the status, the weekly cost and its increase over (c); (ii) which limits are full; (iii) how the supply of Schaumburg and of Naperville changed, and why each change was the cheapest response; (iv) how much capacity each plant now leaves unused.</p>
+<hr />
+<h2 id="problem-2-leland-fire-protection-district-a-route-and-an-evacuation-35-points">Problem 2 · Leland Fire Protection District: a route and an evacuation (35 points)</h2>
+<p><em>Topic: shortest path and maximum flow, solved with <code>networkx</code>; the bottleneck; the link to minimum-cost flow. Week 8 notes §§1–5; Week 8 lab.</em></p>
+<p><em>The district, the streets and the fairgrounds are constructed for this assignment.</em></p>
+<p><strong>The route.</strong> An ambulance leaves the district station for the hospital. The dispatch plan lists every street segment in the direction an ambulance may drive it, with the usual driving time in minutes. Several segments are one-way.</p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Minutes</th>
+<th>Segment</th>
+<th>Minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Station → N1</td>
+<td>4</td>
+<td>N3 → Hospital</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Station → N2</td>
+<td>3</td>
+<td>N3 → N5</td>
+<td>2</td>
+</tr>
+<tr>
+<td>N2 → N1</td>
+<td>2</td>
+<td>N4 → N3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>N1 → N3</td>
+<td>5</td>
+<td>N4 → Hospital</td>
+<td>8</td>
+</tr>
+<tr>
+<td>N2 → N4</td>
+<td>7</td>
+<td>N5 → Hospital</td>
+<td>3</td>
+</tr>
+<tr>
+<td>N2 → N5</td>
+<td>12</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The evacuation.</strong> The grandstand at the district’s Riverbend Fairgrounds empties through four plazas to a single exit gate. During an evacuation every walkway is used in one direction only, with the capacity shown in people per minute.</p>
+<table>
+<thead>
+<tr>
+<th>Walkway</th>
+<th>People/min</th>
+<th>Walkway</th>
+<th>People/min</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grandstand → G1</td>
+<td>300</td>
+<td>G2 → G4</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Grandstand → G2</td>
+<td>200</td>
+<td>G2 → G3</td>
+<td>60</td>
+</tr>
+<tr>
+<td>G1 → G3</td>
+<td>150</td>
+<td>G3 → Exit</td>
+<td>250</td>
+</tr>
+<tr>
+<td>G1 → G4</td>
+<td>120</td>
+<td>G4 → Exit</td>
+<td>250</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a) (12 pts)</strong> Build the street network in <code>networkx</code> and find the quickest route from Station to Hospital and its time. State which graph type you used and why, and report the quickest time from Station to every intersection.</p>
+<p><strong>(b) (15 pts)</strong> Build the evacuation network. Report (i) the maximum evacuation rate; (ii) the bottleneck walkways reported by <code>nx.minimum_cut</code>, and confirm that their capacities add to the rate; (iii) which single walkway, widened by 50 people per minute, raises the rate most, and by how much. Explain in one or two sentences why widening the narrowest walkway, G2 → G3, is or is not the answer.</p>
+<p><strong>(c) (8 pts)</strong> (i) Give the net demands <span class="math inline">\(b_k\)</span> that make part (a) a minimum-cost flow problem in the form of Week 7. (ii) The fire marshal adds a rule that no more than 200 people per minute may pass through plaza G4. Explain why <code>nx.maximum_flow</code> cannot take this rule as written, and how the LP of Week 8 notes §3 would include it.</p>
+<hr />
+<h2 id="problem-3-part-c-trap-an-ai-model-that-passes-the-count-25-points">Problem 3 · Part C Trap — an AI model that passes the count (25 points)</h2>
+<p><em>Topic: auditing a network model against flow conservation. Week 7 notes §2.2 and §6; Week 7 lab Part 3.</em></p>
+<p>A colleague asked an AI tool to write the Hampshire model of Problem 1 “with a separate constraint for each kind of node, so the operations team can read it.” The reply, and its model, are below. The model is already in the starter as <code>ai_hampshire.mod</code>; it solves with your <code>hampshire.dat</code> from Problem 1 after one extra line of data, <code>set HUBS := Huntley Bolingbrook;</code>, which the starter adds for you.</p>
+<p><em>This exchange is constructed for the assignment. It is representative of what such tools can produce, but it is not a transcript of a specific product.</em></p>
+<blockquote>
+<p><strong>Assistant:</strong> Here is a readable version with one constraint family per node type. Plants ship no more than they make; customers receive at least what they order; and at each cross-dock, nothing is held overnight, so <strong>everything that arrives must leave</strong>. There is exactly one constraint for every node, which you can confirm with <code>num_instances()</code>. Solved, it returns a weekly freight cost of <strong>$393</strong>, which is <strong>47% below</strong> the plan you had before, because the cross-docks now consolidate freight more efficiently.</p>
+<pre><code>set HUBS within NODES;
+
+subject to Plants {k in NODES diff HUBS: netdemand[k] &lt; 0}:
+    sum {(k,j) in ARCS} Ship[k,j] &lt;= -netdemand[k];
+
+subject to Customers {k in NODES: netdemand[k] &gt; 0}:
+    sum {(i,k) in ARCS} Ship[i,k] &gt;= netdemand[k];
+
+subject to Hubs {k in HUBS}:
+    sum {(i,k) in ARCS} Ship[i,k] &lt;= sum {(k,j) in ARCS} Ship[k,j];</code></pre>
+</blockquote>
+<p><strong>(a) (6 pts)</strong> Apply the count check of Week 7 notes §6. How many constraints does the AI model build, how many nodes are there, and what does the check conclude? State what this shows about the count check.</p>
+<p><strong>(b) (9 pts)</strong> Solve the AI model and run the node account on its plan. Report how many pallets each plant ships and what each cross-dock receives and ships. Identify the constraint that is wrong, state what flow conservation requires at a cross-dock, and explain how the English phrase “everything that arrives must leave” was turned into the wrong inequality.</p>
+<p><strong>(c) (4 pts)</strong> Write the <code>Hubs</code> constraint as flow conservation. Re-solve and confirm the cost from Problem 1(c). Then state, in one sentence, why the single <code>Conserve</code> equation of <code>network.mod</code> would have prevented this error.</p>
+<p><strong>(d) (6 pts)</strong> In <strong>no more than three sentences</strong> to Hampshire’s operations manager, explain what the $393 plan would have done if dispatched, why the solver reported it without complaint, and which check found the error.</p>
+<hr />
+<h3 id="before-you-submit">Before you submit</h3>
+<ol type="1">
+<li><strong>Status before numbers</strong> on every solve.</li>
+<li><strong>Symbols in formulations, AMPL names in code.</strong></li>
+<li><strong>Node accounts</strong> for every plan you report in Problems 1 and 3.</li>
+<li><strong>Restart and run all</strong> on a fresh runtime, top to bottom, clean.</li>
+</ol>
+<p><strong>AI disclosure.</strong> The last cell of the notebook is a disclosure template. Name every tool and model you used and link to the complete chat history, or state that you used none.</p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading and editing the course notes (.md files) – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html">Homework</a><a href="../resources.html" class="on">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../resources.html">← Resources</a><span>Download: <a href="ISYE504_Handout_Reading_Course_Notes_Markdown.md" download>Markdown</a> · <a href="ISYE504_Handout_Reading_Course_Notes_Markdown.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="reading-and-editing-the-course-notes-.md-files">Reading and Editing the Course Notes (<code>.md</code> Files)</h1>
+<p><em>This handout was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<blockquote>
+<p><strong>Learning objective.</strong> Open, read, and — if you want to — edit the course’s Markdown (<code>.md</code>) files, with the mathematics rendering properly rather than showing up as raw symbols.</p>
+</blockquote>
+<hr />
+<h2 id="what-a-.md-file-is-and-why-the-notes-come-as-one">What a <code>.md</code> file is, and why the notes come as one</h2>
+<p>Markdown is plain text with a few formatting marks in it. <code># Heading</code>, <code>**bold**</code>, a table drawn with <code>|</code> characters, and mathematics written between dollar signs like <code>$100T + 30C$</code>.</p>
+<p>The advantage is that it is <em>just text</em>: it opens on any machine, weighs nothing, works on a locked-down work laptop, and does not need Word. The catch is that if you open it in Notepad you see the marks instead of the formatting — headings with <code>#</code> in front of them and equations as raw symbols. Nothing is broken. You just need something that renders it.</p>
+<p><strong>Two routes below. Route A takes ten minutes and is all you need. Route B is for people who like tools.</strong></p>
+<hr />
+<h2 id="route-a-read-them-in-chrome-with-markview-recommended-for-everyone">Route A — read them in Chrome with MarkView (recommended for everyone)</h2>
+<p>We recommend this class to use the extension <strong>MarkView</strong>. The reason is simple — it renders the mathematics automatically. There is no math setting to hunt for and switch on, which was the step people used to get stuck on. Install it, allow it to read your files, and every <code>.md</code> file in this course opens cleanly, equations and all.</p>
+<h3 id="step-1.-install-markview">Step 1. Install MarkView</h3>
+<ol type="1">
+<li>Open Chrome and go to the Chrome Web Store, <code>chromewebstore.google.com</code>.</li>
+<li>Search for <strong>MarkView</strong>. The full name is <em>MarkView: Markdown Viewer with Mermaid Diagrams, Math &amp; Export</em>.</li>
+<li>Click <strong>Add to Chrome</strong>, then <strong>Add extension</strong>.</li>
+</ol>
+<h3 id="step-2.-let-it-read-files-from-your-computer">Step 2. Let it read files from your computer</h3>
+<p>Chrome extensions cannot open local files until you allow it. This is the one step people skip, and skipping it is why the file shows up as raw text.</p>
+<ol type="1">
+<li>Go to <code>chrome://extensions</code> (type it into the address bar), or click the puzzle-piece icon in Chrome’s toolbar and pick the Extensions menu.</li>
+<li>Find <strong>MarkView</strong> and click <strong>Details</strong>.</li>
+<li>Turn on <strong>Allow access to file URLs</strong>. It is off by default.</li>
+</ol>
+<h3 id="step-3.-open-a-file">Step 3. Open a file</h3>
+<p>Download a <code>.md</code> file from the course LMS or this repository, then drag it into a Chrome window. Simple as that.</p>
+<blockquote>
+<p>Two tips: - <strong>Ctrl+Shift+L</strong> toggles a table of contents down the side, so you can jump between sections. - <strong>Ctrl+Shift+D</strong> switches between light and dark themes, for reading at 9 pm.</p>
+</blockquote>
+<h3 id="if-it-still-looks-wrong">If it still looks wrong</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw text with <code>#</code> marks</td>
+<td>“Allow access to file URLs” is still off — redo Step 2</td>
+</tr>
+<tr>
+<td>Nothing renders at all</td>
+<td>Another Markdown extension is conflicting; disable the others and retry</td>
+</tr>
+<tr>
+<td>It renders but looks cramped</td>
+<td>Toggle the theme with <strong>Ctrl+Shift+D</strong>, or adjust the font in MarkView’s options</td>
+</tr>
+<tr>
+<td>Any other issue</td>
+<td>Ask AI or contact the instructor for help</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="route-b-read-and-edit-them-in-vs-code-optional-more-capable">Route B — read <em>and edit</em> them in VS Code (optional, more capable)</h2>
+<p>Worth it if you want to take notes inside the course files, or if you end up liking Markdown enough to write your own homework in it. VS Code is free, from Microsoft, and installs on Windows, Mac, and Linux.</p>
+<ol type="1">
+<li>Install <strong>Visual Studio Code</strong> from <code>code.visualstudio.com</code>.</li>
+<li>Open a <code>.md</code> file: <strong>File → Open File</strong>.</li>
+<li>Press <strong>Ctrl+Shift+V</strong> (<strong>Cmd+Shift+V</strong> on a Mac) for a rendered preview beside the source. Edit on the left, watch it render on the right.</li>
+<li>Mathematics renders in the preview with no extra setup. Nothing to configure.</li>
+</ol>
+<p><strong>One caution.</strong> VS Code is a programmer’s tool and it will offer you things you do not need — extensions, source control, a terminal. Ignore all of it. You are using it as a text editor with a preview pane, and that is a perfectly respectable way to use it.</p>
+<p>For advanced ways of using VS Code for Markdown, any AI will give you very good instructions.</p>
+<hr />
+<h2 id="writing-mathematics-yourself">Writing mathematics yourself</h2>
+<p>If you want your homework to render like the notes, write equations between dollar signs. Use one <code>$</code> for math inside a sentence and two <code>$$</code> for an equation on its own line.</p>
+<ul>
+<li><p>Inline: <code>The optimum is $100T + 30C$.</code> renders as <em>The optimum is <span class="math inline">\(100T + 30C\)</span>.</em></p></li>
+<li><p>Display:</p>
+<pre><code>$$\text{maximize } 100T + 30C \quad \text{subject to } 20T + 5C \le 200$$</code></pre>
+<p>renders as <span class="math display">\[\text{maximize } 100T + 30C \quad \text{subject to } 20T + 5C \le 200\]</span></p></li>
+</ul>
+<p>A handful of symbols covers most of what this course needs: <code>\le</code> and <code>\ge</code> for the inequalities, <code>x_1</code> for a subscript, <code>x^2</code> for a superscript, <code>\frac{a}{b}</code> for a fraction, and <code>\sum_{i=1}^{n}</code> for a sum. Anything fancier, look it up — a search for “LaTeX symbol for ___” always finds it.</p>
+<p>If you find it hard to typeset your homework, any of the following options is also acceptable: - Plain text (<code>maximize 100*T + 30*C s.t. 20*T + 5*C &lt;= 200</code>), - Microsoft Word’s equation editor, or - a clear photo of neat handwriting.</p>
+<hr />
+<p><em>ISYE 504, Fall 2026 · Northern Illinois University · Dr. Ziteng Wang</em></p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

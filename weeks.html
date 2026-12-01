@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weeks – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="index.html">Home</a><a href="weeks.html" class="on">Weeks</a><a href="homework.html">Homework</a><a href="resources.html">Resources</a><a href="project/ISYE504_Project_Requirements.html">Project</a><a href="syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+<section class="hero"><div class="wrap"><h1>Weeks</h1><p>Each content week has one set of lecture notes, written to be read on its own, and usually a lab notebook. Notes open as web pages with a PDF beside them; notebooks open in Google Colab.</p></div></section>
+<main class="wrap has-hero">
+<section class="module" id="w1">
+  <header><span class="n">1</span><div><h2>Course overview and the OR mindset</h2>
+  <p>What operations research is, the parts of an optimization model in a verbal problem, and how the course runs.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week01/ISYE504_Wk01_Notes_Course_Overview_and_OR_Mindset.html">Lecture notes</a> <a class="alt" href="lectures/Week01/ISYE504_Wk01_Notes_Course_Overview_and_OR_Mindset.pdf" download>PDF</a></li><li><a href="lectures/Week01/ISYE504_Wk01_Slides_Course_Overview.pdf">Slides: course overview</a> <span class="tag">PDF</span></li></ul></div><div><h3>Labs <em>open in Colab</em></h3><ul><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week01/ISYE504_Wk01_Lab_Setup_and_First_Model.ipynb" target="_blank" rel="noopener">Optional exercise: the Carpenter’s Dilemma in Colab</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week01/ISYE504_Wk01_Lab_Setup_and_First_Model.ipynb" download>download</a></li></ul></div><div><h3>Also this week</h3><ul><li><a href="handouts/ISYE504_Wk01_Exercise_Carpenters_Dilemma.html">Exercise: the Carpenter’s Dilemma</a> <a class="alt" href="handouts/ISYE504_Wk01_Exercise_Carpenters_Dilemma.pdf" download>PDF</a></li></ul></div></div>
+</section><section class="module" id="w2">
+  <header><span class="n">2</span><div><h2>Introduction to linear optimization models</h2>
+  <p>Translating a verbal decision problem into a linear optimization model, and five standard model families.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week02/ISYE504_Wk02_Notes_Intro_LP_Models.html">Lecture notes</a> <a class="alt" href="lectures/Week02/ISYE504_Wk02_Notes_Intro_LP_Models.pdf" download>PDF</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW1.html">Homework 1</a> <span class="alt2">Formulating linear optimization models</span></li></ul></div></div>
+</section><section class="module" id="w3">
+  <header><span class="n">3</span><div><h2>Writing and solving models in AMPL</h2>
+  <p>A model as an AMPL .mod file and its data as a .dat file, run in Google Colab, and reading the solver’s answer.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week03/ISYE504_Wk03_Notes_AMPL_and_Colab.html">Lecture notes</a> <a class="alt" href="lectures/Week03/ISYE504_Wk03_Notes_AMPL_and_Colab.pdf" download>PDF</a></li></ul></div><div><h3>Labs <em>open in Colab</em></h3><ul><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week03/ISYE504_Wk03_Lab_AMPL_Intro.ipynb" target="_blank" rel="noopener">Lab: AMPL and Colab, from formulation to solution</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week03/ISYE504_Wk03_Lab_AMPL_Intro.ipynb" download>download</a></li><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week03/ISYE504_Wk03_Supplement_Wk02_Models_in_AMPL.ipynb" target="_blank" rel="noopener">Supplement: the other four Week 2 models in AMPL</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week03/ISYE504_Wk03_Supplement_Wk02_Models_in_AMPL.ipynb" download>download</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW2.html">Homework 2</a> <span class="alt2">Solving linear optimization models in AMPL</span></li></ul></div></div>
+</section><section class="module" id="w4">
+  <header><span class="n">4</span><div><h2>Sensitivity analysis</h2>
+  <p>Shadow prices, right-hand-side ranges and objective-coefficient ranges: what each licenses a manager to conclude, and when to re-solve instead.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week04/ISYE504_Wk04_Notes_Sensitivity_Analysis.html">Lecture notes</a> <a class="alt" href="lectures/Week04/ISYE504_Wk04_Notes_Sensitivity_Analysis.pdf" download>PDF</a></li></ul></div><div><h3>Labs <em>open in Colab</em></h3><ul><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week04/ISYE504_Wk04_Lab_Sensitivity_StepByStep.ipynb" target="_blank" rel="noopener">Lab: sensitivity analysis, step by step</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week04/ISYE504_Wk04_Lab_Sensitivity_StepByStep.ipynb" download>download</a></li></ul></div><div><h3>Also this week</h3><ul><li><a href="handouts/ISYE504_Wk04_Exercise_Reading_a_Sensitivity_Report.html">Exercise: reading a sensitivity report</a> <a class="alt" href="handouts/ISYE504_Wk04_Exercise_Reading_a_Sensitivity_Report.pdf" download>PDF</a></li><li><a href="lectures/Week04/supplement/ISYE504_Wk04_Supplement_Advanced_LP_Models.html">Optional supplement: four LPs that do not look linear</a> <a class="alt" href="lectures/Week04/supplement/ISYE504_Wk04_Supplement_Advanced_LP_Models.pdf" download>PDF</a></li><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week04/supplement/ISYE504_Wk04_Supplement_Lab_Advanced_LP_StepByStep.ipynb" target="_blank" rel="noopener">Optional supplemental lab</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week04/supplement/ISYE504_Wk04_Supplement_Lab_Advanced_LP_StepByStep.ipynb" download>download</a></li><li><a href="lectures/Week04/supplement/ISYE504_Wk04_Supplement_Practice.html">Optional supplemental practice</a> <a class="alt" href="lectures/Week04/supplement/ISYE504_Wk04_Supplement_Practice.pdf" download>PDF</a></li><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week04/supplement/ISYE504_Wk04_Supplement_Practice_Starter.ipynb" target="_blank" rel="noopener">Supplemental practice starter</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week04/supplement/ISYE504_Wk04_Supplement_Practice_Starter.ipynb" download>download</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW3.html">Homework 3</a> <span class="alt2">Sensitivity analysis</span></li></ul></div></div>
+</section><section class="module" id="w5">
+  <header><span class="n">5</span><div><h2>Integer optimization models</h2>
+  <p>Whole-number and yes-or-no decisions, logical conditions with binary variables, and five standard integer model families.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week05/ISYE504_Wk05_Notes_Integer_Models.html">Lecture notes</a> <a class="alt" href="lectures/Week05/ISYE504_Wk05_Notes_Integer_Models.pdf" download>PDF</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW4.html">Homework 4</a> <span class="alt2">Integer formulation</span></li></ul></div></div>
+</section><section class="module" id="w6">
+  <header><span class="n">6</span><div><h2>Solving integer models</h2>
+  <p>Why integer models are harder; the incumbent, the bound and the optimality gap; auditing an integer model before acting on it.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week06/ISYE504_Wk06_Notes_Solving_Integer_Models.html">Lecture notes</a> <a class="alt" href="lectures/Week06/ISYE504_Wk06_Notes_Solving_Integer_Models.pdf" download>PDF</a></li></ul></div><div><h3>Labs <em>open in Colab</em></h3><ul><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week06/ISYE504_Wk06_Lab_Gap_Experiment_and_AI_Audit.ipynb" target="_blank" rel="noopener">Lab: the gap experiment and an AI audit</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week06/ISYE504_Wk06_Lab_Gap_Experiment_and_AI_Audit.ipynb" download>download</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW5.html">Homework 5</a> <span class="alt2">Solving integer models</span></li></ul></div></div>
+</section><section class="module" id="w7">
+  <header><span class="n">7</span><div><h2>Networks: transshipment and minimum-cost flow</h2>
+  <p>Distribution problems as networks of nodes and arcs, flow conservation, arc capacities, and solving the result in AMPL.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week07/ISYE504_Wk07_Notes_Intro_Networks.html">Lecture notes</a> <a class="alt" href="lectures/Week07/ISYE504_Wk07_Notes_Intro_Networks.pdf" download>PDF</a></li></ul></div><div><h3>Labs <em>open in Colab</em></h3><ul><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week07/ISYE504_Wk07_Lab_Transshipment_and_MinCost_Flow.ipynb" target="_blank" rel="noopener">Lab: transshipment and minimum-cost flow</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week07/ISYE504_Wk07_Lab_Transshipment_and_MinCost_Flow.ipynb" download>download</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW6.html">Homework 6</a> <span class="alt2">Network models</span></li></ul></div></div>
+</section><section class="module" id="w8">
+  <header><span class="n">8</span><div><h2>Networks: shortest path and maximum flow</h2>
+  <p>Routing as a shortest-path problem and throughput as a maximum-flow problem, solved with networkx; finding the bottleneck.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week08/ISYE504_Wk08_Notes_Shortest_Path_and_Max_Flow.html">Lecture notes</a> <a class="alt" href="lectures/Week08/ISYE504_Wk08_Notes_Shortest_Path_and_Max_Flow.pdf" download>PDF</a></li></ul></div><div><h3>Labs <em>open in Colab</em></h3><ul><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week08/ISYE504_Wk08_Lab_Shortest_Path_and_Max_Flow.ipynb" target="_blank" rel="noopener">Lab: shortest path and maximum flow</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week08/ISYE504_Wk08_Lab_Shortest_Path_and_Max_Flow.ipynb" download>download</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW6.html">Homework 6</a> <span class="alt2">Network models</span></li></ul></div></div>
+</section><section class="module" id="w9">
+  <header><span class="n">9</span><div><h2>Midterm exam (Weeks 2–5)</h2>
+  <p>No new material. The midterm covers LP formulation, AMPL, sensitivity analysis and integer formulation.</p></div></header>
+  <div class="cols"><div><h3>Also this week</h3><ul><li><a href="exam-prep/ISYE504_Midterm_Prep_Guide.html">Midterm prep guide</a> <a class="alt" href="exam-prep/ISYE504_Midterm_Prep_Guide.pdf" download>PDF</a></li></ul></div></div>
+</section><section class="module" id="w10">
+  <header><span class="n">10</span><div><h2>Bayesian modeling</h2>
+  <p>Prior, likelihood and posterior; diagnostic tests and base rates; updating a belief one observation at a time.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week10/ISYE504_Wk10_Notes_Bayesian_Modeling.html">Lecture notes</a> <a class="alt" href="lectures/Week10/ISYE504_Wk10_Notes_Bayesian_Modeling.pdf" download>PDF</a></li></ul></div><div><h3>Labs <em>open in Colab</em></h3><ul><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week10/ISYE504_Wk10_Lab_Posterior_and_Sequential_Update.ipynb" target="_blank" rel="noopener">Lab: posterior updating and a sequential update loop</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week10/ISYE504_Wk10_Lab_Posterior_and_Sequential_Update.ipynb" download>download</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW7.html">Homework 7</a> <span class="alt2">Bayesian updating</span></li></ul></div></div>
+</section><section class="module" id="w11">
+  <header><span class="n">11</span><div><h2>Markov chains</h2>
+  <p>States and transition matrices, n-step behavior, steady state and long-run cost, and absorbing chains.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week11/ISYE504_Wk11_Notes_Markov_Chains.html">Lecture notes</a> <a class="alt" href="lectures/Week11/ISYE504_Wk11_Notes_Markov_Chains.pdf" download>PDF</a></li></ul></div><div><h3>Labs <em>open in Colab</em></h3><ul><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week11/ISYE504_Wk11_Lab_Machine_Condition_Chain.ipynb" target="_blank" rel="noopener">Lab: a machine-condition chain</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week11/ISYE504_Wk11_Lab_Machine_Condition_Chain.ipynb" download>download</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW8.html">Homework 8</a> <span class="alt2">Markov chains</span></li></ul></div></div>
+</section><section class="module" id="w12">
+  <header><span class="n">12</span><div><h2>Markov decision processes</h2>
+  <p>States, actions, transitions and rewards; evaluating a policy by the long-run average reward of the chain it induces.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week12/ISYE504_Wk12_Notes_MDP.html">Lecture notes</a> <a class="alt" href="lectures/Week12/ISYE504_Wk12_Notes_MDP.pdf" download>PDF</a></li></ul></div><div><h3>Labs <em>open in Colab</em></h3><ul><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week12/ISYE504_Wk12_Lab_Printer_MDP.ipynb" target="_blank" rel="noopener">Lab: the 3D printer MDP</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week12/ISYE504_Wk12_Lab_Printer_MDP.ipynb" download>download</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW9.html">Homework 9</a> <span class="alt2">Markov decision processes</span></li></ul></div></div>
+</section><section class="module" id="w13">
+  <header><span class="n">13</span><div><h2>Queuing systems</h2>
+  <p>Arrival and service processes, Little’s Law, utilization, and the M/M/1 performance measures.</p></div></header>
+  <div class="cols"><div><h3>Notes</h3><ul><li><a href="lectures/Week13/ISYE504_Wk13_Notes_Queuing.html">Lecture notes</a> <a class="alt" href="lectures/Week13/ISYE504_Wk13_Notes_Queuing.pdf" download>PDF</a></li><li><a href="lectures/Week13/ISYE504_Wk13_Slides_Waiting_Curve.pdf">Slides: the waiting curve</a> <span class="tag">PDF</span></li></ul></div><div><h3>Labs <em>open in Colab</em></h3><ul><li><a href="https://colab.research.google.com/github/zworie/ISYE504-F26/blob/main/lectures/Week13/ISYE504_Wk13_Lab_LittlesLaw_and_MM1.ipynb" target="_blank" rel="noopener">Lab: Little’s Law and the M/M/1 queue</a> <span class="tag">Colab</span> <a class="alt" href="lectures/Week13/ISYE504_Wk13_Lab_LittlesLaw_and_MM1.ipynb" download>download</a></li><li><a href="lectures/Week13/ISYE504_Wk13_Lab_QC_Log.csv">Lab data (CSV)</a> <span class="tag">CSV</span></li></ul></div><div><h3>Also this week</h3><ul><li><a href="lectures/Week13/ISYE504_Wk13_Reading_TSA_Case.html">Case reading: TSA checkpoint</a> <a class="alt" href="lectures/Week13/ISYE504_Wk13_Reading_TSA_Case.pdf" download>PDF</a></li></ul></div><div><h3>Homework</h3><ul><li><a href="homework/ISYE504_HW10.html">Homework 10</a> <span class="alt2">Queuing</span></li></ul></div></div>
+</section><section class="module plain" id="w14">
+  <header><span class="n">14–15</span><div><h2>Further queuing models; course review</h2>
+  <p>Materials for these weeks are not included in this public edition.</p></div></header>
+  
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

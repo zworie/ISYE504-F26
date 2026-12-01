@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 8: Networks: shortest path and maximum flow – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk08_Notes_Shortest_Path_and_Max_Flow.md" download>Markdown</a> · <a href="ISYE504_Wk08_Notes_Shortest_Path_and_Max_Flow.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-8-network-models-shortest-path-and-maximum-flow">Week 8: Network Models — Shortest Path and Maximum Flow</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> October 12, 2026 | <strong>Reading:</strong> these notes, then the lab notebook.</p>
+<p><strong>Learning objective:</strong> Model a routing problem as a shortest-path problem and a throughput problem as a maximum-flow problem, solve each directly with the <code>networkx</code> library in Colab, identify the bottleneck arcs, check a library’s answer before acting on it, and recognize both problems as special cases of the minimum-cost flow model of Week 7.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. Every figure below was produced with <code>networkx</code>. All companies, capacities and travel times are constructed for this course. Town coordinates are the internal points published in the U.S. Census Bureau’s 2023 Gazetteer for Illinois places; the road links and travel times built on them are a simplification for teaching, not a road map.</em></p>
+<hr />
+<h2 id="shortest-path">1 Shortest path</h2>
+<p>Week 7 wrote every network as a linear program and solved it in AMPL. This week takes up two network problems that occur often enough to have their own fast methods, and solves each directly with the <code>networkx</code> library in Colab: the shortest path in this section, the maximum flow in §2.</p>
+<h3 id="the-situation">1.1 The situation</h3>
+<p>A field engineer based in DeKalb must reach a client in Chicago. Figure 1 shows nineteen towns and 31 roads between them; each road can be driven in either direction. The question is the quickest route.</p>
+<p>The data are constructed from public coordinates. Each town’s position is its internal point in the Census Bureau’s 2023 Gazetteer. The length of each road is taken as 1.2 times the straight-line distance between the two towns, rounded to a tenth of a mile, and each road is assigned a class with an assumed speed: interstate 60 mph, highway 45 mph, arterial 30 mph. The travel time on a road is its length divided by its speed. The lab notebook holds the full road list.</p>
+<p><img src="ISYE504_Wk08_Fig1_DeKalb_Chicago.png" alt="Figure 1. DeKalb to Chicago: the fastest route and the shortest route." /></p>
+<h3 id="how-the-method-works">1.2 How the method works</h3>
+<p>The method <code>networkx</code> uses for this problem is <strong>Dijkstra’s algorithm</strong>. Its idea fits in one paragraph. Starting from DeKalb, it keeps a list of the best travel time found so far to every town. At each step it takes the town with the smallest time that has not yet been settled, declares that time final, and checks whether going through that town improves the time to any of its neighbors. Because every road takes a positive time, the town with the smallest tentative time cannot be reached faster by any other way, so each declaration is safe. Towns are therefore settled in order of their distance from the origin:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Order</th>
+<th>Town</th>
+<th>Minutes from DeKalb</th>
+<th>Order</th>
+<th>Town</th>
+<th>Minutes from DeKalb</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>DeKalb</td>
+<td>0.0</td>
+<td>6</td>
+<td>Elburn</td>
+<td>24.6</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cortland</td>
+<td>4.8</td>
+<td>7</td>
+<td>Aurora</td>
+<td>32.5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sycamore</td>
+<td>9.3</td>
+<td>8</td>
+<td>Geneva</td>
+<td>35.4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Maple Park</td>
+<td>12.3</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sugar Grove</td>
+<td>22.7</td>
+<td>18</td>
+<td>Chicago</td>
+<td>71.9</td>
+</tr>
+</tbody>
+</table>
+<p>When Chicago is settled, its time is the answer, and the route is recovered by tracing back through the town that last improved each time. A side effect is useful in practice: the method finds the quickest route from DeKalb to <em>every</em> town, not only to Chicago, at no extra cost. The requirement that every arc length be nonnegative matters; with negative lengths, a different method is needed, which <code>networkx</code> also provides and which this course does not use.</p>
+<h3 id="solving-it-in-colab">1.3 Solving it in Colab</h3>
+<p>A network is built in <code>networkx</code> as a graph object, one road at a time, with its travel time attached as an attribute. Because every road here is two-way, the graph is <strong>undirected</strong>, <code>nx.Graph()</code>: one edge stands for both directions (§1.5).</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> networkx <span class="im">as</span> nx</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> nx.Graph()                                   <span class="co"># two-way roads</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>G.add_edge(<span class="st">&quot;DeKalb&quot;</span>, <span class="st">&quot;SugarGrove&quot;</span>, minutes<span class="op">=</span><span class="fl">22.7</span>, miles<span class="op">=</span><span class="fl">22.7</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>G.add_edge(<span class="st">&quot;SugarGrove&quot;</span>, <span class="st">&quot;Aurora&quot;</span>, minutes<span class="op">=</span><span class="fl">9.8</span>, miles<span class="op">=</span><span class="fl">9.8</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># ... one line per road, 31 in all (the lab notebook has the full list)</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>route   <span class="op">=</span> nx.shortest_path(G, <span class="st">&quot;DeKalb&quot;</span>, <span class="st">&quot;Chicago&quot;</span>, weight<span class="op">=</span><span class="st">&quot;minutes&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>minutes <span class="op">=</span> nx.shortest_path_length(G, <span class="st">&quot;DeKalb&quot;</span>, <span class="st">&quot;Chicago&quot;</span>, weight<span class="op">=</span><span class="st">&quot;minutes&quot;</span>)</span></code></pre></div>
+<p><code>weight="minutes"</code> names the attribute to add up. Without it, <code>networkx</code> counts roads instead of minutes, and returns the route with the fewest roads.</p>
+<p>The answer is <strong>71.9 minutes</strong>, by Sugar Grove, Aurora, Naperville and Oak Brook: the interstate corridor drawn as the solid line in Figure 1.</p>
+<h3 id="what-shortest-means-and-a-closed-road">1.4 What “shortest” means, and a closed road</h3>
+<p>With <code>weight="miles"</code> the same call returns <strong>67.7 miles</strong>, by Cortland, Maple Park, Elburn, Geneva, Wheaton, Lombard and Oak Brook: the dashed line in Figure 1. That route is 4.2 miles shorter than the interstate route (71.9 miles) and, at the assumed speeds, 16.2 minutes slower (88.1 minutes). Both answers are correct; they answer different questions. The question is set by the number placed on the arcs, not by the method.</p>
+<p>Suppose the interstate between Naperville and Oak Brook is closed. The road is removed from a copy of the graph, <code>H = G.copy(); H.remove_edge("Naperville", "OakBrook")</code>, and the call is repeated. The quickest route becomes Sycamore, Elgin, Schaumburg, Elmhurst and Oak Park, the northern interstate corridor, at <strong>84.6 minutes</strong>, 12.7 minutes longer. The new route shares no road with the old one: one closure moved the whole answer to a different corridor.</p>
+<h3 id="directed-or-undirected">1.5 Directed or undirected</h3>
+<p><code>networkx</code> offers two graph types, and the choice is part of the model.</p>
+<ul>
+<li><strong><code>nx.Graph()</code></strong> is undirected: an edge between two nodes can be used in either direction. It suits two-way roads with the same time each way, as here.</li>
+<li><strong><code>nx.DiGraph()</code></strong> is directed: an arc from <span class="math inline">\(i\)</span> to <span class="math inline">\(j\)</span> can be used only from <span class="math inline">\(i\)</span> to <span class="math inline">\(j\)</span>, exactly as in Week 7. It is required whenever direction matters: one-way streets, a time or capacity that differs by direction, or any flow, such as goods from plants, that has a direction by nature.</li>
+</ul>
+<p>A two-way road can always be written in a directed graph as two arcs, one each way, which is what Week 7’s AMPL models would require. The reverse is not true: a one-way street placed in an undirected graph becomes two-way, and the method will use it in the wrong direction without any warning. The lab shows the consequence.</p>
+<hr />
+<h2 id="maximum-flow">2 Maximum flow</h2>
+<h3 id="the-situation-1">2.1 The situation</h3>
+<p>During the evening peak, trucks leave the Kirkland distribution center for the I-90 on-ramp through a small grid of local roads. Each road segment can take only so many trucks per hour, limited by signal timing, turning lanes and village truck restrictions. Several segments may be used by outbound trucks in one direction only. Distribution management wants to know the most trucks per hour that can reach the interstate, and which segments limit it.</p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Trucks/hour</th>
+<th>Segment</th>
+<th>Trucks/hour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DC → A</td>
+<td>60</td>
+<td>C → Ramp</td>
+<td>45</td>
+</tr>
+<tr>
+<td>DC → B</td>
+<td>50</td>
+<td>D → Ramp</td>
+<td>40</td>
+</tr>
+<tr>
+<td>A → C</td>
+<td>35</td>
+<td>E → Ramp</td>
+<td>20</td>
+</tr>
+<tr>
+<td>A → D</td>
+<td>30</td>
+<td>C → D</td>
+<td>15</td>
+</tr>
+<tr>
+<td>B → D</td>
+<td>25</td>
+<td>E → D</td>
+<td>10</td>
+</tr>
+<tr>
+<td>B → E</td>
+<td>30</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Every segment is listed in the direction outbound trucks may use it, and the capacity applies in that direction only. The network is therefore directed.</p>
+<h3 id="how-the-method-works-1">2.2 How the method works</h3>
+<p>The method for maximum flow works with <strong>augmenting paths</strong>. It looks for any route from the distribution center to the ramp on which every segment still has spare capacity, sends as many trucks along it as its tightest segment allows, and repeats. The full method also allows a route to send flow <em>backward</em> along a segment that already carries flow, which cancels part of an earlier choice; this is what guarantees that the best answer is reached rather than a good one. When no route with spare capacity remains, the flow is maximal.</p>
+<h3 id="solving-it-in-colab-1">2.3 Solving it in Colab</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> nx.DiGraph()                                 <span class="co"># one-way segments</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>G.add_edge(<span class="st">&quot;DC&quot;</span>, <span class="st">&quot;A&quot;</span>, capacity<span class="op">=</span><span class="dv">60</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>G.add_edge(<span class="st">&quot;DC&quot;</span>, <span class="st">&quot;B&quot;</span>, capacity<span class="op">=</span><span class="dv">50</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ... one line per segment, 11 in all</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>value, flow <span class="op">=</span> nx.maximum_flow(G, <span class="st">&quot;DC&quot;</span>, <span class="st">&quot;Ramp&quot;</span>)</span></code></pre></div>
+<p><code>networkx</code> reads the attribute named <code>capacity</code> by default. <code>value</code> is the maximum flow, and <code>flow[i][j]</code> is the flow on each segment.</p>
+<p>The maximum flow is <strong>95 trucks per hour</strong>. One flow that achieves it is shown in Figure 2. Other flows achieve the same 95, and <code>networkx</code> may return a different one of them from one Colab session to the next. The value is unique, and so, here, is the bottleneck of §2.4; the routing is not.</p>
+<p><img src="ISYE504_Wk08_Fig2_Kirkland_MaxFlow.png" alt="Figure 2. Kirkland: one maximum flow, and the bottleneck." /></p>
+<h3 id="the-bottleneck">2.4 The bottleneck</h3>
+<p>Some segments limit the flow and others do not. The limiting set is called the <strong>minimum cut</strong>: the group of segments, with the smallest total capacity, that every truck from the distribution center to the ramp must cross. <code>networkx</code> reports it as two groups of nodes, and the bottleneck segments are the arcs that run from the first group to the second:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cut_value, (S, T) <span class="op">=</span> nx.minimum_cut(G, <span class="st">&quot;DC&quot;</span>, <span class="st">&quot;Ramp&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>bottleneck <span class="op">=</span> [(i, j) <span class="cf">for</span> i, j <span class="kw">in</span> G.edges <span class="cf">if</span> i <span class="kw">in</span> S <span class="kw">and</span> j <span class="kw">in</span> T]</span></code></pre></div>
+<p>At Kirkland the bottleneck is A → C (35), D → Ramp (40) and E → Ramp (20). Their capacities add to <strong>95</strong>, the maximum flow. These three segments are full in every maximum flow, and only widening one of them can raise the flow.</p>
+<h3 id="widening-a-segment">2.5 Widening a segment</h3>
+<p>Suppose one segment can be widened by 20 trucks per hour, for example by retiming a signal. Re-solving with each segment widened in turn gives:</p>
+<table>
+<thead>
+<tr>
+<th>Widened segment</th>
+<th>New maximum</th>
+<th>Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D → Ramp</td>
+<td>110</td>
+<td>+15</td>
+</tr>
+<tr>
+<td>A → C</td>
+<td>105</td>
+<td>+10</td>
+</tr>
+<tr>
+<td>E → Ramp</td>
+<td>105</td>
+<td>+10</td>
+</tr>
+<tr>
+<td>any other segment</td>
+<td>95</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Only the three bottleneck segments help, and none of them gains the full 20. Once one of them is widened, other segments start to limit the flow, and the bottleneck moves. The value of an improvement is found by re-solving, not by reading the capacity added.</p>
+<hr />
+<h2 id="both-problems-are-minimum-cost-flow-problems">3 Both problems are minimum-cost flow problems</h2>
+<p>Sections 1 and 2 solved both problems directly, without writing a formulation. Both are nevertheless special cases of the one model of Week 7, minimum-cost flow: flow conservation at every node, a capacity on any arc that has one, and the least total cost. This section states the connection; nothing in it is solved.</p>
+<p><strong>Shortest path.</strong> Find the cheapest, quickest or shortest route from an origin <span class="math inline">\(s\)</span> to a destination <span class="math inline">\(t\)</span>. As a minimum-cost flow, the route is <strong>one unit of flow</strong>: the origin has net demand <span class="math inline">\(b_s = -1\)</span>, the destination <span class="math inline">\(b_t = +1\)</span>, every other node <span class="math inline">\(b_k = 0\)</span>, and no arc has a capacity. Flow conservation then makes the unit leave <span class="math inline">\(s\)</span>, pass through some sequence of nodes, and arrive at <span class="math inline">\(t\)</span>; the arcs that carry it are the route, and the objective adds their lengths:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min \quad &amp; \sum_{(i,j) \in A} c_{ij} \, x_{ij}\\
+\text{subject to} \quad &amp; \sum_{(i,k) \in A} x_{ik} - \sum_{(k,j) \in A} x_{kj} = b_k &amp;&amp; \text{for all } k \in N, \quad b_s = -1,\; b_t = 1,\; \text{otherwise } 0\\
+&amp; x_{ij} \ge 0 &amp;&amp; \text{for all } (i,j) \in A
+\end{aligned}
+\]</span></p>
+<p><strong>Maximum flow.</strong> Find the most that can be sent from <span class="math inline">\(s\)</span> to <span class="math inline">\(t\)</span> when every arc has a capacity and cost does not matter. Writing <span class="math inline">\(v\)</span> for the amount sent:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max \quad &amp; v\\
+\text{subject to} \quad &amp; \sum_{(i,k) \in A} x_{ik} - \sum_{(k,j) \in A} x_{kj} = \begin{cases} -v &amp; k = s\\ \phantom{-}v &amp; k = t\\ \phantom{-}0 &amp; \text{otherwise} \end{cases} &amp;&amp; \text{for all } k \in N\\
+&amp; 0 \le x_{ij} \le u_{ij} &amp;&amp; \text{for all } (i,j) \in A
+\end{aligned}
+\]</span></p>
+<p>In the exact form of Week 7, an arc is added from <span class="math inline">\(t\)</span> back to <span class="math inline">\(s\)</span> with cost <span class="math inline">\(-1\)</span> and no capacity, every net demand is set to 0, and the total cost is minimized. The flow on the added arc is then <span class="math inline">\(v\)</span>, and minimizing <span class="math inline">\(-v\)</span> maximizes it.</p>
+<p>Both problems could therefore be solved with Week 7’s <code>network.mod</code>. This course does not do so: each has a specialized method, used in §§1–2, that is faster and simpler to call than an LP solver. The formulations are stated so that the connection to Week 7 is visible and so that §4 can say when the LP is still needed.</p>
+<hr />
+<h2 id="the-library-or-the-lp">4 The library or the LP?</h2>
+<p><code>networkx</code> solves the shortest-path and maximum-flow problems exactly as stated, in a fraction of a second, with one call and no formulation. For those two problems as stated, it is the right tool.</p>
+<p>Its limit is the phrase <em>as stated</em>. A library function solves the problem it was written for and accepts no further conditions. Practical questions often add one: the route may use at most two interstate segments; at most 30 trucks per hour may pass through intersection D; trucks should go through the cheapest roads, not merely the most roads, which is a cost and a capacity at once. Each of these is a condition the library has no option for. The LP of Week 7, with conservation equations, capacities and costs written out, accepts any linear condition added to it. The two tools are therefore not rivals. The library is the quick answer to the standard question; the LP is the model to return to when the question changes.</p>
+<hr />
+<h2 id="checking-a-librarys-answer">5 Checking a library’s answer</h2>
+<p>A library call has no <code>.mod</code> file to read, so the checks of Week 7 take a slightly different form.</p>
+<ol type="1">
+<li><strong>Direction.</strong> Confirm that the graph type matches the problem: <code>nx.DiGraph()</code> whenever any arc is one-way or flow has a direction by nature (§1.5). This is the check most often missed, because an undirected graph runs without complaint.</li>
+<li><strong>Arcs present.</strong> Confirm that the graph has the intended number of nodes and edges: <code>G.number_of_nodes()</code> and <code>G.number_of_edges()</code>. For Kirkland these are 7 and 11.</li>
+<li><strong>Flow conservation.</strong> For a maximum flow, add the flows in and out of every intermediate node from <code>flow</code>. Inflow must equal outflow, exactly as in Week 7’s node account, and every flow must lie on an arc that exists in the stated direction.</li>
+<li><strong>Totals.</strong> For a maximum flow, the capacities of the bottleneck arcs must add up to the flow value. For a shortest path, the times of the roads along the reported route must add up to the reported length.</li>
+</ol>
+<p>The lab audits an AI-written script that builds the Kirkland network as <code>nx.Graph()</code>. It runs, and it reports more trucks per hour than the roads can carry.</p>
+<hr />
+<h2 id="summary-the-vocabulary-of-week-8">6 Summary — the Vocabulary of Week 8</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shortest-path problem</strong></td>
+<td>Find the least-total-length route from an origin to a destination. A minimum-cost flow of one unit.</td>
+</tr>
+<tr>
+<td><strong>Dijkstra’s algorithm</strong></td>
+<td>The method that settles nodes in order of their distance from the origin; requires nonnegative arc lengths.</td>
+</tr>
+<tr>
+<td><strong>Maximum-flow problem</strong></td>
+<td>Find the most flow from a source to a sink when arcs have capacities. A minimum-cost flow with a return arc.</td>
+</tr>
+<tr>
+<td><strong>Augmenting path</strong></td>
+<td>A route from source to sink with spare capacity on every arc, along which more flow can be sent.</td>
+</tr>
+<tr>
+<td><strong>Bottleneck (minimum cut)</strong></td>
+<td>The set of arcs, with the smallest total capacity, that every unit of flow must cross; their capacities add to the maximum flow, and only widening them can raise it.</td>
+</tr>
+<tr>
+<td><strong>Undirected / directed graph</strong></td>
+<td><code>nx.Graph()</code>, in which an edge can be used either way, against <code>nx.DiGraph()</code>, in which an arc has one direction.</td>
+</tr>
+</tbody>
+</table>
+<p>Three points carry the week.</p>
+<ol type="1">
+<li>A routing question is a shortest-path problem and a throughput question is a maximum-flow problem; <code>networkx</code> solves each with one call, once the graph is built with the right direction and the right weight or capacity.</li>
+<li>The bottleneck arcs limit the maximum flow. Only they are worth widening, and widening one moves the bottleneck elsewhere.</li>
+<li>Both problems are special cases of Week 7’s minimum-cost flow model. A library answers the standard question exactly; a changed question needs the LP.</li>
+</ol>
+<hr />
+<h2 id="practice-routes-and-bottlenecks">Practice — Routes and Bottlenecks</h2>
+<p>Ungraded, and intended before the Week 8 part of Homework 6. Each item can be answered from these notes without a computer.</p>
+<ol type="1">
+<li>In the DeKalb network, write the net demand of DeKalb, Aurora and Chicago in the minimum-cost flow form of a shortest path from DeKalb to Chicago.</li>
+<li>Dijkstra’s table in §1.2 settles Elgin at 38.6 minutes. Without running anything, state the quickest time from DeKalb to Elgin, and explain why the method can declare it final before reaching Chicago.</li>
+<li>Kirkland management can afford one improvement: widen DC → A by 30 trucks per hour, or widen E → Ramp by 30. Using the bottleneck of §2.4 and without re-solving, state which one cannot raise the maximum flow, and why.</li>
+<li>A colleague claims that the maximum flow at Kirkland is 100, because the three segments into the ramp have capacities 45, 40 and 20, and 105 less a margin of 5 is safe. Disprove the claim using the bottleneck arcs of §2.4.</li>
+<li>The village proposes a rule that at most 25 trucks per hour may pass through intersection D. Explain why <code>nx.maximum_flow</code> cannot take this rule as written, and describe how the LP of §3 would include it.</li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and draw on the instructor’s own ISYE 671 (Spring 2026) course materials, re-leveled for this course. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Shortest paths: Hillier &amp; Lieberman, §10.3; Rardin, §9.1; Taha, Ch. 6.</li>
+<li>Maximum flow and minimum cuts: Hillier &amp; Lieberman, §10.5; Rardin, §10.8; Taha, Ch. 6.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>§1.2 — Dijkstra’s algorithm (Dijkstra, 1959).</li>
+<li>§2.2 — the augmenting-path method for maximum flow (Ford &amp; Fulkerson, 1956).</li>
+<li>Computations use the NetworkX library (Hagberg, Schult &amp; Swart, 2008).</li>
+<li>Town coordinates are internal points from the U.S. Census Bureau 2023 Gazetteer Files for Illinois places. The road links, travel times and capacities are constructed for teaching and are not a road map.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Rardin, R. L. (2017). <em>Optimization in Operations Research</em> (2nd ed.). Pearson.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+<li>Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. <em>Numerische Mathematik, 1</em>, 269–271.</li>
+<li>Ford, L. R., &amp; Fulkerson, D. R. (1956). Maximal flow through a network. <em>Canadian Journal of Mathematics, 8</em>, 399–404.</li>
+<li>Hagberg, A. A., Schult, D. A., &amp; Swart, P. J. (2008). Exploring network structure, dynamics, and function using NetworkX. In <em>Proceedings of the 7th Python in Science Conference (SciPy 2008)</em> (pp. 11–15).</li>
+<li>U.S. Census Bureau. (2023). <em>Gazetteer Files.</em> https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

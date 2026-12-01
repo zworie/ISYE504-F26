@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midterm prep guide – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html">Homework</a><a href="../resources.html" class="on">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../resources.html">← Resources</a><span>Download: <a href="ISYE504_Midterm_Prep_Guide.md" download>Markdown</a> · <a href="ISYE504_Midterm_Prep_Guide.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-midterm-exam-prep-guide">ISYE 504: Operations Research Models for ISYE Applications — Midterm Exam Prep Guide</h1>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Northern Illinois University</strong> | <strong>Fall 2026</strong></p>
+<p><em>This guide was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><em>Public edition: the practice exam, its solution key, the exam itself and the homework keys were distributed only to enrolled students and are not included in this repository. References to them below are kept as an archive of how the course ran.</em></p>
+<hr />
+<h2 id="exam-logistics">Exam Logistics</h2>
+<ul>
+<li><strong>Window:</strong> Saturday, October 24, 2026, 9:00 am, through Sunday, October 25, 2026, 11:59 pm</li>
+<li><strong>Format:</strong> take-home, individual</li>
+<li><strong>Tools allowed:</strong> open everything — course notes, homework keys, books, the internet, AI assistants (Claude, ChatGPT, Gemini, etc.), with disclosure and a sharable link to the complete chat history</li>
+<li><strong>Platform:</strong> Google Colab with AMPL and Gurobi; a starter notebook is provided for Problem 2</li>
+<li><strong>Number of problems:</strong> 3, independent of one another, 100 points</li>
+<li><strong>Submit:</strong> (1) one PDF or Word document with Problems 1 and 3 and the AI disclosure; (2) the completed Problem 2 notebook.</li>
+</ul>
+<hr />
+<h2 id="exam-structure-overview">Exam Structure Overview</h2>
+<table>
+<colgroup>
+<col style="width: 29%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Problem</th>
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">Focus</th>
+<th style="text-align: left;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">LP Modeling</td>
+<td style="text-align: left;">Formulating a linear program from a business scenario; checking a proposed plan by hand</td>
+<td style="text-align: left;">30</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Solving and Interpreting LP</td>
+<td style="text-align: left;">Writing the <code>.dat</code> for a <em>given</em> model, solving, reading the sensitivity report, what-if questions</td>
+<td style="text-align: left;">40</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">IP Modeling</td>
+<td style="text-align: left;">Formulating an integer program with binary variables and logical conditions, including the value of every linking constant</td>
+<td style="text-align: left;">30</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Important:</strong> Problem 2 gives its own formulation and model file. It does not depend on Problems 1 or 3.</p>
+<p><strong>Not on the exam:</strong> network models (Weeks 7–8), solving integer programs (Week 6), and the Week 4 supplemental reading.</p>
+<hr />
+<h2 id="topic-by-topic-review">Topic-by-Topic Review</h2>
+<h3 id="topic-1-formulating-linear-programs-week-2">Topic 1: Formulating Linear Programs (Week 2)</h3>
+<p><strong>Core concepts to review:</strong></p>
+<ul>
+<li><strong>Decision variables:</strong> what is being decided, defined in words — the thing, the time period, the unit and the type — before any mathematics (§2.1)</li>
+<li><strong>Units:</strong> every term in a constraint carries the unit of its right-hand side (§2.2)</li>
+<li><strong>Model families:</strong> allocation, blending, covering, multi-period, transportation (§5), and combinations of them</li>
+</ul>
+<p><strong>Key skills:</strong></p>
+<ul>
+<li>Recognizing which family a new problem belongs to, or which families it combines (§6)</li>
+<li>Choosing the indices a variable needs: one index, named sets, a time index, or two indices (§3)</li>
+<li>Writing a ratio or percentage requirement in ratio form first, then clearing the denominator (§5.2)</li>
+<li>Writing linking constraints that carry a quantity from one period, stage or decision to the next, such as an inventory balance (§5.4)</li>
+<li>Adapting a model when the business adds an option or a requirement: a new variable, its term in the objective, and the constraints it enters</li>
+<li>Checking a proposed plan by substituting its numbers into every constraint, one at a time</li>
+</ul>
+<p><strong>What to practice:</strong></p>
+<ul>
+<li>Homework 1</li>
+<li>The Week 2 notes practice items</li>
+</ul>
+<p><strong>Common pitfalls:</strong></p>
+<ul>
+<li>A ratio requirement written against a fixed quantity when the total is itself a decision</li>
+<li>Comparing a percentage with a quantity in units</li>
+<li>A balance or linking equation written as an inequality, or left out</li>
+<li>“At least” read as “at most,” or the reverse</li>
+<li>Forgetting a requirement that appears only in the last sentence of the problem</li>
+</ul>
+<hr />
+<h3 id="topic-2-solving-lps-in-ampl-week-3">Topic 2: Solving LPs in AMPL (Week 3)</h3>
+<p><strong>Core concepts to review:</strong></p>
+<ul>
+<li>The <code>.mod</code> file holds the structure; the <code>.dat</code> file holds the numbers</li>
+<li>The seven steps: a fresh <code>AMPL()</code>, <code>read</code>, <code>read_data</code>, choose the solver, <code>solve</code>, <strong>print <code>solve_result</code> first</strong>, read results by name</li>
+</ul>
+<p><strong>Key skills:</strong></p>
+<ul>
+<li>Writing a <code>.dat</code> file from tables: set members, a two-dimensional parameter table with column headings, a semicolon at the end of every statement</li>
+<li>A what-if as one overridden number on a fresh model, <code>get_parameter(...).set(...)</code>, never an edit to the model file</li>
+</ul>
+<p><strong>What to practice:</strong></p>
+<ul>
+<li>Homework 2; the AMPL Quick Reference Guide handout</li>
+</ul>
+<p><strong>Common pitfalls:</strong></p>
+<ul>
+<li>A set member spelled differently in the <code>.dat</code> than in the starter</li>
+<li>Reporting a number without the status line</li>
+<li>Reusing one <code>AMPL()</code> object across what-ifs, so an earlier override is still in force</li>
+</ul>
+<hr />
+<h3 id="topic-3-sensitivity-analysis-week-4">Topic 3: Sensitivity Analysis (Week 4)</h3>
+<p><strong>Core concepts to review:</strong></p>
+<table>
+<colgroup>
+<col style="width: 35%" />
+<col style="width: 21%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: left;">AMPL</th>
+<th style="text-align: left;">Read it as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Shadow price</td>
+<td style="text-align: left;"><code>.dual</code> on a constraint</td>
+<td style="text-align: left;">change in the objective per unit increase in the right-hand side — <strong>with units</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Slack</td>
+<td style="text-align: left;"><code>.slack</code></td>
+<td style="text-align: left;">unused amount, or surplus over a requirement</td>
+</tr>
+<tr>
+<td style="text-align: left;">RHS range</td>
+<td style="text-align: left;"><code>.down</code>, <code>.up</code> on a constraint</td>
+<td style="text-align: left;">where the shadow price holds</td>
+</tr>
+<tr>
+<td style="text-align: left;">Objective-coefficient range</td>
+<td style="text-align: left;"><code>.down</code>, <code>.up</code> on a variable</td>
+<td style="text-align: left;">where the plan holds; the objective value still moves</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key skills:</strong></p>
+<ul>
+<li>Reading the sign of a shadow price from the reading rule — the change in the objective per unit increase in the right-hand side — for “≤” and “≥” constraints, in maximization and minimization models</li>
+<li>Before multiplying a shadow price by a quantity, checking the quantity against the range — and naming the range end that licenses the arithmetic</li>
+<li>Inside an objective-coefficient range: plan unchanged, margin changes by (change in margin) × (units in the plan). Outside: re-solve</li>
+</ul>
+<p><strong>What to practice:</strong></p>
+<ul>
+<li>Homework 3; the Batavia exercise (handout <em>Reading a Sensitivity Report</em>)</li>
+</ul>
+<p><strong>Common pitfalls:</strong></p>
+<ul>
+<li>A shadow price stated without units, or a rate read as a total</li>
+<li>Multiplying past the range — the error is always optimistic (§8)</li>
+<li>Assuming the plan stays the same when a margin moves outside its range</li>
+</ul>
+<hr />
+<h3 id="topic-4-formulating-integer-programs-week-5">Topic 4: Formulating Integer Programs (Week 5)</h3>
+<p><strong>Core concepts to review:</strong></p>
+<ul>
+<li>Binary variables as switches; a sum of switches counts (§2)</li>
+<li>Capital budgeting (§3), covering (§4), fixed charges and linking constraints (§5), facility location (§6), rostering (§7)</li>
+<li>The patterns for logical conditions (§3), summarized here:</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 55%" />
+<col style="width: 44%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Business rule</th>
+<th style="text-align: left;">Constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">At most / at least / exactly <span class="math inline">\(k\)</span> of a group</td>
+<td style="text-align: left;"><span class="math inline">\(\sum_{j \in G} y_j \le k\)</span> (or <span class="math inline">\(\ge\)</span>, <span class="math inline">\(=\)</span>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Every customer covered by at least one chosen site</td>
+<td style="text-align: left;"><span class="math inline">\(\sum_{j \in N_i} y_j \ge 1\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">B only if A</td>
+<td style="text-align: left;"><span class="math inline">\(y_B \le y_A\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">No units without a setup</td>
+<td style="text-align: left;"><span class="math inline">\(x \le M y\)</span>, with <span class="math inline">\(f y\)</span> in the objective</td>
+</tr>
+<tr>
+<td style="text-align: left;">A minimum level if the activity is used</td>
+<td style="text-align: left;"><span class="math inline">\(\ell\, y \le x\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">A site serves only if it is open</td>
+<td style="text-align: left;"><span class="math inline">\(\sum_j x_{ij} \le u_i\, y_i\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">A <strong>benefit</strong> that requires both A and B</td>
+<td style="text-align: left;"><span class="math inline">\(w \le y_A\)</span>, <span class="math inline">\(w \le y_B\)</span></td>
+</tr>
+<tr>
+<td style="text-align: left;">A <strong>cost</strong> incurred if both A and B</td>
+<td style="text-align: left;"><span class="math inline">\(w \ge y_A + y_B - 1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key skills:</strong></p>
+<ul>
+<li>Testing every logical constraint by substituting the case it must forbid</li>
+<li>Choosing the linking constant: the smallest value that can never cut off a sensible plan, traced to a demand, a capacity or a budget in the data</li>
+<li>Explaining what a too-small <span class="math inline">\(M\)</span> does (an invented cap, silently) and what a too-large one does (valid; weaker)</li>
+</ul>
+<p><strong>What to practice:</strong></p>
+<ul>
+<li>Homework 4</li>
+<li>Week 5 §8.1, “Where integer formulations go wrong”</li>
+</ul>
+<p><strong>Common pitfalls:</strong></p>
+<ul>
+<li>A dependency written in the wrong direction</li>
+<li>The benefit pattern used for a cost — the model then never pays it</li>
+<li>A linking constant copied from another variable or chosen as a round number</li>
+<li>A switch that turns something on with no cost in the objective</li>
+<li>A cyclic schedule cut at the boundary (§8.1)</li>
+</ul>
+<hr />
+<h2 id="study-strategy">Study Strategy</h2>
+<h3 id="before-the-exam">Before the Exam</h3>
+<ol type="1">
+<li><strong>Work one homework problem per topic under exam conditions</strong>, then check every step against the notes and rework every part that falls short.</li>
+<li><strong>Explain each answer aloud</strong> — why each variable is defined as it is, why each constraint takes its form, and which number in the output justifies each conclusion.</li>
+<li><strong>Run a Colab notebook end to end</strong> a few days before the window: setup cells, a <code>.mod</code> and <code>.dat</code> pair, a sensitivity solve. License or setup trouble is far easier to resolve on a weekday than late on a Saturday.</li>
+<li><strong>Keep the Five-Minute Verification Routine card on hand.</strong> Units, variable definitions and constraint counts catch most formulation errors.</li>
+</ol>
+<h3 id="during-the-exam">During the Exam</h3>
+<ol type="1">
+<li><strong>Read each problem in full before writing anything.</strong> Mark every sentence that becomes a constraint.</li>
+<li><strong>Define the variables first.</strong> Everything else depends on them, and undefined variables earn no credit.</li>
+<li><strong>In Problem 2, status before numbers, units on every shadow price, and a range or a re-solve behind every conclusion.</strong></li>
+<li><strong>In the plan check, go constraint by constraint</strong> and show the arithmetic.</li>
+<li><strong>If stuck on code, move on.</strong> Partial credit on every part is worth more than a perfect part.</li>
+</ol>
+<hr />
+<p><strong>Good luck on the midterm.</strong></p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

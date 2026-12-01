@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 1: Formulating linear optimization models – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html" class="on">Homework</a><a href="../resources.html">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../homework.html">← Homework</a><span>Download: <a href="ISYE504_HW1.md" download>Markdown</a> · <a href="ISYE504_HW1.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
+<h2 id="homework-1-formulating-linear-optimization-models">Homework 1 — Formulating Linear Optimization Models</h2>
+<p>Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</p>
+<p><em>This assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><strong>Learning objective.</strong> Translate five verbal business decisions into linear optimization models, and defend each formulation in words.</p>
+<hr />
+<h3 id="ai-use">AI use</h3>
+<p><strong>Permitted, and you must disclose it</strong> per the syllabus policy — name the tool and model (for example “Gemini 3”, “ChatGPT 5.2”, or “Claude Sonnet 4.5”) and include a sharable link to the complete chat and prompt history. A statement that you used none is also a disclosure, and is fine.</p>
+<p>Be aware of what you are doing when you use one here. Week 2 §7 lists the translation step as the place these tools are least reliable: they read “at least four per unit” as “exactly four,” they drop a constraint that appeared only in the last sentence of a paragraph, and they return a clean, confident, well-formatted model of a problem adjacent to the one you asked about. An assignment made entirely of formulations is therefore an assignment made entirely of the step where the tool is weakest and where its output looks most convincing.</p>
+<p>You remain responsible for everything you submit and you must be able to defend it in office hours without your notes.</p>
+<hr />
+<h3 id="instructions-read-before-you-start">Instructions — read before you start</h3>
+<ol type="1">
+<li><p><strong>Define every decision variable in words</strong> before it appears in mathematics: the thing, the time period where there is one, and the unit of measure. A formulation with undefined variables earns no credit on that problem, however correct the algebra.</p></li>
+<li><p><strong>Label every constraint</strong> with what it represents, and confirm its units. Add up the units on the left side; they must match each other and the right side.</p></li>
+<li><p><strong>State non-negativity explicitly.</strong> Most solvers assume it. Some do not. Write it down.</p></li>
+<li><p><strong>Typesetting is not required.</strong> Typesetted documents, markdown, Microsoft WORD, or legible handwriting photographed are all acceptable. Make sure your submission is clearly viewable.</p></li>
+<li><p><strong>Submit one document</strong> — PDF or Word. There is no notebook for this assignment.</p></li>
+<li><p>Each problem is worth <strong>20 points</strong>, for <strong>100 total</strong>.</p></li>
+</ol>
+<hr />
+<h2 id="problem-1-product-mix-under-shared-capacity-20-points">Problem 1 · Product mix under shared capacity (20 points)</h2>
+<p><em>Topic: resource allocation — Week 2, §5.1.</em></p>
+<p>Sycamore Plastics extrudes and assembles three products for electrical contractors: a conduit body, a junction box, and a weatherproof enclosure. Every unit passes through extrusion and then assembly, and the two departments are the plant’s only real constraints next week.</p>
+<p>The enclosure is the most profitable product, but the plant’s distributor will not take more than 150 of them in a week. Separately, a long-standing customer holds a supply agreement for at least 100 conduit bodies per week.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Product</th>
+<th>Contribution margin ($/unit)</th>
+<th>Extrusion (h/unit)</th>
+<th>Assembly (h/unit)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conduit body</td>
+<td>16</td>
+<td>0.4</td>
+<td>0.3</td>
+</tr>
+<tr>
+<td>Junction box</td>
+<td>25</td>
+<td>0.6</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>Weatherproof enclosure</td>
+<td>43</td>
+<td>1.0</td>
+<td>0.4</td>
+</tr>
+<tr>
+<td><strong>Available next week</strong></td>
+<td>—</td>
+<td><strong>390 h</strong></td>
+<td><strong>250 h</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a) (14 pts)</strong> Define the decision variables in words and formulate the model: objective function, all constraints, and non-negativity. Label each constraint and confirm its units.</p>
+<p><strong>(b) (6 pts)</strong> Rank the three products by contribution margin per extrusion hour, and then rank them again by contribution margin per assembly hour. Show both rankings. <strong>The two rankings do not agree.</strong> Explain in two or three sentences why that disagreement means the optimal product mix cannot be read off either ranking, and state what the model does that a ranking cannot.</p>
+<hr />
+<h2 id="problem-2-blending-to-a-specification-20-points">Problem 2 · Blending to a specification (20 points)</h2>
+<p><em>Topic: blending — Week 2, §5.2.</em></p>
+<p>A grounds-maintenance supplier blends a 2,000-pound batch of turf fertilizer from three nutrient materials and an inert filler. Fertilizer is specified by the percentage by weight of nitrogen (N), available phosphate (P₂O₅), and soluble potash (K₂O) in the finished blend. The four inputs have the guaranteed analyses below. Filler contributes no nutrients and is there to make the batch weight and spread evenly.</p>
+<p>The finished batch must contain at least 20% and no more than 22% nitrogen, at least 5% phosphate, and at least 10% potash. The supplier wants the cheapest batch that meets the specification.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Analysis (N–P₂O₅–K₂O)</th>
+<th>Cost ($/lb)</th>
+<th>Available (lb)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Material A</td>
+<td>45–0–0</td>
+<td>0.44</td>
+<td>1,000</td>
+</tr>
+<tr>
+<td>Material B</td>
+<td>20–50–0</td>
+<td>0.58</td>
+<td>600</td>
+</tr>
+<tr>
+<td>Material C</td>
+<td>0–0–50</td>
+<td>0.40</td>
+<td>500</td>
+</tr>
+<tr>
+<td>Filler D</td>
+<td>0–0–0</td>
+<td>0.07</td>
+<td>unlimited</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a) (14 pts)</strong> Define the decision variables in words and formulate the model.</p>
+<p>For the nitrogen constraint, <strong>write the ratio form first and then show the algebra that clears the denominator</strong>, even though the batch weight is fixed here and you could shortcut it. Do not skip that step — the habit is what the problem is teaching, and the shortcut stops working the moment batch size becomes a decision.</p>
+<p><strong>(b) (6 pts)</strong> The specification allows nitrogen anywhere from 20% to 22%. Explain why a cost-minimizing model will sit at one end of that range rather than in the middle, and identify which end and why. Two or three sentences, referring to the cost figures. Do not solve the model to answer this.</p>
+<hr />
+<h2 id="problem-3-days-off-scheduling-20-points">Problem 3 · Days-off scheduling (20 points)</h2>
+<p><em>Topic: covering — Week 2, §5.3; the divisibility assumption — Week 2, §4.</em></p>
+<p>A campus facilities call center operates seven days a week. Every operator works five consecutive days and then has two consecutive days off, so an operator whose week begins on Thursday works Thursday through Monday. Staffing requirements differ by day. The manager wants the smallest total staff that meets every day’s requirement.</p>
+<table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Mon</th>
+<th>Tue</th>
+<th>Wed</th>
+<th>Thu</th>
+<th>Fri</th>
+<th>Sat</th>
+<th>Sun</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operators required</td>
+<td>17</td>
+<td>13</td>
+<td>15</td>
+<td>19</td>
+<td>14</td>
+<td>16</td>
+<td>11</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a) (14 pts)</strong> Define the decision variables in words and formulate the model.</p>
+<p>Be careful about what the variable counts. “Operators working on Wednesday” is a consequence of the schedule, not a decision the manager makes. State clearly, for each day, which starting days cover it — this mapping is most of the work, and getting it wrong is the standard failure on this model.</p>
+<p><strong>(b) (6 pts)</strong> This model is a linear program, so its solution need not come out in whole operators. Name the linear-programming assumption that a staffing decision violates, explain in one sentence why rounding every variable up is always feasible for a model of this shape, and state in one sentence why the rounded-up schedule is not necessarily the cheapest whole-number schedule.</p>
+<hr />
+<h2 id="problem-4-production-planning-over-four-quarters-20-points">Problem 4 · Production planning over four quarters (20 points)</h2>
+<p><em>Topic: multi-period planning and inventory balance — Week 2, §5.4.</em></p>
+<p>A plant builds gearbox housings against a firm four-quarter order book. Regular-time capacity is 1,100 units per quarter at a production cost of $340 per unit. Beyond that, the plant can place up to 400 units per quarter with a qualified subcontractor at $395 per unit, delivered in the same quarter. Finished units held from one quarter to the next cost $18 each in storage, insurance, and capital.</p>
+<p>There are 200 finished units on hand at the start of Q1, and the plant has committed to end Q4 with at least 100 units on hand. Backorders are not permitted — every quarter’s demand must be met in that quarter.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Q1</th>
+<th>Q2</th>
+<th>Q3</th>
+<th>Q4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demand (units)</td>
+<td>900</td>
+<td>1,300</td>
+<td>1,600</td>
+<td>1,100</td>
+</tr>
+<tr>
+<td>Regular capacity</td>
+<td>1,100</td>
+<td>1,100</td>
+<td>1,100</td>
+<td>1,100</td>
+</tr>
+<tr>
+<td>Subcontract capacity</td>
+<td>400</td>
+<td>400</td>
+<td>400</td>
+<td>400</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a) (14 pts)</strong> Define the decision variables in words — you will need three per quarter — and formulate the model. Write the inventory balance constraint <strong>explicitly for each quarter</strong>, not once with a subscript, and state in one sentence why it is an equality rather than an inequality.</p>
+<p><strong>(b) (6 pts)</strong> A plan that produces more in Q1 than Q1 demands is not a mistake. Identify the two cost figures whose comparison decides whether building ahead is worth it, state the comparison as an inequality in dollars per unit, and say which way it comes out here. Three or four sentences. The data given is sufficient; do not solve the model.</p>
+<hr />
+<h2 id="problem-5-distribution-across-a-service-region-20-points">Problem 5 · Distribution across a service region (20 points)</h2>
+<p><em>Topic: transportation — Week 2, §5.5.</em></p>
+<p>A building-controls distributor supplies four service territories from three regional warehouses. Next month’s warehouse availability and territory requirements are firm, and shipping cost is proportional to the number of cases moved on each lane.</p>
+<table>
+<thead>
+<tr>
+<th>Shipping cost ($/case)</th>
+<th>North</th>
+<th>West</th>
+<th>Central</th>
+<th>South</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rockford</td>
+<td>4.20</td>
+<td>6.10</td>
+<td>5.40</td>
+<td>8.90</td>
+</tr>
+<tr>
+<td>Aurora</td>
+<td>5.80</td>
+<td>3.70</td>
+<td>4.10</td>
+<td>6.50</td>
+</tr>
+<tr>
+<td>Joliet</td>
+<td>7.40</td>
+<td>5.20</td>
+<td>3.90</td>
+<td>4.60</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Warehouse</th>
+<th>Available (cases)</th>
+<th></th>
+<th>Territory</th>
+<th>Required (cases)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rockford</td>
+<td>320</td>
+<td></td>
+<td>North</td>
+<td>280</td>
+</tr>
+<tr>
+<td>Aurora</td>
+<td>450</td>
+<td></td>
+<td>West</td>
+<td>310</td>
+</tr>
+<tr>
+<td>Joliet</td>
+<td>280</td>
+<td></td>
+<td>Central</td>
+<td>240</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>South</td>
+<td>250</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a) (14 pts)</strong> Define the decision variables in words and formulate the model to minimize total shipping cost. You will need two indices; say what each one ranges over before you use it.</p>
+<p><strong>(b) (6 pts)</strong> Before any solver is involved, determine whether this model has a feasible solution at all. Show the check — it is two sums and a comparison. If the model is infeasible, state the shortfall, name one change to the <em>formulation</em> that would let the model return a usable answer instead of an error, and say in one sentence what that change means for the distributor as a business decision. Do not change the data.</p>
+<h2 id="submission-checklist">Submission checklist</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Five formulations, each with decision variables defined in words, constraints labeled, units confirmed, and non-negativity stated.</label></li>
+<li><label><input type="checkbox" />Five short reasoning answers — parts (b) — answering the questions actually asked.</label></li>
+<li><label><input type="checkbox" />An AI disclosure statement naming every tool and model used, with a sharable link to the complete chat history — or a statement that you used none.</label></li>
+<li><label><input type="checkbox" /><strong>No solver output, no notebook, and no optimal values.</strong></label></li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

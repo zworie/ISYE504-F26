@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 2: Solving linear optimization models in AMPL – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html" class="on">Homework</a><a href="../resources.html">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../homework.html">← Homework</a><span>Download: <a href="ISYE504_HW2.md" download>Markdown</a> · <a href="ISYE504_HW2.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
+<h2 id="homework-2-solving-linear-optimization-models-in-ampl">Homework 2 — Solving Linear Optimization Models in AMPL</h2>
+<p>Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</p>
+<p><em>This assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><strong>Learning objective.</strong> Take a formulation that is already written and turn it into a working AMPL model — a <code>.mod</code> file, a <code>.dat</code> file, a solve, and a correctly read answer.</p>
+<hr />
+<h3 id="what-is-different-about-this-assignment">What is different about this assignment</h3>
+<p>Homework 1 asked you to write formulations. This one gives you the formulations. <strong>Every problem below states the model in full: the decision variables, the objective, and every constraint.</strong> Nothing is left for you to derive.</p>
+<p>The work is the translation into AMPL and the correct operation of the solver. That is the whole assignment, and it is not a small thing: an incorrect index set, a parameter declared with its two indices in the wrong order, or a solution read from a model that never solved will all produce output that looks like an answer.</p>
+<hr />
+<h3 id="ai-use">AI use</h3>
+<p><strong>Permitted, and you must disclose it</strong> per the syllabus policy — name the tool and model (for example “Gemini 3”, “ChatGPT 5.2”, or “Claude Sonnet 4.5”) and include a sharable link to the complete chat and prompt history. A statement that you used none is also a disclosure, and is fine.</p>
+<p>AMPL syntax is a reasonable thing to ask an AI about, and Week 3 §9 says so. Two cautions specific to this set. First, a tool given a formulation will happily return a <code>.mod</code> file that is syntactically perfect and indexed wrongly; the only defense is reading it back against the formulation printed here, declaration by declaration. Second, Problem 4 is a diagnosis, and a tool asked to “fix” a model that does not solve will usually edit the model. Read that problem carefully before you ask anything.</p>
+<p>You remain responsible for everything you submit and you must be able to defend it in office hours without your notes.</p>
+<hr />
+<h3 id="instructions-read-before-you-start">Instructions — read before you start</h3>
+<ol type="1">
+<li><p><strong>Use the starter notebook</strong>, <code>ISYE504_HW2_Starter.ipynb</code>. It carries the setup cells, the problem statements, and an empty cell of each kind for every problem. Work inside it.</p></li>
+<li><p><strong>Every model is two files</strong> — a <code>.mod</code> file for the structure and a <code>.dat</code> file for the numbers, both written with <code>%%writefile</code> and loaded with <code>read()</code> and <code>read_data()</code>. This is the convention from Week 3 and it is graded. A model with its numbers typed into the constraints earns no credit for the data portion of the problem, however correct the answer.</p></li>
+<li><p><strong>Print <code>solve_result</code> before you print anything else</strong>, on every problem. A model that failed will still let you print variable values.</p></li>
+<li><p><strong>Report your answers in the result cell</strong> provided under each problem, in the table given. The number in your result cell must be the number your notebook actually produced.</p></li>
+<li><p><strong>The formulations use algebraic symbols; your AMPL should use words.</strong> Each problem states its model in the notation of Week 2 — <span class="math inline">\(x\)</span>, <span class="math inline">\(y\)</span> and <span class="math inline">\(I\)</span> for decisions, <span class="math inline">\(c\)</span>, <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span> and so on for data — and then gives a table mapping every symbol to the name to use in AMPL. Write <code>var Make {p in PRODUCTS}</code>, not <code>var x {p in PRODUCTS}</code>, and name constraints <code>Capacity</code> and <code>Balance</code> rather than <code>c1</code> and <code>c2</code>. The translation is deliberate: algebra is compact for writing a model down, and names are what you need when the solver hands one back. Week 3 §7.2 explains why — <code>Balance['Q3'] cannot hold</code> tells you something, <code>c7 cannot hold</code> does not.</p></li>
+<li><p><strong>Submit the notebook</strong> — a shared link or an uploaded <code>.ipynb</code>. Before you submit, use <strong>Runtime → Restart and run all</strong> and confirm it runs clean from top to bottom on a fresh runtime. A notebook that only works in the order you happened to click is not a working notebook.</p></li>
+<li><p>Due date posted in the course LMS.</p></li>
+</ol>
+<hr />
+<h2 id="problem-1-machining-capacity-at-a-contract-shop">Problem 1 · Machining capacity at a contract shop</h2>
+<p><em>Topic: resource allocation. Model family: Week 2 §5.1.</em></p>
+<p>Kirkland Tool &amp; Die machines three products for hydraulic equipment builders: a <strong>valve body</strong>, a <strong>manifold</strong>, and a <strong>coupler</strong>. Each product passes through turning, milling, and finishing, and each consumes those departments in different proportions. Capacity is fixed for the coming week. A distributor holds a standing order for at least 150 couplers per week, which the shop honors regardless of margin.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Product</th>
+<th>Contribution margin ($/unit)</th>
+<th>Turning (h/unit)</th>
+<th>Milling (h/unit)</th>
+<th>Finishing (h/unit)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Valve body</td>
+<td>34</td>
+<td>0.6</td>
+<td>0.9</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>Manifold</td>
+<td>58</td>
+<td>1.1</td>
+<td>0.7</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>Coupler</td>
+<td>21</td>
+<td>0.3</td>
+<td>0.4</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td><strong>Available next week</strong></td>
+<td>—</td>
+<td><strong>480 h</strong></td>
+<td><strong>470 h</strong></td>
+<td><strong>190 h</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The formulation.</strong> Let <span class="math inline">\(P\)</span> be the set of products and <span class="math inline">\(D\)</span> the set of departments.</p>
+<p><em>Data.</em> <span class="math inline">\(c_p\)</span> is the contribution margin on product <span class="math inline">\(p\)</span>; <span class="math inline">\(a_{dp}\)</span> the hours of department <span class="math inline">\(d\)</span> consumed per unit of product <span class="math inline">\(p\)</span>; <span class="math inline">\(b_d\)</span> the hours of department <span class="math inline">\(d\)</span> available next week; and <span class="math inline">\(\ell_p\)</span> the contractual floor on product <span class="math inline">\(p\)</span>, zero where there is none.</p>
+<p><em>Decision.</em> <span class="math inline">\(x_p\)</span> = units of product <span class="math inline">\(p\)</span> produced next week.</p>
+<p><span class="math display">\[\max \;\; \sum_{p \in P} c_p \, x_p\]</span></p>
+<p>subject to</p>
+<p><span class="math display">\[\sum_{p \in P} a_{dp} \, x_p \;\le\; b_d \qquad \text{for all } d \in D \qquad \text{(department capacity, hours)}\]</span></p>
+<p><span class="math display">\[x_p \;\ge\; \ell_p \qquad \text{for all } p \in P \text{ with } \ell_p &gt; 0 \qquad \text{(contract, units)}\]</span></p>
+<p><span class="math display">\[x_p \;\ge\; 0 \qquad \text{for all } p \in P\]</span></p>
+<p><strong>Symbols to AMPL names.</strong> Use these names in your files.</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(P\)</span>, <span class="math inline">\(D\)</span></td>
+<td><code>PRODUCTS</code>, <code>DEPTS</code></td>
+<td>the two index sets</td>
+</tr>
+<tr>
+<td><span class="math inline">\(c_p\)</span></td>
+<td><code>margin</code></td>
+<td>$ per unit</td>
+</tr>
+<tr>
+<td><span class="math inline">\(a_{dp}\)</span></td>
+<td><code>usage</code></td>
+<td>hours per unit, department by product</td>
+</tr>
+<tr>
+<td><span class="math inline">\(b_d\)</span></td>
+<td><code>capacity</code></td>
+<td>hours available</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\ell_p\)</span></td>
+<td><code>minmake</code></td>
+<td>contractual floor, units</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_p\)</span></td>
+<td><code>Make</code></td>
+<td>the decision variable</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>Capacity</code>, <code>Contract</code></td>
+<td>the two constraint families</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a)</strong> Write <code>p1.mod</code>. Declare both sets, all four parameters, the variable with its non-negativity as a bound, the objective, and the two constraint families. Use a conditional index on the contract constraint so that it is generated only for products that have a floor, and give <code>minmake</code> a <code>default</code> so the data file need not mention the other two products.</p>
+<p><strong>(b)</strong> <em>The data file <code>p1.dat</code> is given complete in the starter notebook, as a worked example of the four data patterns.</em> Read it against the table above and confirm every number, then state in one sentence which of the four patterns the <code>usage</code> table uses and why the row and column order in the file is not a free choice.</p>
+<p><strong>(c)</strong> Solve. Report the solve status, the objective value, the production plan, and the hours consumed in each department.</p>
+<hr />
+<h2 id="problem-2-a-dairy-ration-at-least-cost">Problem 2 · A dairy ration at least cost</h2>
+<p><em>Topic: blending. Model family: Week 2 §5.2.</em></p>
+<p>Sandwich Feed &amp; Grain mixes a 2,000-pound batch of dairy ration from four ingredients: shelled corn, soybean meal, dehydrated alfalfa, and a purchased mineral supplement. The finished batch must analyze <strong>at least 16% crude protein</strong>, <strong>at most 9% crude fiber</strong>, and <strong>at least 0.6% calcium</strong>. The mill has limited quantities of the first three ingredients on hand and can obtain at most 100 pounds of the mineral supplement before the batch is due.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Ingredient</th>
+<th>Cost ($/lb)</th>
+<th>Protein</th>
+<th>Fiber</th>
+<th>Calcium</th>
+<th>Available (lb)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shelled corn</td>
+<td>0.13</td>
+<td>9.0%</td>
+<td>3.0%</td>
+<td>0.02%</td>
+<td>1,400</td>
+</tr>
+<tr>
+<td>Soybean meal</td>
+<td>0.29</td>
+<td>47.0%</td>
+<td>7.0%</td>
+<td>0.30%</td>
+<td>800</td>
+</tr>
+<tr>
+<td>Dehydrated alfalfa</td>
+<td>0.11</td>
+<td>17.0%</td>
+<td>28.0%</td>
+<td>1.30%</td>
+<td>900</td>
+</tr>
+<tr>
+<td>Mineral supplement</td>
+<td>0.42</td>
+<td>0.0%</td>
+<td>0.0%</td>
+<td>30.00%</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The formulation.</strong> Let <span class="math inline">\(I\)</span> be the set of ingredients and <span class="math inline">\(N\)</span> the set of nutrients.</p>
+<p><em>Data.</em> <span class="math inline">\(c_i\)</span> is the cost per pound of ingredient <span class="math inline">\(i\)</span>; <span class="math inline">\(q_{ni}\)</span> the fraction of nutrient <span class="math inline">\(n\)</span> in ingredient <span class="math inline">\(i\)</span>; <span class="math inline">\(s_i\)</span> the pounds of <span class="math inline">\(i\)</span> in stock; <span class="math inline">\(B\)</span> the batch size in pounds; and <span class="math inline">\(L_n\)</span>, <span class="math inline">\(U_n\)</span> the lower and upper specification limits on nutrient <span class="math inline">\(n\)</span>, as fractions of the batch.</p>
+<p><em>Decision.</em> <span class="math inline">\(x_i\)</span> = pounds of ingredient <span class="math inline">\(i\)</span> charged into the batch.</p>
+<p><span class="math display">\[\min \;\; \sum_{i \in I} c_i \, x_i\]</span></p>
+<p>subject to</p>
+<p><span class="math display">\[\sum_{i \in I} x_i \;=\; B \qquad \text{(batch size, an equality, pounds)}\]</span></p>
+<p><span class="math display">\[\sum_{i \in I} q_{ni} \, x_i \;\ge\; L_n B \qquad \text{for each } n \in N \text{ with a lower limit}\]</span></p>
+<p><span class="math display">\[\sum_{i \in I} q_{ni} \, x_i \;\le\; U_n B \qquad \text{for each } n \in N \text{ with an upper limit}\]</span></p>
+<p><span class="math display">\[0 \;\le\; x_i \;\le\; s_i \qquad \text{for all } i \in I\]</span></p>
+<p>Note that the specification constraints are written <strong>in pounds of nutrient on both sides</strong>, not in percent: <span class="math inline">\(q_{ni}\)</span> is a fraction, so <span class="math inline">\(\sum_i q_{ni} x_i\)</span> is pounds of nutrient, and the right-hand side must be pounds too. That is what the <span class="math inline">\(B\)</span> in <span class="math inline">\(L_n B\)</span> is doing, and it is what keeps the constraint linear.</p>
+<p><strong>Symbols to AMPL names.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(I\)</span>, <span class="math inline">\(N\)</span></td>
+<td><code>INPUTS</code>, <code>NUTRIENTS</code></td>
+<td>the two index sets</td>
+</tr>
+<tr>
+<td><span class="math inline">\(c_i\)</span></td>
+<td><code>cost</code></td>
+<td>$ per lb</td>
+</tr>
+<tr>
+<td><span class="math inline">\(q_{ni}\)</span></td>
+<td><code>content</code></td>
+<td>fraction of the nutrient in the ingredient, nutrient by ingredient</td>
+</tr>
+<tr>
+<td><span class="math inline">\(s_i\)</span></td>
+<td><code>avail</code></td>
+<td>lb in stock</td>
+</tr>
+<tr>
+<td><span class="math inline">\(B\)</span></td>
+<td><code>batch</code></td>
+<td>lb in the finished batch</td>
+</tr>
+<tr>
+<td><span class="math inline">\(L_n\)</span>, <span class="math inline">\(U_n\)</span></td>
+<td><code>minpct</code>, <code>maxpct</code></td>
+<td>specification limits, as fractions</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_i\)</span></td>
+<td><code>Use</code></td>
+<td>the decision variable</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>Batch</code>, <code>Lower</code>, <code>Upper</code></td>
+<td>the three constraint families</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a)</strong> Write <code>p2.mod</code>. Put the availability limits in the variable’s bounds rather than writing them as constraints. Use <code>default</code> values on <code>minpct</code> and <code>maxpct</code> so that a nutrient with only one limit needs only one entry in the data file, and use conditional indexing so that no vacuous constraint is generated.</p>
+<p><strong>(b)</strong> Write <code>p2.dat</code>. Two sets, four parameters, one of them a 3 × 4 table.</p>
+<p><strong>(c)</strong> Solve. Report the solve status, the cost of the batch, the pounds of each ingredient, and the achieved percentage of each of the three nutrients.</p>
+<hr />
+<h2 id="problem-3-staffing-a-24-hour-dispatch-desk">Problem 3 · Staffing a 24-hour dispatch desk</h2>
+<p><em>Topic: covering. Model family: Week 2 §5.3.</em></p>
+<p>The DeKalb County emergency dispatch center runs around the clock. The day is divided into six four-hour blocks. Every dispatcher works an eight-hour shift, which is <strong>two consecutive blocks</strong>, and shifts may start at the beginning of any block — including the last block of the day, in which case the shift wraps past midnight into the first block of the next day.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Block</th>
+<th>Hours</th>
+<th>Dispatchers required</th>
+<th>Cost of a shift starting here ($)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>00:00–04:00</td>
+<td>3</td>
+<td>430</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>04:00–08:00</td>
+<td>2</td>
+<td>405</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>08:00–12:00</td>
+<td>7</td>
+<td>340</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>12:00–16:00</td>
+<td>8</td>
+<td>350</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>16:00–20:00</td>
+<td>6</td>
+<td>375</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>20:00–24:00</td>
+<td>4</td>
+<td>400</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The formulation.</strong> Let <span class="math inline">\(K\)</span> be the ordered set of blocks, indexed by <span class="math inline">\(k\)</span>.</p>
+<p><em>Data.</em> <span class="math inline">\(d_k\)</span> is the number of dispatchers required in block <span class="math inline">\(k\)</span>; <span class="math inline">\(c_k\)</span> the cost of one dispatcher whose shift starts at block <span class="math inline">\(k\)</span>.</p>
+<p><em>Decision.</em> <span class="math inline">\(x_k\)</span> = the number of dispatchers whose shift <strong>starts</strong> at block <span class="math inline">\(k\)</span>. Note what this is not: it is not the number on duty during block <span class="math inline">\(k\)</span>, which is a different quantity and is what the constraint below computes.</p>
+<p>A dispatcher is on duty in block <span class="math inline">\(k\)</span> if the shift started at <span class="math inline">\(k\)</span> or at the block immediately before <span class="math inline">\(k\)</span>. Writing <span class="math inline">\(k^-\)</span> for the block before <span class="math inline">\(k\)</span>, with <span class="math inline">\(\text{B1}^- = \text{B6}\)</span>:</p>
+<p><span class="math display">\[\min \;\; \sum_{k \in K} c_k \, x_k\]</span></p>
+<p>subject to</p>
+<p><span class="math display">\[x_k + x_{k^-} \;\ge\; d_k \qquad \text{for all } k \in K \qquad \text{(coverage, dispatchers)}\]</span></p>
+<p><span class="math display">\[x_k \;\ge\; 0 \qquad \text{for all } k \in K\]</span></p>
+<p><strong>Symbols to AMPL names.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(K\)</span></td>
+<td><code>BLOCKS</code></td>
+<td>the ordered index set</td>
+</tr>
+<tr>
+<td><span class="math inline">\(d_k\)</span></td>
+<td><code>need</code></td>
+<td>dispatchers required in the block</td>
+</tr>
+<tr>
+<td><span class="math inline">\(c_k\)</span></td>
+<td><code>shiftcost</code></td>
+<td>$ for one shift starting at the block</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_k\)</span></td>
+<td><code>Start</code></td>
+<td>the decision variable</td>
+</tr>
+<tr>
+<td><span class="math inline">\(k^-\)</span></td>
+<td><code>prev(k, BLOCKS)</code>, wrapped</td>
+<td>the block before <span class="math inline">\(k\)</span></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>Payroll</code>, <code>Cover</code></td>
+<td>the objective and the constraint family</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a)</strong> Write <code>p3.mod</code>. Declare <code>BLOCKS</code> as an <strong>ordered</strong> set, which is what makes <code>prev</code>, <code>first</code> and <code>last</code> available. The wrap-around is the only subtlety in this problem: the block before <code>B1</code> is <code>B6</code>, and <code>prev(B1, BLOCKS)</code> does not exist. The Quick Reference Guide §1.6 covers the ordered-set functions; one clean way to write the coverage constraint is</p>
+<pre><code>subject to Cover {b in BLOCKS}:
+    Start[b] + Start[if ord(b) = 1 then last(BLOCKS) else prev(b, BLOCKS)] &gt;= need[b];</code></pre>
+<p><strong>(b)</strong> Write <code>p3.dat</code>. One ordered set and two parameters.</p>
+<p><strong>(c)</strong> Solve. Report the solve status, the total cost, the number of shifts starting in each block, the total headcount, and the coverage actually achieved in each block alongside the requirement.</p>
+<p><strong>A note on the answer you will get.</strong> This model has no integrality requirement, so the solver may in principle return fractional dispatchers. With this data it does not. If it had, the honest report would be that the LP answer is a lower bound on what a real schedule costs — the reason integer models get their own two weeks later in the term.</p>
+<hr />
+<h2 id="problem-4-a-model-that-does-not-solve">Problem 4 · A model that does not solve</h2>
+<p><em>Topic: diagnosis. Week 3 §8.</em></p>
+<p><strong>Both files are written for you in the starter notebook. Do not rewrite them before part (b).</strong></p>
+<p>Genoa Cabinet Works plans production of a single cabinet line over four quarters. Regular capacity is 1,200 units a quarter at $260 each. Beyond that the plant subcontracts, at $310 a unit, up to a limit set by its contract with the subcontractor. Holding inventory costs $15 per unit per quarter, charged on what is left at the end of each quarter. The plant starts the year with 150 units on hand and must finish it with at least 100. Backorders are not allowed.</p>
+<table>
+<thead>
+<tr>
+<th>Quarter</th>
+<th>Q1</th>
+<th>Q2</th>
+<th>Q3</th>
+<th>Q4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demand (units)</td>
+<td>800</td>
+<td>1,200</td>
+<td>2,600</td>
+<td>1,000</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The formulation.</strong> Let <span class="math inline">\(T\)</span> be the ordered set of quarters, indexed by <span class="math inline">\(t\)</span>.</p>
+<p><em>Data.</em> <span class="math inline">\(d_t\)</span> is the demand in quarter <span class="math inline">\(t\)</span>; <span class="math inline">\(r\)</span> and <span class="math inline">\(R\)</span> the regular-time unit cost and the regular capacity per quarter; <span class="math inline">\(s\)</span> and <span class="math inline">\(S\)</span> the subcontract unit cost and the subcontract limit per quarter; <span class="math inline">\(h\)</span> the holding cost per unit per quarter; <span class="math inline">\(I_0\)</span> the starting inventory; and <span class="math inline">\(E\)</span> the minimum closing inventory.</p>
+<p><em>Decisions.</em> <span class="math inline">\(x_t\)</span> = units produced on regular time in quarter <span class="math inline">\(t\)</span>; <span class="math inline">\(y_t\)</span> = units subcontracted in quarter <span class="math inline">\(t\)</span>; <span class="math inline">\(I_t\)</span> = inventory on hand at the <strong>end</strong> of quarter <span class="math inline">\(t\)</span>.</p>
+<p><span class="math display">\[\min \;\; \sum_{t \in T} \left( r\, x_t + s\, y_t + h\, I_t \right)\]</span></p>
+<p>subject to</p>
+<p><span class="math display">\[I_{t-1} + x_t + y_t - d_t \;=\; I_t \qquad \text{for all } t \in T \qquad \text{(inventory balance, units)}\]</span></p>
+<p>where <span class="math inline">\(I_{t-1}\)</span> is read as <span class="math inline">\(I_0\)</span> when <span class="math inline">\(t\)</span> is the first quarter, and</p>
+<p><span class="math display">\[I_{|T|} \;\ge\; E, \qquad 0 \le x_t \le R, \qquad 0 \le y_t \le S, \qquad I_t \ge 0\]</span></p>
+<p><strong>Symbols to AMPL names.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(T\)</span></td>
+<td><code>QUARTERS</code></td>
+<td>the ordered index set</td>
+</tr>
+<tr>
+<td><span class="math inline">\(d_t\)</span></td>
+<td><code>demand</code></td>
+<td>units demanded in the quarter</td>
+</tr>
+<tr>
+<td><span class="math inline">\(r\)</span>, <span class="math inline">\(R\)</span></td>
+<td><code>reg_cost</code>, <code>reg_cap</code></td>
+<td>regular-time $ per unit, units per quarter</td>
+</tr>
+<tr>
+<td><span class="math inline">\(s\)</span>, <span class="math inline">\(S\)</span></td>
+<td><code>sub_cost</code>, <code>sub_cap</code></td>
+<td>subcontract $ per unit, units per quarter</td>
+</tr>
+<tr>
+<td><span class="math inline">\(h\)</span></td>
+<td><code>hold_cost</code></td>
+<td>$ per unit per quarter, on closing inventory</td>
+</tr>
+<tr>
+<td><span class="math inline">\(I_0\)</span>, <span class="math inline">\(E\)</span></td>
+<td><code>inv_start</code>, <code>inv_end_min</code></td>
+<td>opening inventory, minimum closing inventory</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_t\)</span>, <span class="math inline">\(y_t\)</span>, <span class="math inline">\(I_t\)</span></td>
+<td><code>Reg</code>, <code>Sub</code>, <code>Inv</code></td>
+<td>the three decision variables</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>Cost</code>, <code>Balance</code>, <code>EndStock</code></td>
+<td>the objective and the two constraints</td>
+</tr>
+</tbody>
+</table>
+<p>The two files provided implement exactly this. Run them and the model does not solve.</p>
+<p><strong>(a)</strong> Run the two files as given. Report the solve status and <strong>quote the solver’s message exactly as it appears</strong>, including the constraint it names and the numbers in it.</p>
+<p><strong>(b)</strong> Exactly one of the two files is wrong. Say which, and justify it in three or four sentences. Your justification must do two things:</p>
+<ul>
+<li><strong>Establish that the other file is correct.</strong> Read the suspect declarations of <code>p4.mod</code> against the formulation printed above, and say what you checked.</li>
+<li><strong>Account for the message.</strong> The solver names a constraint for one particular quarter. Show, with a running cumulative calculation of demand against the inventory and capacity available up to each quarter, that the quarter it names is <strong>not</strong> the quarter that runs out. Explain in one sentence why the solver reports the one it does, and confirm that the shortfall you compute is the same number the message reports.</li>
+</ul>
+<p><strong>(c)</strong> The planner has checked with the subcontractor: the contract allows <strong>400 units a quarter</strong>, not the figure in the file. Make the one-number repair in the file you identified in part (b), re-solve, and report the solve status, the total cost, and the full four-quarter plan — regular production, subcontracted units, and ending inventory for each quarter.</p>
+<p><strong>Do not repair this by deleting or loosening a constraint.</strong> A model that solves because a requirement was removed is not a solved model, and the plan it returns is not a plan anyone can run.</p>
+<hr />
+<h3 id="before-you-submit">Before you submit</h3>
+<p>For each of the four models:</p>
+<ol type="1">
+<li><strong>Units.</strong> Every term in a constraint carries the same unit. Problem 2 is where this bites: pounds of nutrient on both sides, not percent.</li>
+<li><strong>Read the <code>.mod</code> against the formulation printed here</strong>, declaration by declaration. Index sets, index order on the two-dimensional parameters, and the sense of every inequality.</li>
+<li><strong>Status before numbers.</strong> Confirm that every solve cell prints <code>solve_result</code> first.</li>
+<li><strong>Restart and run all</strong> on a fresh runtime, top to bottom, clean.</li>
+</ol>
+<p><strong>AI disclosure.</strong> The last cell of the notebook is a disclosure template. Name every tool and model you used and link to the complete chat history, or state that you used none.</p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

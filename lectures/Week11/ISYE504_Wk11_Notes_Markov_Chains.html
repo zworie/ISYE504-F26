@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 11: Markov chains – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk11_Notes_Markov_Chains.md" download>Markdown</a> · <a href="ISYE504_Wk11_Notes_Markov_Chains.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-11-markov-chains-watching-a-system-move-between-states">Week 11: Markov Chains — Watching a System Move Between States</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> November 2, 2026 | <strong>Reading:</strong> these notes, then the lab notebook.</p>
+<p><strong>Learning objective:</strong> Describe a system as a set of states and a one-step transition matrix built from a verbal or historical description; compute where the system is likely to be after <span class="math inline">\(n\)</span> steps; find the steady-state distribution as the solution of a linear system and use it to compute a long-run average cost; for a system with absorbing states, compute the expected time to absorption and the probability of each final outcome; and check a Markov model before acting on it.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. It is re-leveled from the four ISYE 371 (Spring 2026) lecture notes on discrete-time Markov chains, whose examples it keeps; the classification of states (communicating classes, recurrence, periodicity), the Chapman–Kolmogorov equation, mean first-passage theory and the derivation of the fundamental matrix are not part of ISYE 504. The employee-career example adds a second exit to the ISYE 371 version. All companies and rates are constructed for teaching.</em></p>
+<hr />
+<h2 id="a-system-that-moves-between-states">1 A system that moves between states</h2>
+<p>Week 10 updated a belief about a fixed but unknown condition: a machine either was worn or was not, and the evidence revised the probability. This week the condition itself changes over time. A machine wears, is repaired and wears again; an employee is promoted or leaves; a customer orders, lapses and returns. The question is no longer what the condition <em>is</em>, but where the system is likely to be after a number of periods, how it behaves over the long run, and how long it takes to reach a state of interest.</p>
+<p>Many operational records already describe a system in this way. After every print job, a 3D printer on a print farm is classified as <strong>Optimal</strong>, <strong>Degraded</strong> or <strong>Down</strong>. Each morning a construction manager classifies the day as <strong>Good</strong> or <strong>Bad</strong> for outdoor work. Each year, HR records an employee as a Junior, a Senior, a Manager, or as having left. Each Friday, a distributor records how many pallets are on hand.</p>
+<p>Each example has the same three ingredients.</p>
+<ul>
+<li>A <strong>state</strong>: the condition of the system at one moment, chosen from a short list. The list of all states is the <strong>state space</strong>.</li>
+<li>A <strong>step</strong>: the regular interval at which the state is observed — a job, a day, a week, a year.</li>
+<li><strong>Transition probabilities</strong>: the probability of moving from each state to each state in one step.</li>
+</ul>
+<h3 id="the-markov-property">1.1 The Markov property</h3>
+<p>A <strong>Markov chain</strong> is a model of this kind in which the probability of the next state depends only on the current state, and not on the path by which the system arrived there. This is the <strong>Markov property</strong>, also called the <strong>memoryless property</strong>. For the printer, it says that a Degraded printer has the same chance of going Down on its next job whether it was Optimal or Down before; only “Degraded now” matters.</p>
+<p>The property is an assumption about the model, not a fact about the world, and its reasonableness depends on how the states are defined. A machine whose failure probability rises with the number of weeks since its last overhaul is not Markov if the state is only “running” or “failed.” It becomes Markov if the state records the condition that drives failure — “Good,” “Worn,” “Failed” — or, if necessary, the age itself. The standard remedy for a process with memory is to put the remembered quantity into the state.</p>
+<p>Two further assumptions hold throughout the course. The states are observed at regular steps, and the transition probabilities do not change from one step to the next: the printer’s chance of going from Degraded to Down is the same on job 3 as on job 300.</p>
+<hr />
+<h2 id="the-transition-matrix">2 The transition matrix</h2>
+<h3 id="reading-the-matrix">2.1 Reading the matrix</h3>
+<p>The transition probabilities are collected in the <strong>one-step transition matrix</strong> <span class="math inline">\(P\)</span>. Its entry <span class="math inline">\(p_{ij}\)</span> is the probability that a system in state <span class="math inline">\(i\)</span> now is in state <span class="math inline">\(j\)</span> one step later. From the print farm’s maintenance logs:</p>
+<table>
+<thead>
+<tr>
+<th>From  To</th>
+<th>Optimal (O)</th>
+<th>Degraded (D)</th>
+<th>Down (X)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Optimal</strong></td>
+<td>0.7</td>
+<td>0.2</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td><strong>Degraded</strong></td>
+<td>0.3</td>
+<td>0.5</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td><strong>Down</strong></td>
+<td>0.2</td>
+<td>0.3</td>
+<td>0.5</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>row</strong> is where the system is now; the <strong>column</strong> is where it goes next. A printer that is Degraded after a job is Optimal after the next job with probability 0.3, still Degraded with probability 0.5, and Down with probability 0.2. The diagonal entries are the probabilities of staying in the same state. Figure 1 shows the same information as a <strong>transition diagram</strong>: one circle per state and one arrow per nonzero entry, labeled with its probability.</p>
+<p><img src="ISYE504_Wk11_Fig1_Printer_Diagram.png" alt="Figure 1. Transition diagram of the 3D printer chain." /></p>
+<p>Every transition matrix has two properties, and both are checked before the matrix is used.</p>
+<ol type="1">
+<li>Every entry lies between 0 and 1.</li>
+<li><strong>Every row sums to 1.</strong> From any state the system must go somewhere, including possibly nowhere new. The columns need not sum to 1, and generally do not.</li>
+</ol>
+<h3 id="building-the-matrix-from-a-description">2.2 Building the matrix from a description</h3>
+<p>In practice <span class="math inline">\(P\)</span> is rarely handed over as a table. It is built from a verbal rule, from historical counts, or from the logic of an operating policy. Three cases cover most situations.</p>
+<p><strong>From historical frequencies.</strong> Five years of weather records show that a Good day is followed by a Good day 80% of the time and a Bad day is followed by a Good day 40% of the time. Each row is completed by its complement:</p>
+<table>
+<thead>
+<tr>
+<th>From  To</th>
+<th>Good</th>
+<th>Bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Good</strong></td>
+<td>0.8</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td><strong>Bad</strong></td>
+<td>0.4</td>
+<td>0.6</td>
+</tr>
+</tbody>
+</table>
+<p>The two rows differ, so today’s weather changes the forecast for tomorrow. If the two rows were identical, the days would be independent and a Markov chain would add nothing.</p>
+<p><strong>From conditional wording.</strong> Descriptions often state one event and then a second event <em>among those that remain</em>. The printer’s Degraded row could have been recorded as: “A fault takes a Degraded printer Down in 20% of jobs. Of the jobs with no fault, three in eight end with the printer recalibrated to Optimal; otherwise it remains Degraded.” The second sentence applies to the 80% of jobs without a fault, so</p>
+<p><span class="math display">\[p_{DX} = 0.20, \qquad p_{DO} = 0.80 \times \tfrac{3}{8} = 0.30, \qquad p_{DD} = 0.80 \times \tfrac{5}{8} = 0.50.\]</span></p>
+<p>Entering <span class="math inline">\(\tfrac38 = 0.375\)</span> directly as <span class="math inline">\(p_{DO}\)</span> is a common error. Here it would produce a row that sums to more than 1, which check 1 of §6 catches; Week 11 lab Part 2 shows a version of the same error that a row-sum check does not catch.</p>
+<p><strong>From an operating rule.</strong> A distributor of brake rotors reviews inventory every Friday. Weekly demand is 0, 1, 2 or 3 pallets with probabilities 0.2, 0.4, 0.3 and 0.1. Under an <strong>(s, S) policy</strong> with <span class="math inline">\(s = 1\)</span> and <span class="math inline">\(S = 4\)</span>, an end-of-week level of 1 or less is immediately restocked to 4 pallets. The state is the level at the start of a week, so it can only be 2, 3 or 4. Each row follows from applying the rule to each possible demand:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Start</th>
+<th>Demand 0</th>
+<th>Demand 1</th>
+<th>Demand 2</th>
+<th>Demand 3</th>
+<th>Row of <span class="math inline">\(P\)</span> (to 2, 3, 4)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>stays 2</td>
+<td>1 → restock 4</td>
+<td>0 → restock 4</td>
+<td>0 → restock 4</td>
+<td>0.2, 0.0, 0.8</td>
+</tr>
+<tr>
+<td>3</td>
+<td>stays 3</td>
+<td>2</td>
+<td>1 → restock 4</td>
+<td>0 → restock 4</td>
+<td>0.4, 0.2, 0.4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>stays 4</td>
+<td>3</td>
+<td>2</td>
+<td>1 → restock 4</td>
+<td>0.3, 0.4, 0.3</td>
+</tr>
+</tbody>
+</table>
+<p>The matrix here is a consequence of the policy. A different reorder point <span class="math inline">\(s\)</span> produces a different matrix, and therefore different long-run behavior; §4.4 returns to this point.</p>
+<hr />
+<h2 id="where-will-the-system-be-in-n-steps">3 Where will the system be in <span class="math inline">\(n\)</span> steps?</h2>
+<h3 id="two-steps-by-paths">3.1 Two steps, by paths</h3>
+<p>A printer has just finished a job in Optimal condition. The probability that it is Down after two more jobs is not <span class="math inline">\(p_{OX} = 0.1\)</span>, because there are three ways to get there: the printer can pass through any of the three states after the first job. By the Markov property, the second step depends only on that intermediate state, so each path’s probability is a product, and the paths are added.</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>First job</th>
+<th>Second job</th>
+<th>Product</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O → O → X</td>
+<td>0.7</td>
+<td>0.1</td>
+<td>0.07</td>
+</tr>
+<tr>
+<td>O → D → X</td>
+<td>0.2</td>
+<td>0.2</td>
+<td>0.04</td>
+</tr>
+<tr>
+<td>O → X → X</td>
+<td>0.1</td>
+<td>0.5</td>
+<td>0.05</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Total</strong></td>
+<td><strong>0.16</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="matrix-multiplication-does-all-the-paths-at-once">3.2 Matrix multiplication does all the paths at once</h3>
+<p>The total above is row O of <span class="math inline">\(P\)</span> multiplied entry by entry with column X of <span class="math inline">\(P\)</span> and summed: <span class="math inline">\(0.7(0.1) + 0.2(0.2) + 0.1(0.5)\)</span>. Doing the same for every pair of states is exactly matrix multiplication, so all two-step probabilities form the matrix <span class="math inline">\(P^2 = P \times P\)</span>:</p>
+<p><span class="math display">\[P^2 = \begin{pmatrix} 0.57 &amp; 0.27 &amp; 0.16 \\ 0.40 &amp; 0.37 &amp; 0.23 \\ 0.33 &amp; 0.34 &amp; 0.33 \end{pmatrix}.\]</span></p>
+<p>In general, the <span class="math inline">\(n\)</span>-step probabilities are the entries of <span class="math inline">\(P^n\)</span>, the matrix multiplied by itself <span class="math inline">\(n\)</span> times. Every row of <span class="math inline">\(P^n\)</span> still sums to 1. In Python the computation is one line:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>P  <span class="op">=</span> np.array([[<span class="fl">0.7</span>, <span class="fl">0.2</span>, <span class="fl">0.1</span>],</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>               [<span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.2</span>],</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>               [<span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>]])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>P2  <span class="op">=</span> P <span class="op">@</span> P                              <span class="co"># two steps</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>P10 <span class="op">=</span> np.linalg.matrix_power(P, <span class="dv">10</span>)      <span class="co"># ten steps</span></span></code></pre></div>
+<p>One caution matters more than any other in this week’s code. In <code>numpy</code>, <code>P @ P</code> is matrix multiplication, but <strong><code>P**2</code> squares each entry separately.</strong> The second produces a matrix of the right shape and the wrong meaning: its entry for O → X is <span class="math inline">\(0.1^2 = 0.01\)</span> instead of 0.16, and its first row sums to 0.54 instead of 1. The same is true of <code>P**10</code>. Check 3 of §6 is designed to catch this.</p>
+<h3 id="starting-from-a-mix-of-states">3.3 Starting from a mix of states</h3>
+<p><span class="math inline">\(P^n\)</span> answers the question for a system that starts in a known state. A fleet often starts in a mix. If the farm runs ten printers, six Optimal, three Degraded and one Down, the expected number in each state after two jobs is the row vector of counts multiplied by <span class="math inline">\(P^2\)</span>:</p>
+<p><span class="math display">\[(6,\ 3,\ 1)\, P^2 = (4.95,\ 3.07,\ 1.98).\]</span></p>
+<p>The same calculation with probabilities in place of counts gives the distribution of a single printer whose starting state is uncertain.</p>
+<h3 id="the-long-run">3.4 The long run</h3>
+<p>Raising <span class="math inline">\(P\)</span> to higher powers shows a pattern.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><span class="math inline">\(P^5\)</span></th>
+<th></th>
+<th></th>
+<th><span class="math inline">\(P^{10}\)</span></th>
+<th></th>
+<th></th>
+<th><span class="math inline">\(P^{20}\)</span></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>From</strong></td>
+<td>O</td>
+<td>D</td>
+<td>X</td>
+<td>O</td>
+<td>D</td>
+<td>X</td>
+<td>O</td>
+<td>D</td>
+<td>X</td>
+</tr>
+<tr>
+<td>O</td>
+<td>0.4737</td>
+<td>0.3131</td>
+<td>0.2133</td>
+<td>0.4636</td>
+<td>0.3170</td>
+<td>0.2194</td>
+<td>0.4634</td>
+<td>0.3171</td>
+<td>0.2195</td>
+</tr>
+<tr>
+<td>D</td>
+<td>0.4583</td>
+<td>0.3194</td>
+<td>0.2223</td>
+<td>0.4633</td>
+<td>0.3171</td>
+<td>0.2196</td>
+<td>0.4634</td>
+<td>0.3171</td>
+<td>0.2195</td>
+</tr>
+<tr>
+<td>X</td>
+<td>0.4492</td>
+<td>0.3221</td>
+<td>0.2287</td>
+<td>0.4631</td>
+<td>0.3172</td>
+<td>0.2197</td>
+<td>0.4634</td>
+<td>0.3171</td>
+<td>0.2195</td>
+</tr>
+</tbody>
+</table>
+<p>The rows become identical. After enough jobs, the probability of each condition no longer depends on the condition the printer started in. Figure 2 plots one column of <span class="math inline">\(P^n\)</span>: the probability of being Down after <span class="math inline">\(n\)</span> jobs, from each starting state. The three curves begin far apart and meet at 0.2195 within about eight jobs.</p>
+<p><img src="ISYE504_Wk11_Fig2_Convergence.png" alt="Figure 2. Probability that the printer is Down after n jobs, by starting state." /></p>
+<p>The common row is the <strong>steady-state distribution</strong>, and it can be found without computing any powers.</p>
+<hr />
+<h2 id="the-steady-state">4 The steady state</h2>
+<h3 id="the-balance-equations">4.1 The balance equations</h3>
+<p>The steady-state distribution is a row vector <span class="math inline">\(\pi = (\pi_O, \pi_D, \pi_X)\)</span> that does not change when the chain takes a step:</p>
+<p><span class="math display">\[\pi P = \pi, \qquad \pi_O + \pi_D + \pi_X = 1.\]</span></p>
+<p>Written out for the printer, <span class="math inline">\(\pi P = \pi\)</span> is one equation per state, read down the columns of <span class="math inline">\(P\)</span>:</p>
+<p><span class="math display">\[\begin{aligned}
+\pi_O &amp;= 0.7\,\pi_O + 0.3\,\pi_D + 0.2\,\pi_X \\
+\pi_D &amp;= 0.2\,\pi_O + 0.5\,\pi_D + 0.3\,\pi_X \\
+\pi_X &amp;= 0.1\,\pi_O + 0.2\,\pi_D + 0.5\,\pi_X
+\end{aligned}\]</span></p>
+<p>Each equation is a <strong>balance</strong>: in the long run, the probability flowing into a state each step equals the probability of being there. The equation for Down says that the long-run share of jobs that end Down is the share of Optimal jobs that go Down, plus the share of Degraded jobs that go Down, plus the share of Down jobs that stay Down.</p>
+<h3 id="solving-the-system">4.2 Solving the system</h3>
+<p>The three balance equations are linear, but they are not independent: any one of them follows from the other two. The standard procedure is to drop one balance equation and replace it with the condition that the probabilities add to 1, which leaves three independent linear equations in three unknowns:</p>
+<p><span class="math display">\[\begin{aligned}
+0.3\,\pi_O - 0.3\,\pi_D - 0.2\,\pi_X &amp;= 0 \\
+-0.2\,\pi_O + 0.5\,\pi_D - 0.3\,\pi_X &amp;= 0 \\
+\pi_O + \pi_D + \pi_X &amp;= 1
+\end{aligned}\]</span></p>
+<p>This is a system of linear equations of the kind the computer has solved throughout the term; it has no objective, so no optimization is needed. In Python:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> steady_state(P):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(P)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> P.T <span class="op">-</span> np.eye(n)      <span class="co"># row j: the balance equation of state j, all terms on the left</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    A[<span class="op">-</span><span class="dv">1</span>, :] <span class="op">=</span> <span class="dv">1</span>             <span class="co"># replace the last balance equation with &quot;probabilities add to 1&quot;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> np.zeros(n)<span class="op">;</span> b[<span class="op">-</span><span class="dv">1</span>] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.linalg.solve(A, b)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>pi <span class="op">=</span> steady_state(P)         <span class="co"># array([0.4634, 0.3171, 0.2195])</span></span></code></pre></div>
+<p>The result is <span class="math inline">\(\pi = (0.4634,\ 0.3171,\ 0.2195)\)</span> — exactly <span class="math inline">\(\tfrac{19}{41}, \tfrac{13}{41}, \tfrac{9}{41}\)</span> — and it matches every row of <span class="math inline">\(P^{20}\)</span> in §3.4. Solving three equations replaces twenty matrix multiplications, and gives the exact limit rather than an approximation of it.</p>
+<h3 id="what-the-steady-state-means">4.3 What the steady state means</h3>
+<p><span class="math inline">\(\pi_j\)</span> is the <strong>long-run fraction of steps the system spends in state <span class="math inline">\(j\)</span>.</strong> Over a long run of jobs, the printer is Optimal after about 46% of them, Degraded after 32% and Down after 22%, regardless of how it started.</p>
+<p>The steady state is not a forecast for the next step. A printer that is Optimal now is Optimal after the next job with probability 0.7, the entry <span class="math inline">\(p_{OO}\)</span>, not 0.4634. The steady state describes the long-run mix; the rows of <span class="math inline">\(P\)</span> and <span class="math inline">\(P^n\)</span> describe the near future from a known start. Confusing the two is a frequent error in reports, and §6 lists it among the model checks.</p>
+<h3 id="long-run-average-cost-the-cost-of-an-operating-rule">4.4 Long-run average cost — the cost of an operating rule</h3>
+<p>If each period spent in state <span class="math inline">\(j\)</span> costs <span class="math inline">\(c_j\)</span>, the <strong>long-run average cost per period</strong> is</p>
+<p><span class="math display">\[\bar c = \sum_{j} \pi_j\, c_j .\]</span></p>
+<p>On the print farm a job costs $5 in materials when the printer is Optimal, $8 when it is Degraded (rework and slower speed) and $20 when it is Down (a failed print and a repair). The long-run average cost is</p>
+<p><span class="math display">\[\bar c = 0.4634(5) + 0.3171(8) + 0.2195(20) = \$9.24 \text{ per job},\]</span></p>
+<p>of which $4.39 comes from Down jobs alone.</p>
+<p>This number is not a property of the printer. The transition matrix records how the farm currently runs: Degraded printers are recalibrated only when a technician happens to catch them, and Down printers are repaired when they fail. A different maintenance practice — recalibrating every Degraded printer, for example — changes the Degraded row of <span class="math inline">\(P\)</span>, which changes <span class="math inline">\(\pi\)</span>, which changes <span class="math inline">\(\bar c\)</span>. <strong>The long-run average cost belongs to an operating rule.</strong> Comparing two rules therefore means building the chain each rule produces and comparing their long-run costs. That comparison is the subject of Week 12, and it uses nothing beyond this section.</p>
+<h3 id="when-a-steady-state-applies">4.5 When a steady state applies</h3>
+<p>The calculation of §4.2 describes the long run correctly when every state can be reached from every other state, eventually, and the chain does not cycle through its states on a fixed schedule. Chains built from operational data almost always satisfy both conditions. A practical test is the one already shown: if the rows of <span class="math inline">\(P^{50}\)</span> are identical to four decimal places, the steady state applies and equals that row. The chains of §5 fail the first condition, and require a different question.</p>
+<hr />
+<h2 id="absorbing-states">5 Absorbing states</h2>
+<h3 id="chains-that-stop">5.1 Chains that stop</h3>
+<p>A state is <strong>absorbing</strong> if, once entered, it is never left: its row of <span class="math inline">\(P\)</span> has a 1 on the diagonal and 0 elsewhere. The other states, which the system eventually leaves for good, are <strong>transient</strong>.</p>
+<p>A company tracks each employee’s career stage once a year: <strong>Junior (J)</strong>, <strong>Senior (S)</strong>, <strong>Manager (M)</strong>, or one of two exits — promoted to <strong>Director</strong>, which moves the employee onto the executive track and out of this pipeline, or <strong>Departed</strong> from the company. From ten years of HR records:</p>
+<table>
+<thead>
+<tr>
+<th>From  To</th>
+<th>J</th>
+<th>S</th>
+<th>M</th>
+<th>Director</th>
+<th>Departed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>J</strong></td>
+<td>0.50</td>
+<td>0.30</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.20</td>
+</tr>
+<tr>
+<td><strong>S</strong></td>
+<td>0.00</td>
+<td>0.60</td>
+<td>0.15</td>
+<td>0.00</td>
+<td>0.25</td>
+</tr>
+<tr>
+<td><strong>M</strong></td>
+<td>0.00</td>
+<td>0.05</td>
+<td>0.70</td>
+<td>0.10</td>
+<td>0.15</td>
+</tr>
+<tr>
+<td><strong>Director</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td><strong>1</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>Departed</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td><strong>1</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Juniors cannot become Managers directly; Managers are occasionally moved back to Senior roles. Every employee eventually reaches one of the two exits, so a steady state across all five states is uninformative: after ten years, 87% of a cohort of new Juniors has Departed and 6% has become Directors, and the remainder dwindles toward zero. The useful questions are different: <strong>how long</strong> an employee spends in the pipeline, and <strong>which exit</strong> is reached.</p>
+<h3 id="expected-time-to-absorption-and-absorption-probabilities">5.2 Expected time to absorption and absorption probabilities</h3>
+<p>Both answers come from two pieces of <span class="math inline">\(P\)</span>:</p>
+<ul>
+<li><span class="math inline">\(Q\)</span>: the rows and columns of the <strong>transient</strong> states (transient to transient);</li>
+<li><span class="math inline">\(R\)</span>: the rows of the transient states and the columns of the <strong>absorbing</strong> states (transient to absorbing).</li>
+</ul>
+<p>For the career chain,</p>
+<p><span class="math display">\[Q = \begin{pmatrix} 0.50 &amp; 0.30 &amp; 0.00 \\ 0.00 &amp; 0.60 &amp; 0.15 \\ 0.00 &amp; 0.05 &amp; 0.70 \end{pmatrix}, \qquad R = \begin{pmatrix} 0.00 &amp; 0.20 \\ 0.00 &amp; 0.25 \\ 0.10 &amp; 0.15 \end{pmatrix}.\]</span></p>
+<p>Three results are then computed, and are stated here without derivation.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Formula</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fundamental matrix</strong></td>
+<td><span class="math inline">\(N = (I - Q)^{-1}\)</span></td>
+<td><span class="math inline">\(n_{ij}\)</span> = expected number of steps spent in transient state <span class="math inline">\(j\)</span> before absorption, starting from transient state <span class="math inline">\(i\)</span></td>
+</tr>
+<tr>
+<td><strong>Expected time to absorption</strong></td>
+<td><span class="math inline">\(t = N\mathbf{1}\)</span> (the row sums of <span class="math inline">\(N\)</span>)</td>
+<td><span class="math inline">\(t_i\)</span> = expected number of steps until absorption, starting from <span class="math inline">\(i\)</span></td>
+</tr>
+<tr>
+<td><strong>Absorption probabilities</strong></td>
+<td><span class="math inline">\(B = NR\)</span></td>
+<td><span class="math inline">\(b_{ik}\)</span> = probability of ending in absorbing state <span class="math inline">\(k\)</span>, starting from <span class="math inline">\(i\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Here <span class="math inline">\(I\)</span> is the identity matrix and <span class="math inline">\((I - Q)^{-1}\)</span> its inverse, both of which the computer handles:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> Pc[:<span class="dv">3</span>, :<span class="dv">3</span>]                   <span class="co"># transient rows, transient columns</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> Pc[:<span class="dv">3</span>, <span class="dv">3</span>:]                   <span class="co"># transient rows, absorbing columns</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> np.linalg.inv(np.eye(<span class="dv">3</span>) <span class="op">-</span> Q)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> N.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)                <span class="co"># expected years in the pipeline</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> N <span class="op">@</span> R                        <span class="co"># probability of each exit</span></span></code></pre></div>
+<p>For the career chain:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Start</th>
+<th>Years as J</th>
+<th>Years as S</th>
+<th>Years as M</th>
+<th><strong>Expected years, <span class="math inline">\(t\)</span></strong></th>
+<th><strong>P(Director)</strong></th>
+<th><strong>P(Departed)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Junior</td>
+<td>2.00</td>
+<td>1.60</td>
+<td>0.80</td>
+<td><strong>4.4</strong></td>
+<td><strong>0.0800</strong></td>
+<td>0.9200</td>
+</tr>
+<tr>
+<td>Senior</td>
+<td>0</td>
+<td>2.67</td>
+<td>1.33</td>
+<td><strong>4.0</strong></td>
+<td><strong>0.1333</strong></td>
+<td>0.8667</td>
+</tr>
+<tr>
+<td>Manager</td>
+<td>0</td>
+<td>0.44</td>
+<td>3.56</td>
+<td><strong>4.0</strong></td>
+<td><strong>0.3556</strong></td>
+<td>0.6444</td>
+</tr>
+</tbody>
+</table>
+<p>A new Junior spends on average 4.4 years in the pipeline — two as a Junior, 1.6 as a Senior and 0.8 as a Manager — and becomes a Director with probability 0.08. Even a Manager reaches Director only about one time in three. For workforce planning, the table says that filling one Director role from within takes on average <span class="math inline">\(1/0.08 = 12.5\)</span> Junior hires.</p>
+<p>The expected times satisfy a simple relation that serves as a hand check: the expected time from a state is one step plus the expected time from wherever the chain goes next, <span class="math inline">\(t = \mathbf{1} + Qt\)</span>. For a Manager,</p>
+<p><span class="math display">\[t_M = 1 + 0.05\,t_S + 0.70\,t_M = 1 + 0.05(4.0) + 0.70(4.0) = 4.0. \checkmark\]</span></p>
+<h3 id="how-long-until-something-first-happens">5.3 How long until something first happens</h3>
+<p>The same tool answers a question about a chain with no absorbing states: how long until a given state is first reached. The state of interest is made absorbing — its row is replaced by a 1 on the diagonal — and the expected time to absorption is computed as in §5.2. The change affects only that calculation; the original chain is unchanged for every other purpose.</p>
+<p>For the printer, making Down absorbing leaves <span class="math inline">\(Q\)</span> as the Optimal and Degraded rows and columns of <span class="math inline">\(P\)</span>:</p>
+<p><span class="math display">\[Q = \begin{pmatrix} 0.7 &amp; 0.2 \\ 0.3 &amp; 0.5 \end{pmatrix}, \qquad N = (I - Q)^{-1} = \begin{pmatrix} 5.56 &amp; 2.22 \\ 3.33 &amp; 3.33 \end{pmatrix}.\]</span></p>
+<p>A printer that is Optimal now goes on average <span class="math inline">\(5.56 + 2.22 = 7.78\)</span> jobs before it is first Down, of which 5.56 are spent Optimal and 2.22 Degraded. One that is Degraded now goes 6.67 jobs. The difference, about one job, is the value of being in Optimal rather than Degraded condition, measured in jobs before the next failure.</p>
+<hr />
+<h2 id="checking-a-markov-model">6 Checking a Markov model</h2>
+<p>A Markov model fails in a small number of recognizable ways. Five checks, taking a few minutes, catch most of them.</p>
+<ol type="1">
+<li><strong>Every row sums to 1, and every entry lies between 0 and 1.</strong> A row that sums to anything else has an entry misread or omitted. This check catches arithmetic, not meaning: a row can sum to 1 and still be wrong.</li>
+<li><strong>Each row reads back to its source.</strong> Every row is compared, sentence by sentence, with the description or data it came from. Conditional wording (“of those that do not fail…”) is where most errors enter (§2.2), and a misread conditional often still sums to 1.</li>
+<li><strong>One entry of <span class="math inline">\(P^2\)</span>, computed by hand, matches the code.</strong> Row <span class="math inline">\(i\)</span> of <span class="math inline">\(P\)</span> times column <span class="math inline">\(j\)</span> of <span class="math inline">\(P\)</span>, summed, must equal entry <span class="math inline">\((i, j)\)</span> of the computed <span class="math inline">\(P^2\)</span>. This catches <code>P**2</code> in place of <code>P @ P</code> (§3.2), and confirms that rows and columns have not been swapped.</li>
+<li><strong>The steady state is a probability distribution that the chain leaves unchanged.</strong> <span class="math inline">\(\pi\)</span> sums to 1, every <span class="math inline">\(\pi_j \ge 0\)</span>, <span class="math inline">\(\pi P\)</span> equals <span class="math inline">\(\pi\)</span>, and <span class="math inline">\(\pi\)</span> matches a row of <span class="math inline">\(P^{50}\)</span>.</li>
+<li><strong>Absorption results are internally consistent.</strong> Every row of <span class="math inline">\(B\)</span> sums to 1; every expected time is at least 1 step; and one expected time satisfies <span class="math inline">\(t_i = 1 + \sum_j q_{ij} t_j\)</span> by hand (§5.2).</li>
+</ol>
+<p>Two further checks concern the model rather than the arithmetic, and neither can be settled by recomputation. The first is whether the Markov property is defensible: whether anything not recorded in the state — age, history, the season — changes the transition probabilities. The second is whether a reported number answers the question asked: a steady-state fraction answers a long-run question, and a row of <span class="math inline">\(P^n\)</span> answers a question about a known start a fixed number of steps ahead (§4.3).</p>
+<p>The lab audits an AI-built transition matrix and the code that uses it. One error in the matrix fails check 1; a second sums correctly and is caught only by check 2; a third, in the code, is exposed by check 3.</p>
+<hr />
+<h2 id="summary-the-vocabulary-of-week-11">7 Summary — the Vocabulary of Week 11</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>State, state space</strong></td>
+<td>The condition of the system at one step; the list of all possible conditions.</td>
+</tr>
+<tr>
+<td><strong>Markov (memoryless) property</strong></td>
+<td>The next state depends only on the current state, not on the path taken to reach it.</td>
+</tr>
+<tr>
+<td><strong>Transition matrix</strong> <span class="math inline">\(P\)</span></td>
+<td>Entry <span class="math inline">\(p_{ij}\)</span> = probability of moving from state <span class="math inline">\(i\)</span> to state <span class="math inline">\(j\)</span> in one step. Rows sum to 1.</td>
+</tr>
+<tr>
+<td><strong><span class="math inline">\(n\)</span>-step probabilities</strong></td>
+<td>The entries of <span class="math inline">\(P^n\)</span> (matrix multiplication, <code>P @ P</code>, not <code>P**2</code>).</td>
+</tr>
+<tr>
+<td><strong>Steady-state distribution</strong> <span class="math inline">\(\pi\)</span></td>
+<td>The solution of <span class="math inline">\(\pi P = \pi\)</span>, <span class="math inline">\(\sum_j \pi_j = 1\)</span>; the long-run fraction of steps spent in each state.</td>
+</tr>
+<tr>
+<td><strong>Long-run average cost</strong></td>
+<td><span class="math inline">\(\sum_j \pi_j c_j\)</span>; a property of the operating rule that produced <span class="math inline">\(P\)</span>.</td>
+</tr>
+<tr>
+<td><strong>Absorbing state</strong></td>
+<td>A state that is never left once entered; its row has a 1 on the diagonal.</td>
+</tr>
+<tr>
+<td><strong>Fundamental matrix</strong> <span class="math inline">\(N\)</span></td>
+<td><span class="math inline">\((I - Q)^{-1}\)</span>; expected steps spent in each transient state before absorption.</td>
+</tr>
+<tr>
+<td><strong>Expected time to absorption</strong> <span class="math inline">\(t\)</span></td>
+<td><span class="math inline">\(N\mathbf{1}\)</span>, the row sums of <span class="math inline">\(N\)</span>.</td>
+</tr>
+<tr>
+<td><strong>Absorption probabilities</strong> <span class="math inline">\(B\)</span></td>
+<td><span class="math inline">\(NR\)</span>; the probability of ending in each absorbing state.</td>
+</tr>
+</tbody>
+</table>
+<p>Three points carry the week.</p>
+<ol type="1">
+<li>A Markov chain is a list of states and a matrix of one-step probabilities. Building that matrix correctly from a description is most of the modeling work, and the checks of §6 apply to it before any result is used.</li>
+<li>Short-run questions from a known start are answered by <span class="math inline">\(P^n\)</span>; long-run questions are answered by the steady state, which is the solution of a linear system. The two answer different questions and give different numbers.</li>
+<li>The long-run average cost of a chain is the cost of the operating rule that produced its transition matrix. Week 12 changes the rule and compares the costs.</li>
+</ol>
+<hr />
+<h2 id="practice-markov-chains">Practice — Markov Chains</h2>
+<p>Ungraded, and intended before Homework 8. Items 1, 4 and 5 can be answered without a computer.</p>
+<ol type="1">
+<li>For the construction-weather chain of §2.2, find the probability that a day three days after a Good day is Good, by listing the paths or by computing <span class="math inline">\(P^3\)</span>. Then find the long-run fraction of Good days, and explain in one sentence why a schedule that needs 40 Good days should not be planned on 50 calendar days.</li>
+<li>For the (s, S) inventory chain of §2.2, confirm that every row of <span class="math inline">\(P\)</span> sums to 1, find the steady-state distribution, and find the long-run average holding cost per week if every pallet on hand at the start of a week costs $10 to hold.</li>
+<li>In the career chain of §5.1, a leadership program raises the Manager-to-Director probability from 0.10 to 0.15 and lowers Manager-to-Departed from 0.15 to 0.10. Recompute the probability that a new Junior eventually becomes a Director. Explain why the expected years in the pipeline for a new Junior does not change.</li>
+<li>The print farm’s ten printers start as in §3.3. Using <span class="math inline">\(P^5\)</span> from §3.4, find the expected number of printers Down after five jobs, and compare it with the long-run figure from the steady state.</li>
+<li>A colleague states: “The steady state says the printer is Optimal 46% of the time, so a printer that is Optimal now has a 46% chance of being Optimal after its next job.” Write two sentences that correct the statement for a print-farm supervisor.</li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and re-level the instructor’s own ISYE 371 (Spring 2026) course materials, as stated at the top of the notes. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Discrete-time Markov chains, <span class="math inline">\(n\)</span>-step probabilities, long-run (steady-state) behavior and absorbing states: Hillier &amp; Lieberman, §§28.2–28.3, 28.5 and 28.7; Taha, Ch. 16.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>Matrix computations in the lab use NumPy (Harris et al., 2020).</li>
+<li>All companies and rates are constructed for teaching.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+<li>Harris, C. R., et al. (2020). Array programming with NumPy. <em>Nature, 585</em>, 357–362.</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

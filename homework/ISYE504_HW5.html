@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 5: Solving integer models – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html" class="on">Homework</a><a href="../resources.html">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../homework.html">← Homework</a><span>Download: <a href="ISYE504_HW5.md" download>Markdown</a> · <a href="ISYE504_HW5.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
+<h2 id="homework-5-solving-integer-models">Homework 5 — Solving Integer Models</h2>
+<p>Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</p>
+<p><em>This assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><strong>Learning objective.</strong> Solve an integer model to a stated tolerance or time limit, read the status, incumbent, bound and gap that the solver returns, state what each result guarantees, and judge whether a result is good enough for the decision it supports.</p>
+<hr />
+<h3 id="what-is-different-about-this-assignment">What is different about this assignment</h3>
+<p>Homework 4 graded integer formulation. This set gives the formulation and both AMPL files; <strong>the work is what happens after the solve.</strong> Every number you report must be one your notebook printed. The model is solved several times with different stopping rules, and the questions concern what each result does and does not establish.</p>
+<p>All three problems concern one company, so the model is built once and then questioned.</p>
+<hr />
+<h3 id="ai-use">AI use</h3>
+<p><strong>Permitted, and you must disclose it</strong> per the syllabus policy — name the tool and model and include a sharable link to the complete chat and prompt history. A statement that you used none is also a disclosure, and is fine.</p>
+<p>Week 6 notes §2.1 and §4.3 explain what the bound is and what it is not. Problem 3 is built on a misreading of it. Whatever a tool tells you, the evidence graded on this set is <strong>your notebook’s output</strong> and your reasoning from it.</p>
+<p>You remain responsible for everything you submit and you must be able to defend it in office hours without your notes.</p>
+<hr />
+<h3 id="instructions-read-before-you-start">Instructions — read before you start</h3>
+<ol type="1">
+<li><strong>Use the starter notebook</strong>, <code>ISYE504_HW5_Starter.ipynb</code>. It carries the setup cells, <code>capital.mod</code>, the cell that writes <code>capital.dat</code>, and a cell for each part. Do not edit <code>capital.mod</code> or the data cell.</li>
+<li><strong>Print <code>solve_result</code> first</strong> on every solve, and accept either <code>solved</code> or <code>limit</code> before reading the plan (Week 6 lab, Part 4).</li>
+<li><strong>Report every result with its status, its setting and its gap.</strong> “NPV $17.5 million” is not an answer; “status <code>solved</code> at <code>mipgap=0.01</code>, NPV $17,500K, gap 0.99%” is.</li>
+<li><strong>State every guarantee in dollars</strong>, not only as a percentage.</li>
+<li><strong>Report answers in the result cells</strong> provided. The numbers there must be the numbers your notebook produced. Times, and results from a run stopped by <code>timelim</code>, will differ from computer to computer; that is expected.</li>
+<li><strong>Submit the notebook</strong> — a shared link or an uploaded <code>.ipynb</code>. Run <strong>Runtime → Restart and run all</strong> first and confirm it runs clean on a fresh runtime. The full notebook takes about two minutes to run, most of it in the <code>timelim=60</code> run.</li>
+<li><strong>100 points</strong>: Problem 1, 45; Problem 2, 30; Problem 3, 25. Due date posted in the course LMS.</li>
+</ol>
+<hr />
+<h2 id="the-company">The company</h2>
+<p>Marengo Controls (Week 5 §3) is planning its capital program for 2027–2031. Engineering and finance have screened <strong>150 candidate projects</strong>. Each is funded in full or not at all, requires a known spend in each of the five years, and returns a known net present value. Each year’s spending is capped by the board.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<tbody>
+<tr>
+<td>Projects</td>
+<td>150, labeled P001–P150</td>
+</tr>
+<tr>
+<td>NPV per project</td>
+<td>$108K to $500K; $48.5 million if every project were funded</td>
+</tr>
+<tr>
+<td>Annual spend per project</td>
+<td>$20K to $298K in each year</td>
+</tr>
+<tr>
+<td>Annual budget</td>
+<td>$7.97 million to $8.69 million, about 35% of what funding every project would require</td>
+</tr>
+</tbody>
+</table>
+<p>All figures are in thousands of dollars. The data are written by a cell in the starter notebook from a fixed recipe, as in the Week 6 lab, so every student has the same file.</p>
+<p><em>The company and its data are constructed for this assignment.</em></p>
+<p><strong>The formulation.</strong> Let <span class="math inline">\(P\)</span> be the set of projects and <span class="math inline">\(T\)</span> the set of years.</p>
+<p><em>Data.</em> <span class="math inline">\(v_p\)</span> is the NPV of project <span class="math inline">\(p\)</span>; <span class="math inline">\(a_{pt}\)</span> the spend project <span class="math inline">\(p\)</span> requires in year <span class="math inline">\(t\)</span>; <span class="math inline">\(b_t\)</span> the budget for year <span class="math inline">\(t\)</span>.</p>
+<p><em>Decision.</em> <span class="math inline">\(x_p = 1\)</span> if project <span class="math inline">\(p\)</span> is funded, 0 if not.</p>
+<p><span class="math display">\[\max \;\; \sum_{p \in P} v_p \, x_p \qquad \text{subject to} \qquad \sum_{p \in P} a_{pt} \, x_p \;\le\; b_t \;\; \text{for all } t \in T, \qquad x_p \in \{0, 1\} \;\; \text{for all } p \in P\]</span></p>
+<p><strong>Symbols to AMPL names.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(P\)</span>, <span class="math inline">\(T\)</span></td>
+<td><code>PROJECTS</code>, <code>YEARS</code></td>
+<td>the two index sets</td>
+</tr>
+<tr>
+<td><span class="math inline">\(v_p\)</span></td>
+<td><code>npv</code></td>
+<td>$K</td>
+</tr>
+<tr>
+<td><span class="math inline">\(a_{pt}\)</span></td>
+<td><code>spend</code></td>
+<td>$K, project by year</td>
+</tr>
+<tr>
+<td><span class="math inline">\(b_t\)</span></td>
+<td><code>budget</code></td>
+<td>$K per year</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_p\)</span></td>
+<td><code>Fund</code></td>
+<td>the decision variable</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>TotalNPV</code>, <code>Budget</code></td>
+<td>the objective and the constraint family</td>
+</tr>
+</tbody>
+</table>
+<p>This is a <strong>maximization</strong> model. The bound is therefore <em>above</em> the incumbent, and a guarantee is a statement about how much NPV the portfolio in hand might be leaving on the table (Week 6 notes §2.1).</p>
+<p>Every NPV is a whole number of thousands of dollars, so Gurobi rounds the bound down to a whole number. The bound reported for the integer model (for example, 17,674) can therefore sit slightly below the relaxation value (17,674.65). Both are valid ceilings; the lower one is the tighter.</p>
+<hr />
+<h2 id="problem-1-three-stopping-rules-45-points">Problem 1 · Three stopping rules (45 points)</h2>
+<p><em>Topic: relaxation, incumbent, bound, gap, and the <code>solved</code> / <code>limit</code> status. Week 6 notes §§2, 4, 5.</em></p>
+<p><strong>(a) (5 pts)</strong> Solve the LP relaxation. Report its value and state in one sentence what it guarantees about every portfolio Marengo could fund.</p>
+<p><strong>(b) (20 pts)</strong> Solve the integer model three times, with <code>mipgap=0.05</code>, <code>mipgap=0.01</code> and <code>timelim=60</code>, each with <code>mip:bestbound=1 return_mipgap=3</code>. Complete the result table: status, solve time, total NPV, bound, the solver’s gap, and the number of projects funded.</p>
+<p><strong>(c) (15 pts)</strong> For each of the three runs, compute the gap <strong>by hand</strong> from the NPV and the bound, and confirm it agrees with the solver’s figure. Then state, in dollars, the most NPV that each run’s portfolio could be leaving on the table.</p>
+<p><strong>(d) (5 pts)</strong> List the projects funded by the <code>timelim=60</code> portfolio and not by the 5% portfolio, and the projects funded by the 5% portfolio and not by the <code>timelim=60</code> one. In one sentence, say what this shows about how much a 5% answer reveals about <em>which</em> projects belong in the best portfolio.</p>
+<hr />
+<h2 id="problem-2-is-it-good-enough-30-points">Problem 2 · Is it good enough? (30 points)</h2>
+<p><em>Topic: choosing and reporting a tolerance. Week 6 notes §6.</em></p>
+<p>Marengo’s chief financial officer writes:</p>
+<blockquote>
+<p><em>Finance tells me our NPV estimates are good to about plus or minus 10%. I have the portfolio from your one-minute run. Is it good enough to take to the board on Thursday, or should we be buying more computing time? I need one paragraph I can forward.</em></p>
+</blockquote>
+<p>Write the paragraph, in <strong>no more than 200 words</strong>, addressed to the CFO. It must</p>
+<ul>
+<li>state the recommended portfolio’s total NPV, the status and setting of the run that produced it, and the bound, with the guarantee in dollars;</li>
+<li>answer the question asked, with a reason drawn from notes §6.1 — in particular, address the CFO’s comparison between the 10% estimating error and the gap;</li>
+<li>name one thing the result does <strong>not</strong> establish that a board member might assume it does.</li>
+</ul>
+<hr />
+<h2 id="problem-3-part-c-trap-auditing-an-ai-summary-25-points">Problem 3 · Part C Trap — auditing an AI summary (25 points)</h2>
+<p><em>Topic: what the bound does and does not say. Week 6 notes §2.1, §4.3 and §7.1, check 6.</em></p>
+<p>A colleague in finance ran the model with <code>mipgap=0.05</code>, printed the status, NPV, bound and gap, pasted the output into an AI assistant, and asked for a summary for the board. The output and the reply are below.</p>
+<p><em>This exchange is constructed for the assignment. It is representative of what such tools can produce, but it is not a transcript of a specific product.</em></p>
+<blockquote>
+<p><strong>Output pasted by the colleague:</strong></p>
+<pre><code>mipgap=0.05 -&gt; STATUS: solved  | Gurobi 13.0.3: optimal solution; objective 17240
+NPV      $17,240.0K
+Bound    $17,674.00K
+Gap      2.5174%
+Funded   54 projects</code></pre>
+<p><strong>Assistant:</strong> The solver stopped at its 5% tolerance, so this portfolio is not necessarily the best one: it is worth $17.24 million, with a gap of 2.5% to the bound. The bound of $17.674 million is the NPV of the optimal capital program — it is what the best portfolio is worth. Running the solver to completion will therefore add exactly $434,000, the difference between the two, and the board can be told to expect a final program worth $17.67 million.</p>
+</blockquote>
+<p>The reply gets the meaning of <code>solved</code> right. It goes wrong elsewhere.</p>
+<p><strong>(a) (10 pts)</strong> Identify the two claims in the reply that are false. For each, quote the claim and explain, using notes §2.1 and §4.3, why the bound does not support it.</p>
+<p><strong>(b) (10 pts)</strong> Use your own Problem 1 runs as evidence. (i) Show from the bound reported by your <code>timelim=60</code> run that no portfolio can be worth $17.674 million. (ii) State how much NPV your <code>timelim=60</code> portfolio actually adds over the colleague’s $17,240K, and whether that figure could have been predicted from the 5% run’s output alone.</p>
+<p><strong>(c) (5 pts)</strong> Rewrite the assistant’s summary correctly for the board, in <strong>no more than three sentences</strong>, following the reporting form at the end of notes §6.1.</p>
+<hr />
+<h3 id="before-you-submit">Before you submit</h3>
+<ol type="1">
+<li><strong>Status before numbers</strong> on every solve, and <code>limit</code> accepted where it occurs.</li>
+<li><strong>Setting and gap</strong> beside every NPV you report.</li>
+<li><strong>Guarantees in dollars.</strong></li>
+<li><strong>Restart and run all</strong> on a fresh runtime, top to bottom, clean.</li>
+</ol>
+<p><strong>AI disclosure.</strong> The last cell of the notebook is a disclosure template. Name every tool and model you used and link to the complete chat history, or state that you used none.</p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 3: Sensitivity analysis – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html" class="on">Homework</a><a href="../resources.html">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../homework.html">← Homework</a><span>Download: <a href="ISYE504_HW3.md" download>Markdown</a> · <a href="ISYE504_HW3.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
+<h2 id="homework-3-sensitivity-analysis">Homework 3 — Sensitivity Analysis</h2>
+<p>Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</p>
+<p><em>This assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><strong>Learning objective.</strong> Read a solver’s sensitivity report — shadow prices, right-hand-side ranges, objective-coefficient ranges and reduced costs — decide when it answers a management question, and re-solve the model when it does not.</p>
+<hr />
+<h3 id="what-is-different-about-this-assignment">What is different about this assignment</h3>
+<p>Homework 1 graded formulation and Homework 2 graded the AMPL. This set gives you both: <strong>the formulation is stated below and the <code>.mod</code> and <code>.dat</code> files are written for you in the starter notebook.</strong> The work is what happens after the solve — reading the report, checking a range before using a shadow price, and re-solving when a question falls outside what the report covers.</p>
+<p>All three problems concern one company, so the model is solved once and then questioned.</p>
+<hr />
+<h3 id="ai-use">AI use</h3>
+<p><strong>Permitted, and you must disclose it</strong> per the syllabus policy — name the tool and model and include a sharable link to the complete chat and prompt history. A statement that you used none is also a disclosure, and is fine.</p>
+<p>Week 4 §8 names the two ways AI tools most often go wrong on sensitivity output. Problem 3 is built on one of them. Whatever a tool tells you, the evidence graded on this set is <strong>your notebook’s output</strong>: a range you read from the report, or a re-solve you ran.</p>
+<p>You remain responsible for everything you submit and you must be able to defend it in office hours without your notes.</p>
+<hr />
+<h3 id="instructions-read-before-you-start">Instructions — read before you start</h3>
+<ol type="1">
+<li><strong>Use the starter notebook</strong>, <code>ISYE504_HW3_Starter.ipynb</code>. It carries the setup cells, both model files, and a cell for each part. Do not edit <code>rochelle.mod</code> or <code>rochelle.dat</code>; every change in this assignment is a one-number override in Python, as in the Week 4 lab.</li>
+<li><strong>Print <code>solve_result</code> first</strong> on every solve.</li>
+<li><strong>State every shadow price with its units.</strong> “$30” is not an answer; “$30 per assembly hour” is.</li>
+<li><strong>When you use a shadow price or a range to answer a question, say which number in the report licenses it.</strong> When you re-solve instead, say why the report was not enough.</li>
+<li><strong>Report answers in the result cells</strong> provided. The numbers there must be the numbers your notebook produced.</li>
+<li><strong>Submit the notebook</strong> — a shared link or an uploaded <code>.ipynb</code>. Run <strong>Runtime → Restart and run all</strong> first and confirm it runs clean on a fresh runtime.</li>
+<li><strong>100 points</strong>: Problem 1, 40; Problem 2, 35; Problem 3, 25. Due date posted in the course LMS.</li>
+</ol>
+<hr />
+<h2 id="the-company">The company</h2>
+<p>Rochelle Outdoor Furniture builds three cedar products — a <strong>garden bench</strong>, a <strong>picnic table</strong> and an <strong>Adirondack chair</strong> — and plans production one month at a time. Every unit passes through cutting, assembly and finishing, and consumes cedar lumber. Everything built in a month sells in that month.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Product</th>
+<th>Contribution margin ($/unit)</th>
+<th>Cutting (h/unit)</th>
+<th>Assembly (h/unit)</th>
+<th>Finishing (h/unit)</th>
+<th>Lumber (board-ft/unit)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Garden bench</td>
+<td>70</td>
+<td>1.0</td>
+<td>2.0</td>
+<td>1.0</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Picnic table</td>
+<td>115</td>
+<td>2.0</td>
+<td>3.0</td>
+<td>2.5</td>
+<td>35</td>
+</tr>
+<tr>
+<td>Adirondack chair</td>
+<td>45</td>
+<td>0.8</td>
+<td>1.5</td>
+<td>1.0</td>
+<td>12</td>
+</tr>
+<tr>
+<td><strong>Available next month</strong></td>
+<td>—</td>
+<td><strong>400 h</strong></td>
+<td><strong>600 h</strong></td>
+<td><strong>400 h</strong></td>
+<td><strong>6,950 board-ft</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>The company and its data are constructed for this assignment.</em></p>
+<p><strong>The formulation.</strong> Let <span class="math inline">\(P\)</span> be the set of products and <span class="math inline">\(R\)</span> the set of resources.</p>
+<p><em>Data.</em> <span class="math inline">\(c_p\)</span> is the contribution margin on product <span class="math inline">\(p\)</span>; <span class="math inline">\(a_{rp}\)</span> the amount of resource <span class="math inline">\(r\)</span> used per unit of product <span class="math inline">\(p\)</span>; <span class="math inline">\(b_r\)</span> the amount of resource <span class="math inline">\(r\)</span> available next month.</p>
+<p><em>Decision.</em> <span class="math inline">\(x_p\)</span> = units of product <span class="math inline">\(p\)</span> built next month.</p>
+<p><span class="math display">\[\max \;\; \sum_{p \in P} c_p \, x_p \qquad \text{subject to} \qquad \sum_{p \in P} a_{rp} \, x_p \;\le\; b_r \;\; \text{for all } r \in R, \qquad x_p \ge 0 \;\; \text{for all } p \in P\]</span></p>
+<p><strong>Symbols to AMPL names.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(P\)</span>, <span class="math inline">\(R\)</span></td>
+<td><code>PRODUCTS</code>, <code>RESOURCES</code></td>
+<td>the two index sets</td>
+</tr>
+<tr>
+<td><span class="math inline">\(c_p\)</span></td>
+<td><code>margin</code></td>
+<td>$ per unit</td>
+</tr>
+<tr>
+<td><span class="math inline">\(a_{rp}\)</span></td>
+<td><code>usage</code></td>
+<td>resource per unit, resource by product</td>
+</tr>
+<tr>
+<td><span class="math inline">\(b_r\)</span></td>
+<td><code>avail</code></td>
+<td>amount available next month</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_p\)</span></td>
+<td><code>Make</code></td>
+<td>the decision variable</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\pi_r\)</span></td>
+<td><code>Capacity.dual</code></td>
+<td>shadow price of resource <span class="math inline">\(r\)</span></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>Margin</code>, <code>Capacity</code></td>
+<td>the objective and the constraint family</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="problem-1-what-is-capacity-worth-40-points">Problem 1 · What is capacity worth? (40 points)</h2>
+<p><em>Topic: shadow prices and right-hand-side ranging. Week 4 notes §§2–4.</em></p>
+<p><strong>(a) (10 pts)</strong> Solve the model with sensitivity output turned on. Report the solve status, the monthly margin and the production plan, and complete the table in the result cell: for each of the four resources, its shadow price, its slack, and the lower and upper ends of its right-hand-side range.</p>
+<p><strong>(b) (10 pts)</strong> Name the binding resources. In one sentence each and with units, state what the assembly and finishing shadow prices mean. Then explain why the cutting and lumber shadow prices are zero, and state what the slack on each says about the value of acquiring more of it.</p>
+<p><strong>(c) (10 pts)</strong> A staffing agency offers <strong>40 hours of assembly labor next month at $22 an hour</strong>. Using the report alone, decide whether Rochelle should take the offer and by how much it comes out ahead or behind. Show the arithmetic, and <strong>state the number in the report that makes the arithmetic valid.</strong> Then confirm by re-solving with 640 assembly hours, and report the new monthly margin.</p>
+<p><strong>(d) (10 pts)</strong> The agency will instead sell only a <strong>block of 120 hours at $22 an hour</strong>. State what the report licenses you to conclude about this offer and what it does not. Re-solve with 720 assembly hours and report the solve status, the monthly margin and the production plan. Should Rochelle buy the block? In one sentence, explain why the direction of the error in <span class="math inline">\(120 \times \pi_{\text{assembly}}\)</span> could have been predicted before re-solving.</p>
+<hr />
+<h2 id="problem-2-how-sure-must-the-margins-be-35-points">Problem 2 · How sure must the margins be? (35 points)</h2>
+<p><em>Topic: objective-coefficient ranging and reduced cost. Week 4 notes §5.</em></p>
+<p><strong>(a) (10 pts)</strong> From the report, give the objective-coefficient range for the garden bench and for the picnic table. State in one sentence, in terms a sales manager would accept, what the bench range means — and what it does <em>not</em> mean about the monthly margin.</p>
+<p><strong>(b) (15 pts)</strong> Two proposals would change the bench margin. For each, state whether the new margin lies inside the bench range, whether the production plan changes, and what the new monthly margin is. Use the report where it is sufficient and re-solve where it is not, and say which you did.</p>
+<ul>
+<li><strong>(i)</strong> A lumber surcharge lowers the bench margin to <strong>$65</strong>.</li>
+<li><strong>(ii)</strong> A price increase raises the bench margin to <strong>$78</strong>, with no loss of volume.</li>
+</ul>
+<p>For (ii), also state what a manager who assumed the plan stays the same would have estimated, and what the re-solved plan implies for the picnic-table line.</p>
+<p><strong>(c) (10 pts)</strong> The plan builds no Adirondack chairs. Report the chair’s reduced cost and state, with units, the margin at which chairs would enter the plan. Identify the <strong>two</strong> places in the report where that figure appears.</p>
+<hr />
+<h2 id="problem-3-part-c-trap-auditing-an-ai-answer-25-points">Problem 3 · Part C Trap — auditing an AI answer (25 points)</h2>
+<p><em>Topic: using a shadow price outside its range. Week 4 notes §4.3 and §8.</em></p>
+<p>One of Rochelle’s two finishers will be on leave next month, which removes <strong>150 hours</strong> from finishing (400 → 250). A temporary finisher would cost <strong>$2,400</strong> for the month and would restore those 150 hours. The plant manager pasted the sensitivity report from Problem 1 into an AI assistant and asked whether the hire is worth it. The reply is below.</p>
+<p><em>This reply is constructed for the assignment. It is representative of what such tools commonly produce, but it is not a transcript of a specific product.</em></p>
+<blockquote>
+<p><strong>Manager:</strong> One of our finishers is out next month, so we lose 150 finishing hours. A temp would cost $2,400 and cover all 150. Using the attached report, should we hire?</p>
+<p><strong>Assistant:</strong> Good question — the sensitivity report answers it directly. Finishing has a shadow price of $10 per hour, which is the margin each finishing hour contributes. Losing 150 hours therefore reduces monthly margin by</p>
+<p><span class="math display">\[150 \text{ h} \times \$10/\text{h} = \$1{,}500.\]</span></p>
+<p>The temp costs $2,400, which is $900 more than the margin the lost hours would have earned. <strong>Recommendation: do not hire the temp.</strong> Absorb the shortfall and let the optimizer rebalance the product mix, which will keep monthly margin near $20,500.</p>
+</blockquote>
+<p><strong>(a) (10 pts)</strong> Identify the error. Name the number in the report that shows the assistant’s calculation is not licensed, and state, before re-solving, whether the true loss is larger or smaller than $1,500.</p>
+<p><strong>(b) (10 pts)</strong> Re-solve with 250 finishing hours. Report the solve status, the monthly margin, the production plan and the true loss against Problem 1’s margin.</p>
+<p><strong>(c) (5 pts)</strong> In two or three sentences addressed to the plant manager, give the corrected recommendation and the net monthly effect of following it.</p>
+<hr />
+<h3 id="before-you-submit">Before you submit</h3>
+<ol type="1">
+<li><strong>Status before numbers</strong> on every solve.</li>
+<li><strong>Units</strong> on every shadow price.</li>
+<li><strong>A range or a re-solve behind every conclusion</strong> — and a sentence saying which.</li>
+<li><strong>Restart and run all</strong> on a fresh runtime, top to bottom, clean.</li>
+</ol>
+<p><strong>AI disclosure.</strong> The last cell of the notebook is a disclosure template. Name every tool and model you used and link to the complete chat history, or state that you used none.</p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

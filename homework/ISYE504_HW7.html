@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 7: Bayesian updating – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html" class="on">Homework</a><a href="../resources.html">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../homework.html">← Homework</a><span>Download: <a href="ISYE504_HW7.md" download>Markdown</a> · <a href="ISYE504_HW7.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
+<h2 id="homework-7-bayesian-updating-week-10">Homework 7 — Bayesian Updating (Week 10)</h2>
+<p>Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</p>
+<p><em>This assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><strong>Learning objective.</strong> Compute and interpret posteriors for a diagnostic test and for competing explanations of a defect, update a belief one observation at a time, use a posterior to compare the expected cost of two actions, and audit an AI answer that confuses a likelihood with a posterior.</p>
+<hr />
+<h3 id="what-is-different-about-this-assignment">What is different about this assignment</h3>
+<p>Homework 6 graded network models solved in AMPL and <code>networkx</code>. This set opens the probabilistic half of the course and grades the Week 10 material only: <strong>setting up a Bayes table</strong> (hypotheses, priors, likelihoods), reading what a test result means at a given base rate, sequential updating, and the expected-cost comparison of the Week 10 notes §6. No AMPL is needed. The set can be completed after the Week 10 lab. The due date was posted in the course LMS.</p>
+<hr />
+<h3 id="ai-use">AI use</h3>
+<p><strong>Permitted, and you must disclose it</strong> per the syllabus policy — name the tool and model and include a sharable link to the complete chat and prompt history. A statement that you used none is also a disclosure, and is fine.</p>
+<p>Problem 2 audits an AI answer that sounds authoritative and reaches one correct recommendation for the wrong reason. Whatever a tool tells you, the evidence graded on this set is <strong>your notebook’s output</strong> and your reasoning from it.</p>
+<p>You remain responsible for everything you submit and you must be able to defend it in office hours without your notes.</p>
+<hr />
+<h3 id="instructions-read-before-you-start">Instructions — read before you start</h3>
+<ol type="1">
+<li><strong>Use the starter notebook</strong>, <code>ISYE504_HW7_Starter.ipynb</code>. It carries the <code>bayes_table</code> function from the Week 10 lab and a cell for each part. <strong>Do not edit this function.</strong></li>
+<li><strong>Name the hypotheses, priors and likelihoods</strong> before computing any posterior. A posterior reported without the table that produced it earns no credit.</li>
+<li><strong>Report probabilities to four decimal places</strong> and dollar amounts to the cent.</li>
+<li><strong>Report answers in the result cells</strong> provided. The numbers there must be the numbers your notebook produced.</li>
+<li><strong>Submit the notebook</strong> — a shared link or an uploaded <code>.ipynb</code>. Run <strong>Runtime → Restart and run all</strong> first and confirm it runs clean on a fresh runtime.</li>
+<li><strong>100 points</strong>: Problem 1, 60; Problem 2, 40. Due date posted in the course LMS.</li>
+</ol>
+<hr />
+<h2 id="problem-1-kaneville-bottling-what-a-flag-means-60-points">Problem 1 · Kaneville Bottling: what a flag means (60 points)</h2>
+<p><em>Topic: Bayes table, diagnostic tests and the base rate, more than two hypotheses, sequential updating, expected cost of two actions. Week 10 notes §§2–6; Week 10 lab Parts 2–5.</em></p>
+<p>Kaneville Bottling fills and labels bottled iced tea. A label applied crooked or on the wrong flavor is a <strong>mislabel</strong>; a mislabeled bottle that reaches a retailer triggers a chargeback. A camera vision system inspects every labeled bottle and <strong>flags</strong> those it judges mislabeled. From audit data:</p>
+<ul>
+<li>2% of bottles leaving the labeling area are mislabeled.</li>
+<li>The vision system flags 90% of mislabeled bottles (sensitivity 0.90) and passes 96% of correctly labeled bottles (specificity 0.96).</li>
+</ul>
+<p><strong>(a) (13 pts)</strong> Build the count table for 10,000 bottles: mislabeled and correct, flagged and passed, with row and column totals. From it, report the probability that a flagged bottle is mislabeled and the probability that a passed bottle is mislabeled. Confirm both with <code>bayes_table</code>. In one sentence, explain why fewer than a third of flagged bottles are mislabeled although the system catches 90% of mislabels.</p>
+<p><strong>(b) (12 pts)</strong> Three labeling machines feed the inspection station. L1 labels 50% of bottles and mislabels 1% of them; L2 labels 30% and mislabels 2%; L3 labels 20% and mislabels 4.5%. A retailer returns a mislabeled bottle, and its machine code is unreadable.</p>
+<ol type="1">
+<li>Confirm that these figures reproduce the overall 2% mislabel rate of part (a).</li>
+<li>Report the probability that the bottle came from each machine.</li>
+<li>L1 is the most common source of bottles. Explain, from the table, why it is not the most likely source of this mislabel.</li>
+</ol>
+<p><strong>(c) (15 pts)</strong> A new lot of label stock arrives from a new supplier. Kaneville’s experience with new suppliers is that a lot is <strong>Good</strong> with probability 0.75 (2% of bottles labeled from it come out mislabeled) or <strong>Bad</strong> (10% mislabeled). Before running the lot in production, QA labels and hand-checks five bottles in a trial run. Hand checks are exact. The results, in order, are: <strong>mislabeled, correct, correct, mislabeled, correct.</strong></p>
+<ol type="1">
+<li>Update <span class="math inline">\(P(\text{Good})\)</span> after each bottle and report the six values, starting with the prior.</li>
+<li>Confirm the final value with a single batch calculation.</li>
+<li>QA’s rule is to reject a lot when <span class="math inline">\(P(\text{Good})\)</span> falls below 0.20. After which bottle, if any, would the lot be rejected? Explain why the third correct bottle (bottle 5) barely moves the probability.</li>
+</ol>
+<p><strong>(d) (12 pts)</strong> A flagged bottle can be <strong>relabeled</strong> by hand at a cost of $0.60, or <strong>shipped</strong>. Shipping a mislabeled bottle costs a $4.00 chargeback; shipping a correct bottle costs nothing.</p>
+<ol type="1">
+<li>Find the break-even probability of a mislabel at which the two actions cost the same.</li>
+<li>Using part (a), report the expected cost per flagged bottle of each action, and state which is cheaper. Do the same for a passed bottle.</li>
+</ol>
+<p><strong>(e) (8 pts)</strong> In <strong>no more than three sentences</strong> to Kaneville’s plant manager, who has asked whether the vision system’s flags can be trusted, explain what a flag means on this line, what Kaneville should do with flagged bottles, and what would change that answer.</p>
+<hr />
+<h2 id="problem-2-part-c-trap-an-answer-that-confuses-the-two-conditionals-40-points">Problem 2 · Part C Trap — an answer that confuses the two conditionals (40 points)</h2>
+<p><em>Topic: auditing a Bayesian answer: the base rate, the two conditional probabilities, and what an error costs. Week 10 notes §4 and §7.</em></p>
+<p>Kaneville’s quality supervisor asked an AI tool about <strong>labeling machine L3</strong> alone, which mislabels 4.5% of its bottles (Problem 1(b)). The same vision system (sensitivity 0.90, specificity 0.96) inspects L3’s output. The question and the reply, <strong>constructed for this course</strong>, are:</p>
+<blockquote>
+<p><strong>Question.</strong> On L3, 4.5% of bottles are mislabeled. Our vision system is 90% sensitive and 96% specific. When it flags an L3 bottle, how likely is a mislabel, and how likely is a mislabel in a bottle it passes? Relabeling costs $0.60, a chargeback $4.00, and a manual check of a bottle costs $0.10 and finds every mislabel.</p>
+<p><strong>Reply.</strong> <em>A flagged bottle is mislabeled with probability 0.90, the system’s sensitivity. A passed bottle is mislabeled with probability 0.04, which is 1 − specificity: the system lets 4% of bottles through incorrectly. Recommendations: (1) relabel every flagged bottle, since 0.90 × $4.00 = $3.60 is far above $0.60; (2) manually check every passed bottle, since 0.04 × $4.00 = $0.16 exceeds the $0.10 check cost, so the check pays for itself.</em></p>
+</blockquote>
+<p><strong>(a) (10 pts)</strong> The reply contains two probability errors. For each, state which conditional probability the reply reports, which one the question asked for, and why they differ.</p>
+<p><strong>(b) (14 pts)</strong> Build the 10,000-bottle count table for L3 and report the correct probability of a mislabel for a flagged bottle and for a passed bottle. Confirm both with <code>bayes_table</code>.</p>
+<p><strong>(c) (8 pts)</strong> Re-evaluate both recommendations with the correct probabilities. For recommendation (2), report, per 10,000 bottles from L3, the cost of the manual checks and the chargebacks they would prevent, and the net effect of adopting it. State whether recommendation (1) survives, and whether the reply’s reasoning for it was sound.</p>
+<p><strong>(d) (8 pts)</strong> In <strong>no more than three sentences</strong> to the quality supervisor, explain what adopting the reply’s advice would have cost, why the reply’s numbers looked plausible, and which check of the Week 10 notes §7 exposes the error.</p>
+<hr />
+<h3 id="before-you-submit">Before you submit</h3>
+<ol type="1">
+<li><strong>A table before every posterior</strong>: hypotheses, priors, likelihoods.</li>
+<li><strong>Posteriors add to 1</strong> in every table you report.</li>
+<li><strong>Four decimal places</strong> for probabilities; cents for dollars.</li>
+<li><strong>Restart and run all</strong> on a fresh runtime, top to bottom, clean.</li>
+</ol>
+<p><strong>AI disclosure.</strong> The last cell of the notebook is a disclosure template. Name every tool and model you used and link to the complete chat history, or state that you used none.</p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

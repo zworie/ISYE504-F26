@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISYE 504 · Operations Research Models for ISYE Applications</title>
+<meta name="description" content="Open course materials for ISYE 504 at Northern Illinois University: lecture notes, Colab notebooks, homework and guides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="index.html" class="on">Home</a><a href="weeks.html">Weeks</a><a href="homework.html">Homework</a><a href="resources.html">Resources</a><a href="project/ISYE504_Project_Requirements.html">Project</a><a href="syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+<section class="hero"><div class="wrap">
+<p class="kicker">Introductory graduate survey · Northern Illinois University · Fall 2026</p>
+<h1>Operations Research Models for ISYE Applications</h1>
+<p>Open materials from ISYE 504, a fully online course for working professionals: linear, integer
+and network optimization in the first half; Bayesian modeling, Markov chains, Markov decision
+processes and queuing in the second. The emphasis is on formulation, computation in Google Colab,
+interpretation, and the audit of AI-generated models. No calculus is required.</p>
+<p class="who">Dr. Ziteng Wang · Industrial and Systems Engineering</p>
+<p class="actions"><a class="btn solid" href="weeks.html">Browse the weeks</a>
+<a class="btn" href="syllabus/ISYE504_Syllabus_Fall2026.html">Read the syllabus</a></p></div></section>
+<main class="wrap has-hero">
+
+<div class="tiles"><a class="tile" href="weeks.html"><b>Weeks</b><span>12 lecture notes and 13 Colab notebooks, week by week</span></a><a class="tile" href="homework.html"><b>Homework</b><span>10 homework sets with starter notebooks</span></a><a class="tile" href="resources.html"><b>Resources</b><span>Colab and AMPL guides, verification routine, exam prep</span></a><a class="tile" href="project/ISYE504_Project_Requirements.html"><b>Project</b><span>Course project requirements</span></a></div>
+
+<h2>Schedule</h2>
+<ol class="topics"><li><a href="weeks.html#w1"><span class="n">1</span><span><b>Course overview and the OR mindset</b></span></a></li><li><a href="weeks.html#w2"><span class="n">2</span><span><b>Introduction to linear optimization models</b></span></a></li><li><a href="weeks.html#w3"><span class="n">3</span><span><b>Writing and solving models in AMPL</b></span></a></li><li><a href="weeks.html#w4"><span class="n">4</span><span><b>Sensitivity analysis</b></span></a></li><li><a href="weeks.html#w5"><span class="n">5</span><span><b>Integer optimization models</b></span></a></li><li><a href="weeks.html#w6"><span class="n">6</span><span><b>Solving integer models</b></span></a></li><li><a href="weeks.html#w7"><span class="n">7</span><span><b>Networks: transshipment and minimum-cost flow</b></span></a></li><li><a href="weeks.html#w8"><span class="n">8</span><span><b>Networks: shortest path and maximum flow</b></span></a></li><li><a href="weeks.html#w9"><span class="n">9</span><span><b>Midterm exam (Weeks 2–5)</b></span></a></li><li><a href="weeks.html#w10"><span class="n">10</span><span><b>Bayesian modeling</b></span></a></li><li><a href="weeks.html#w11"><span class="n">11</span><span><b>Markov chains</b></span></a></li><li><a href="weeks.html#w12"><span class="n">12</span><span><b>Markov decision processes</b></span></a></li><li><a href="weeks.html#w13"><span class="n">13</span><span><b>Queuing systems</b></span></a></li><li><a href="weeks.html#w14"><span class="n">14–15</span><span><b>Further queuing models; course review</b></span></a></li></ol>
+
+<div class="split">
+  <div>
+    <h2>Running the notebooks</h2>
+    <p>Notebooks open directly in Google Colab, so nothing needs installing. Start with
+    <a href="handouts/ISYE504_Handout_Getting_Started_with_Google_Colab.html">Getting Started with Google Colab</a>.
+    The optimization notebooks use AMPL with Gurobi, which needs a license: request a free
+    AMPL Community Edition license at <a href="https://ampl.com/ce">ampl.com/ce</a> and paste its UUID
+    where a notebook says <code>YOUR-AMPL-LICENSE-UUID</code>. Notebooks for Weeks 8 and 10–13 need no license.</p>
+  </div>
+  <div>
+    <h2>Textbook</h2>
+    <p>None required. Optional references: Hillier &amp; Lieberman, <em>Introduction to Operations
+    Research</em> (11th ed.); Rardin, <em>Optimization in Operations Research</em> (2nd ed.); Taha,
+    <em>Operations Research: An Introduction</em> (11th ed.). No textbook content is reproduced.
+    Full list: <a href="REFERENCES.html">references</a>.</p>
+  </div>
+</div>
+
+<h2>AI assistance</h2>
+<p>These materials were prepared by the instructor with the assistance of Claude (Anthropic). Each
+document carries a disclosure statement. The instructor is responsible for all content and any errors.</p>
+
+<p class="small">Download <a href="https://github.com/zworie/ISYE504-F26/archive/refs/heads/main.zip">all files as a zip</a> or browse them on
+<a href="https://github.com/zworie/ISYE504-F26">GitHub</a>. Found an error? <a href="https://github.com/zworie/ISYE504-F26/issues">Open an issue</a>.
+Homework solutions, keys and exams are withheld to protect assessment integrity.</p>
+
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5: Integer optimization models – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk05_Notes_Integer_Models.md" download>Markdown</a> · <a href="ISYE504_Wk05_Notes_Integer_Models.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-5-integer-optimization-models">Week 5: Integer Optimization Models</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> September 21, 2026 | <strong>Reading:</strong> these notes; no lab this week.</p>
+<p><strong>Learning objective:</strong> Recognize decisions that are whole-number or yes-or-no, express logical conditions with binary variables, and formulate five standard integer model families: capital budgeting, covering, fixed charge, facility location and rostering.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. Every figure below was computed with HiGHS (through SciPy) and confirmed by exhaustive enumeration wherever the model is small enough; all companies and data are constructed for this course.</em></p>
+<hr />
+<h2 id="decisions-that-come-in-whole-units">1 Decisions that come in whole units</h2>
+<p>The linear programs of Weeks 2 through 4 allow every decision variable to take any value in a range. A plan that makes 1,050.4 bezels or schedules 7.6 hours of overtime is acceptable to a linear program, and for many production and blending decisions the fraction is harmless: 1,050 bezels and 1,050.4 bezels are the same plan for practical purposes.</p>
+<p>Many management decisions do not have this property. A warehouse is leased or it is not. A project is funded or it is not. A worker is hired as a whole person. When a decision is of this kind, the model must say so, and an <strong>integer optimization model</strong> is a linear model in which some or all of the variables are required to take whole-number values. Three cases are distinguished:</p>
+<ul>
+<li>A <strong>pure integer program</strong> requires every variable to be an integer.</li>
+<li>A <strong>mixed-integer program</strong> requires some variables to be integers and allows the rest to be continuous.</li>
+<li>A <strong>binary program</strong> restricts every variable to the values 0 and 1. Binary variables also appear in mixed-integer models alongside continuous ones, and most of this week’s models are of that kind.</li>
+</ul>
+<p>The objective and the constraints keep the linear form of Weeks 2–4. Only the permitted values of the variables change. That single change is responsible for everything new this week: it allows a model to express <em>logic</em>—either this or that, not both, only if—rather than only quantity. How a solver copes with the change, and why it can take far longer than a linear program, is the subject of Week 6. This week concerns formulation only.</p>
+<h3 id="why-rounding-a-linear-programming-answer-is-not-a-method">1.1 Why rounding a linear-programming answer is not a method</h3>
+<p>The natural first idea is to solve the linear program and round. A small example shows why this fails.</p>
+<p><strong>Earlville Trailer Works</strong> builds two products in eight assembly bays, each bay holding one trailer for the week. A utility trailer earns $700 and uses 4 welder-days; an enclosed trailer earns $1,200 and uses 7 welder-days. The shop has 49 welder-days per week. With <span class="math inline">\(u\)</span> utility trailers and <span class="math inline">\(e\)</span> enclosed trailers, measuring profit in hundreds of dollars:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max\quad &amp; 7u + 12e \\
+\text{s.t.}\quad &amp; u + e \le 8 &amp;&amp; \text{(bays)} \\
+&amp; 4u + 7e \le 49 &amp;&amp; \text{(welder-days)} \\
+&amp; u,\ e \ge 0 \text{ and integer.}
+\end{aligned}
+\]</span></p>
+<p>Dropping the integer requirement gives the linear-programming answer <span class="math inline">\(u = 2\tfrac{1}{3}\)</span>, <span class="math inline">\(e = 5\tfrac{2}{3}\)</span>, with a profit of $8,433 per week. Rounding each value to the nearest whole number gives <span class="math inline">\((2, 6)\)</span>, which needs <span class="math inline">\(4(2) + 7(6) = 50\)</span> welder-days: one more than the shop has. Rounding both values down gives <span class="math inline">\((2, 5)\)</span>, which is feasible and earns $7,400.</p>
+<p>The integer optimum is <span class="math inline">\((0, 7)\)</span>: seven enclosed trailers, no utility trailers, and $8,400 per week. It is $1,000 a week better than the rounded-down plan and only $33 below the linear-programming figure. The second-best integer plan, <span class="math inline">\((3, 5)\)</span>, earns $8,100.</p>
+<p>Two lessons follow. First, the nearest rounded point can be infeasible, and the nearest feasible rounded point can be far from optimal. Second, and more important for management, the integer optimum is not a small adjustment of the continuous one: it recommends a different product mix altogether. When the decisions are whole units, the model must be told so.</p>
+<p>In this example rounding at least begins from quantities. In most of this week’s models the integer variables are yes-or-no switches. A “rounded” answer to such a model has no meaning at all: a value of 0.7 for “lease this warehouse” does not round to a decision.</p>
+<hr />
+<h2 id="binary-variables-as-switches">2 Binary variables as switches</h2>
+<p>A binary variable is a switch: <span class="math inline">\(y = 1\)</span> if an action is taken and <span class="math inline">\(y = 0\)</span> if it is not. Two properties make switches useful. A sum of switches counts how many actions are taken, and a switch multiplied by a constant can turn a quantity on or off. Linear constraints built on these two properties express the logical conditions that management states in words, such as “at most four,” “only if,” and “nothing without the setup.”</p>
+<hr />
+<h2 id="capital-budgeting-marengo-controls">3 Capital budgeting — Marengo Controls</h2>
+<p><strong>The decision.</strong> Marengo Controls, a maker of industrial control panels, is reviewing eight capital projects for the next two fiscal years. Each project is either funded in full or not at all. Each requires a known spend in each year and returns a known net present value (NPV). All figures are in thousands of dollars.</p>
+<table>
+<thead>
+<tr>
+<th><span class="math inline">\(j\)</span></th>
+<th>Project</th>
+<th>Year 1 spend</th>
+<th>Year 2 spend</th>
+<th>NPV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Robotic welding cell</td>
+<td>300</td>
+<td>100</td>
+<td>420</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Electrical service upgrade</td>
+<td>120</td>
+<td>0</td>
+<td>60</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ERP system, vendor A</td>
+<td>200</td>
+<td>150</td>
+<td>380</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ERP system, vendor B</td>
+<td>150</td>
+<td>150</td>
+<td>330</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Paint line retrofit</td>
+<td>0</td>
+<td>250</td>
+<td>300</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Warehouse racking</td>
+<td>80</td>
+<td>40</td>
+<td>110</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Vision inspection system</td>
+<td>150</td>
+<td>60</td>
+<td>240</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Machine guarding program</td>
+<td>60</td>
+<td>30</td>
+<td>70</td>
+</tr>
+</tbody>
+</table>
+<p>The capital budget is $650,000 in Year 1 and $450,000 in Year 2. Three further conditions come from the operating side of the business:</p>
+<ol type="1">
+<li>The robotic cell cannot run on the existing electrical service; it requires the upgrade.</li>
+<li>Only one ERP system will be bought.</li>
+<li>The engineering staff can lead at most four projects in the two-year window.</li>
+</ol>
+<p><strong>Variables.</strong> <span class="math inline">\(x_j = 1\)</span> if project <span class="math inline">\(j\)</span> is funded, <span class="math inline">\(0\)</span> otherwise, for <span class="math inline">\(j = 1, \dots, 8\)</span>.</p>
+<p><strong>Formulation.</strong> Writing <span class="math inline">\(a_{1j}\)</span> and <span class="math inline">\(a_{2j}\)</span> for the spend in each year and <span class="math inline">\(v_j\)</span> for the NPV:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max\quad &amp; \sum_{j=1}^{8} v_j x_j \\
+\text{s.t.}\quad &amp; \sum_{j=1}^{8} a_{1j} x_j \le 650 &amp;&amp; \text{(Year 1 budget)} \\
+&amp; \sum_{j=1}^{8} a_{2j} x_j \le 450 &amp;&amp; \text{(Year 2 budget)} \\
+&amp; x_1 \le x_2 &amp;&amp; \text{(robotic cell requires the upgrade)} \\
+&amp; x_3 + x_4 \le 1 &amp;&amp; \text{(one ERP system)} \\
+&amp; \sum_{j=1}^{8} x_j \le 4 &amp;&amp; \text{(engineering staff)} \\
+&amp; x_j \in \{0, 1\}, \quad j = 1, \dots, 8.
+\end{aligned}
+\]</span></p>
+<p>A model with only a budget constraint is the <strong>knapsack</strong> structure: items of known value and size are chosen to fill a limited capacity. With one budget row per year, as here, it is a multidimensional knapsack. The three operating conditions are the logic that makes it a portfolio model rather than a ranking.</p>
+<p><strong>Reading the logic.</strong> The constraint <span class="math inline">\(x_3 + x_4 \le 1\)</span> counts the ERP systems funded and allows at most one. Changing the relation or the right-hand side gives the other counting conditions: <span class="math inline">\(\sum_{j \in G} x_j \ge k\)</span> requires at least <span class="math inline">\(k\)</span> of a group <span class="math inline">\(G\)</span>, and <span class="math inline">\(\sum_{j \in G} x_j = k\)</span> requires exactly <span class="math inline">\(k\)</span>. The staffing limit is the same construction applied to all eight projects.</p>
+<p>The dependency <span class="math inline">\(x_1 \le x_2\)</span> forces <span class="math inline">\(x_1 = 0\)</span> when <span class="math inline">\(x_2 = 0\)</span>, and leaves <span class="math inline">\(x_1\)</span> free when <span class="math inline">\(x_2 = 1\)</span>. Its direction is the most common error in this family: <span class="math inline">\(x_2 \le x_1\)</span> would state that the electrical upgrade requires the robotic cell. A reliable check is to substitute the one case the sentence forbids, here <span class="math inline">\(x_1 = 1\)</span> and <span class="math inline">\(x_2 = 0\)</span>, and confirm that the constraint rejects it.</p>
+<p><strong>The answer.</strong> The optimal portfolio funds the robotic cell, the electrical upgrade, the paint line retrofit and the vision system, for a total NPV of $1,020,000. It spends $570,000 in Year 1 and $410,000 in Year 2. The optimum is unique. The next-best feasible portfolio is worth $920,000.</p>
+<p>The plan leaves $80,000 of Year 1 money and $40,000 of Year 2 money unspent, and the reason is the staffing limit. Each of the three operating conditions changes the answer, and the way each one changes it shows what the condition is protecting against:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Condition removed</th>
+<th>Portfolio the model would choose</th>
+<th>NPV</th>
+<th>What is wrong with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robotic cell requires the upgrade</td>
+<td>1, 5, 6, 7</td>
+<td>$1,070,000</td>
+<td>Funds a robotic cell with no power to run it</td>
+</tr>
+<tr>
+<td>One ERP system</td>
+<td>3, 4, 6, 7</td>
+<td>$1,060,000</td>
+<td>Buys two ERP systems</td>
+</tr>
+<tr>
+<td>At most four projects</td>
+<td>1, 2, 5, 6, 7</td>
+<td>$1,130,000</td>
+<td>Requires engineering leadership the firm does not have</td>
+</tr>
+</tbody>
+</table>
+<p>Every one of these wrong models solves without complaint and reports a <em>higher</em> value than the correct one. A missing logical constraint does not make a model fail. It makes the model optimistic. The last row is the one worth raising with management: the staffing limit costs $110,000 in NPV, which is an argument for a fifth project lead and not merely a modeling detail.</p>
+<p><strong>A benefit that requires both projects.</strong> Suppose the robotic cell and the vision system could share a fixture worth an additional $50,000, but only if both were funded. A new binary variable <span class="math inline">\(z\)</span>, meant to equal 1 exactly when <span class="math inline">\(x_1 = x_7 = 1\)</span>, adds <span class="math inline">\(50z\)</span> to the objective, together with</p>
+<p><span class="math display">\[ z \le x_1, \qquad z \le x_7, \qquad z \ge x_1 + x_7 - 1. \]</span></p>
+<p>The first two constraints prevent the model from claiming the benefit unless both projects are funded. The third forces <span class="math inline">\(z = 1\)</span> when both are. Because <span class="math inline">\(z\)</span> carries a positive value in a maximization, the solver already sets <span class="math inline">\(z\)</span> as large as the first two constraints permit, so those two suffice here. The third is required when <span class="math inline">\(z\)</span> carries a cost.</p>
+<hr />
+<h2 id="covering-mendota-farm-equipment">4 Covering — Mendota Farm Equipment</h2>
+<p><strong>The decision.</strong> Mendota Farm Equipment services dealers across ten sales territories in north-central Illinois. It will lease service depots at some of seven candidate sites, labeled A through G. A territory is <em>covered</em> if a depot is within 45 minutes’ drive. The table lists, for each territory, the candidate sites that cover it, together with each site’s annual lease cost.</p>
+<table>
+<thead>
+<tr>
+<th>Territory</th>
+<th>Covered by sites</th>
+<th></th>
+<th>Site</th>
+<th>Annual lease ($K)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A, D</td>
+<td></td>
+<td>A</td>
+<td>40</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A, B</td>
+<td></td>
+<td>B</td>
+<td>35</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A, C</td>
+<td></td>
+<td>C</td>
+<td>60</td>
+</tr>
+<tr>
+<td>4</td>
+<td>B, D</td>
+<td></td>
+<td>D</td>
+<td>45</td>
+</tr>
+<tr>
+<td>5</td>
+<td>B, C, G</td>
+<td></td>
+<td>E</td>
+<td>40</td>
+</tr>
+<tr>
+<td>6</td>
+<td>C, E</td>
+<td></td>
+<td>F</td>
+<td>50</td>
+</tr>
+<tr>
+<td>7</td>
+<td>C, E, G</td>
+<td></td>
+<td>G</td>
+<td>45</td>
+</tr>
+<tr>
+<td>8</td>
+<td>D, F</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td>E, F</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td>F, G</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Writing <span class="math inline">\(N_i\)</span> for the set of sites that cover territory <span class="math inline">\(i\)</span> (so <span class="math inline">\(N_1 = \{A, D\}\)</span>), the table is the entire data of the model.</p>
+<h3 id="minimum-cost-cover">4.1 Minimum-cost cover</h3>
+<p><strong>Variables.</strong> <span class="math inline">\(x_j = 1\)</span> if a depot is leased at site <span class="math inline">\(j\)</span>.</p>
+<p><strong>Formulation.</strong> With <span class="math inline">\(c_j\)</span> the lease cost of site <span class="math inline">\(j\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; \sum_{j} c_j x_j \\
+\text{s.t.}\quad &amp; \sum_{j \in N_i} x_j \ge 1 &amp;&amp; \text{for each territory } i = 1, \dots, 10 \\
+&amp; x_j \in \{0, 1\}.
+\end{aligned}
+\]</span></p>
+<p>Territory 1, for example, contributes the constraint <span class="math inline">\(x_A + x_D \ge 1\)</span>. There is one constraint per territory, and each reads “at least one of the sites that can reach this territory is open.”</p>
+<p><strong>The answer.</strong> The least-cost cover leases sites A, B, E and F, at $165,000 per year. It is unique. The next-cheapest cover, A, D, E and G, costs $170,000.</p>
+<p>Site C is not in the answer, even though it covers four territories, more than any other site. In the optimal cover, A and B are already open for territories 1, 2 and 4, and together they reach C’s territories 3 and 5. Site E, at $40,000, reaches C’s other two territories, 6 and 7, and also territory 9, which C cannot reach. The cheapest cover that includes C costs $185,000. Ranking candidate sites by how much each one covers, which is a common manual approach, would have opened C first.</p>
+<h3 id="three-constraint-types-with-one-shape">4.2 Three constraint types with one shape</h3>
+<p>The covering constraint has two close relatives that differ only in the relation sign:</p>
+<ul>
+<li><strong>Covering</strong>, <span class="math inline">\(\sum_{j \in N_i} x_j \ge 1\)</span>: at least one. Each territory is served at least once.</li>
+<li><strong>Packing</strong>, <span class="math inline">\(\sum_{j \in N_i} x_j \le 1\)</span>: at most one. For example, no two selected activities may use the same resource.</li>
+<li><strong>Partitioning</strong>, <span class="math inline">\(\sum_{j \in N_i} x_j = 1\)</span>: exactly one. For example, each order is assigned to exactly one truck.</li>
+</ul>
+<p>Choosing among the three is a modeling judgment, and the wrong choice changes the question. A covering requirement written as a partition, for instance, forbids a territory from being reached by two depots. For the Mendota data that version has no feasible solution at all. For other data it may solve and return a needlessly expensive plan.</p>
+<h3 id="maximum-coverage-under-a-depot-limit">4.3 Maximum coverage under a depot limit</h3>
+<p>Suppose the budget allows only <strong>two</strong> depots. Complete coverage is then impossible, and the question becomes which territories to leave uncovered. The territories differ in importance. Last year’s service calls were:</p>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+</colgroup>
+<thead>
+<tr>
+<th>Territory</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calls</td>
+<td>120</td>
+<td>80</td>
+<td>150</td>
+<td>90</td>
+<td>200</td>
+<td>110</td>
+<td>170</td>
+<td>60</td>
+<td>130</td>
+<td>100</td>
+<td>1,210</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Variables.</strong> <span class="math inline">\(x_j = 1\)</span> if site <span class="math inline">\(j\)</span> is leased. <span class="math inline">\(z_i = 1\)</span> if territory <span class="math inline">\(i\)</span> is counted as covered.</p>
+<p><strong>Formulation.</strong> With <span class="math inline">\(w_i\)</span> the call volume of territory <span class="math inline">\(i\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max\quad &amp; \sum_{i=1}^{10} w_i z_i \\
+\text{s.t.}\quad &amp; z_i \le \sum_{j \in N_i} x_j &amp;&amp; \text{for each territory } i \\
+&amp; \sum_{j} x_j \le 2 \\
+&amp; x_j,\ z_i \in \{0, 1\}.
+\end{aligned}
+\]</span></p>
+<p>The first constraint generalizes the dependency of §3 to several sites: a territory may be counted as covered only if at least one site that reaches it is open.</p>
+<p><strong>The answer.</strong> Sites C and F cover 920 of the 1,210 calls, and the optimum is unique. Territories 1, 2 and 4 are left uncovered, which is 290 calls. Site C, the site the minimum-cost model rejected, is now the first choice: when depots are scarce, the site that reaches the most demand is exactly what matters. The two models ask different questions of the same data, and neither answer is a modification of the other.</p>
+<hr />
+<h2 id="fixed-charge-make-or-buy-somonauk-plastics">5 Fixed charge: make or buy — Somonauk Plastics</h2>
+<p><strong>The decision.</strong> Somonauk Plastics molds three parts for an appliance customer: a housing, a bezel and a clip. Each part can be molded in-house or bought from an outside molder. Molding a part in-house in a given week requires setting up its tooling, which incurs a fixed setup cost however many units are made. The press is available 120 hours per week.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Part <span class="math inline">\(p\)</span></th>
+<th>Weekly demand <span class="math inline">\(d_p\)</span></th>
+<th>In-house cost <span class="math inline">\(c_p\)</span> ($/unit)</th>
+<th>Purchase price <span class="math inline">\(q_p\)</span> ($/unit)</th>
+<th>Press hours <span class="math inline">\(a_p\)</span> (h/unit)</th>
+<th>Setup cost <span class="math inline">\(f_p\)</span> ($/week)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Housing</td>
+<td>800</td>
+<td>2.10</td>
+<td>3.40</td>
+<td>0.06</td>
+<td>600</td>
+</tr>
+<tr>
+<td>Bezel</td>
+<td>1,500</td>
+<td>0.90</td>
+<td>1.60</td>
+<td>0.04</td>
+<td>700</td>
+</tr>
+<tr>
+<td>Clip</td>
+<td>3,000</td>
+<td>0.20</td>
+<td>0.45</td>
+<td>0.01</td>
+<td>500</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why a linear program cannot state this.</strong> The in-house cost of part <span class="math inline">\(p\)</span> is <span class="math inline">\(f_p + c_p x_p\)</span> if <span class="math inline">\(x_p &gt; 0\)</span> units are made and zero if none are made. That cost function jumps at zero. A linear objective has no way to represent a jump, but a binary switch does.</p>
+<p><strong>Variables.</strong> <span class="math inline">\(x_p\)</span> = units made in-house, <span class="math inline">\(w_p\)</span> = units bought, and <span class="math inline">\(y_p = 1\)</span> if part <span class="math inline">\(p\)</span> is tooled this week.</p>
+<p><strong>Formulation.</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; \sum_{p} \left( c_p x_p + q_p w_p + f_p y_p \right) \\
+\text{s.t.}\quad &amp; x_p + w_p = d_p &amp;&amp; \text{for each part } p \text{ (meet demand)} \\
+&amp; \sum_{p} a_p x_p \le 120 &amp;&amp; \text{(press hours)} \\
+&amp; x_p \le M_p\, y_p &amp;&amp; \text{for each part } p \text{ (no production without setup)} \\
+&amp; x_p,\ w_p \ge 0, \quad y_p \in \{0, 1\}.
+\end{aligned}
+\]</span></p>
+<p>The constraint <span class="math inline">\(x_p \le M_p y_p\)</span> links a quantity to a switch. When <span class="math inline">\(y_p = 0\)</span> it forces <span class="math inline">\(x_p = 0\)</span>. When <span class="math inline">\(y_p = 1\)</span> it reads <span class="math inline">\(x_p \le M_p\)</span>, which should not restrict production at all. The number <span class="math inline">\(M_p\)</span> is a <strong>linking constant</strong>, and in this course “big-M” refers only to this constant. The objective charges <span class="math inline">\(f_p\)</span> whenever <span class="math inline">\(y_p = 1\)</span>, and the linking constraint forces <span class="math inline">\(y_p = 1\)</span> whenever any units are made. The model is never tempted to set <span class="math inline">\(y_p = 1\)</span> without producing, because doing so only adds cost.</p>
+<p><strong>Choosing <span class="math inline">\(M_p\)</span>.</strong> The linking constant must be large enough never to cut off a plan the business would accept, and no larger than necessary, since an oversized constant makes the model much harder to solve (Week 6). The standard choice is the smallest value guaranteed not to bind, derived from the data. Two bounds on <span class="math inline">\(x_p\)</span> are available here. In-house production can never usefully exceed demand, so <span class="math inline">\(x_p \le d_p\)</span>. It also cannot exceed the press capacity, so <span class="math inline">\(x_p \le 120 / a_p\)</span>. For housings these bounds are 800 and 2,000, and the smaller one, <span class="math inline">\(M_{\text{Housing}} = 800\)</span>, is the right linking constant. The same reasoning gives <span class="math inline">\(M_{\text{Bezel}} = 1{,}500\)</span> and <span class="math inline">\(M_{\text{Clip}} = 3{,}000\)</span>.</p>
+<p><strong>A minimum run.</strong> If a part, once tooled, had to be run for at least <span class="math inline">\(\ell_p\)</span> units, the linking constraint would gain a lower companion:</p>
+<p><span class="math display">\[ \ell_p\, y_p \le x_p \le M_p\, y_p. \]</span></p>
+<p>Production is then either zero or between <span class="math inline">\(\ell_p\)</span> and <span class="math inline">\(M_p\)</span>. The same form expresses a minimum order quantity or a minimum throughput for an open facility.</p>
+<p><strong>The answer.</strong> The optimal plan molds all 800 housings and all 1,500 bezels in-house and buys all 3,000 clips. The weekly cost is $5,680, against $6,470 for buying everything. The press is used 108 of its 120 hours. The tooling decision is unique: every other combination of setups costs more.</p>
+<p>The clip is the part with the largest saving per press hour: <span class="math inline">\((0.45 - 0.20)/0.01 = \$25.00\)</span> per hour, against $21.67 for housings and $17.50 for bezels. It is nonetheless bought. After housings and bezels, 12 press hours remain, enough for 1,200 clips, which would save $300 against a $500 setup. Making room for more clips means cutting bezel production, and the next paragraph shows that this costs more too. A ranking of parts by savings per hour, the natural linear-programming logic, points to the wrong part.</p>
+<p>That point can be made exact. If the setup costs are ignored, the model becomes a linear program. It makes all housings, 1,050 bezels and all 3,000 clips, and reports a variable cost of $3,945. That plan requires all three setups, however, and once they are charged it costs $5,745: $65 a week more than the integer optimum.</p>
+<p><strong>Why the switch must be binary.</strong> If <span class="math inline">\(y_p\)</span> is allowed to take fractional values, the model reports $5,535 with <span class="math inline">\(y_{\text{Bezel}} = 0.7\)</span>. It has paid 70 percent of a setup to make 1,050 bezels. No plan corresponds to that figure. The integer requirement is what makes the setup cost behave like a setup cost.</p>
+<p><strong>What a wrong <span class="math inline">\(M\)</span> does.</strong> Suppose the linking constant for housings is set at 500, perhaps copied from a typical batch size. The model still solves. It returns a plan that makes 500 housings, buys the other 300, and, with press time freed, now tools and makes all 3,000 clips. The plan looks reasonable, and the cost is $5,820: $140 a week more than necessary. Nothing in the problem limits housings to 500. The cap exists only because <span class="math inline">\(M\)</span> was chosen without checking it against the data. This is the characteristic failure of big-M models: an invented restriction, delivered silently, in a plan that looks plausible.</p>
+<hr />
+<h2 id="facility-location-plano-distribution">6 Facility location — Plano Distribution</h2>
+<p><strong>The decision.</strong> Plano Distribution will serve six customer regions from a network of warehouses. Four candidate sites are available, each with an annual fixed operating cost and an annual throughput capacity. Demand is in thousands of units per year, and shipping costs are in dollars per unit.</p>
+<table>
+<thead>
+<tr>
+<th>Site <span class="math inline">\(i\)</span></th>
+<th>Fixed cost <span class="math inline">\(f_i\)</span> ($K/yr)</th>
+<th>Capacity <span class="math inline">\(u_i\)</span> (K units/yr)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aurora</td>
+<td>90</td>
+<td>900</td>
+</tr>
+<tr>
+<td>Joliet</td>
+<td>70</td>
+<td>700</td>
+</tr>
+<tr>
+<td>Rockford</td>
+<td>60</td>
+<td>600</td>
+</tr>
+<tr>
+<td>Peoria</td>
+<td>50</td>
+<td>500</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Shipping cost <span class="math inline">\(c_{ij}\)</span> ($/unit)</th>
+<th>R1</th>
+<th>R2</th>
+<th>R3</th>
+<th>R4</th>
+<th>R5</th>
+<th>R6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aurora</td>
+<td>0.10</td>
+<td>0.12</td>
+<td>0.20</td>
+<td>0.25</td>
+<td>0.30</td>
+<td>0.18</td>
+</tr>
+<tr>
+<td>Joliet</td>
+<td>0.14</td>
+<td>0.08</td>
+<td>0.10</td>
+<td>0.22</td>
+<td>0.28</td>
+<td>0.24</td>
+</tr>
+<tr>
+<td>Rockford</td>
+<td>0.22</td>
+<td>0.26</td>
+<td>0.30</td>
+<td>0.08</td>
+<td>0.15</td>
+<td>0.20</td>
+</tr>
+<tr>
+<td>Peoria</td>
+<td>0.30</td>
+<td>0.28</td>
+<td>0.18</td>
+<td>0.24</td>
+<td>0.10</td>
+<td>0.12</td>
+</tr>
+<tr>
+<td><strong>Demand <span class="math inline">\(d_j\)</span> (K units/yr)</strong></td>
+<td>200</td>
+<td>250</td>
+<td>150</td>
+<td>300</td>
+<td>180</td>
+<td>220</td>
+</tr>
+</tbody>
+</table>
+<p>Facility location is the transportation model of Week 2 (§5.5) with a fixed-charge decision attached to each source. The transportation part decides how goods flow. The binary part decides which sources exist.</p>
+<p><strong>Variables.</strong> <span class="math inline">\(y_i = 1\)</span> if site <span class="math inline">\(i\)</span> is opened. <span class="math inline">\(x_{ij}\)</span> = thousands of units shipped from site <span class="math inline">\(i\)</span> to region <span class="math inline">\(j\)</span> per year.</p>
+<p><strong>Formulation.</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; \sum_{i} f_i y_i + \sum_{i}\sum_{j} c_{ij} x_{ij} \\
+\text{s.t.}\quad &amp; \sum_{i} x_{ij} = d_j &amp;&amp; \text{for each region } j \text{ (meet demand)} \\
+&amp; \sum_{j} x_{ij} \le u_i\, y_i &amp;&amp; \text{for each site } i \text{ (capacity, only if open)} \\
+&amp; x_{ij} \ge 0, \quad y_i \in \{0, 1\}.
+\end{aligned}
+\]</span></p>
+<p>The capacity constraint does two jobs at once. It is a linking constraint in the sense of §5, with the site’s capacity serving as its natural linking constant, and it is also the capacity limit of an open site. Because the units are thousands of items and the costs are dollars per item, the objective is in thousands of dollars.</p>
+<p><strong>The answer.</strong> The optimal network opens Joliet and Rockford, at an annual cost of $292,000: $130,000 in fixed costs and $162,000 in shipping. Joliet serves regions R1, R2 and R3 in full and 100,000 units of R6. Rockford serves R4 and R5 in full and the remaining 120,000 units of R6. The optimal flows are unique. The next-best choice of sites, Joliet, Rockford and Peoria, costs $311,400.</p>
+<p>Joliet and Rockford together have exactly 1,300,000 units of capacity, which equals total demand, so both run full. Two full sites leave no slack, so one region has to take whatever capacity remains on each side. The model chooses R6, the region where the two sites’ shipping costs are closest ($0.24 against $0.20 per unit), so dividing it costs the least.</p>
+<p><strong>Single sourcing.</strong> Many firms require each customer region to be served from one warehouse, for reasons of accountability, lead-time consistency and simpler order handling. The flow variables then become assignments: <span class="math inline">\(z_{ij} = 1\)</span> if region <span class="math inline">\(j\)</span> is served entirely from site <span class="math inline">\(i\)</span>. The model changes in two places:</p>
+<p><span class="math display">\[
+\sum_{i} z_{ij} = 1 \ \text{ for each region } j, \qquad \sum_{j} d_j\, z_{ij} \le u_i\, y_i \ \text{ for each site } i,
+\]</span></p>
+<p>with shipping cost <span class="math inline">\(c_{ij} d_j z_{ij}\)</span> in the objective. The first constraint is a partition in the sense of §4.2. Under single sourcing, the optimal network opens a third site, Peoria, and costs $311,400 per year, which is $19,400 more. Joliet and Rockford could still serve every region whole, but only by moving regions to more expensive lanes, at $346,000 per year. A third site is the cheaper way to comply. The split of R6 was not a modeling accident. It was worth $19,400 a year, and a single-sourcing policy is a decision to pay that amount for its operating benefits. The model puts a price on the policy. It does not decide whether the policy is worth having.</p>
+<hr />
+<h2 id="shift-rostering-belvidere-cold-storage">7 Shift rostering — Belvidere Cold Storage</h2>
+<p>The covering model of Week 2 (§5.3) staffed an inbound dock by shift start, and its answer happened to come out in whole people; the notes there warned that other requirements could produce fractional staff, and that rounding up is feasible but frequently not optimal. This section supplies the model that settles the question.</p>
+<p><strong>The decision.</strong> Belvidere Cold Storage runs its warehouse seven days a week. Each full-time employee works five consecutive days followed by two days off. The number of employees required on each day is:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Mon</th>
+<th>Tue</th>
+<th>Wed</th>
+<th>Thu</th>
+<th>Fri</th>
+<th>Sat</th>
+<th>Sun</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Required <span class="math inline">\(r_t\)</span></td>
+<td>10</td>
+<td>9</td>
+<td>11</td>
+<td>13</td>
+<td>17</td>
+<td>14</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+<p>The firm wants the smallest workforce that meets every day’s requirement.</p>
+<p><strong>Variables.</strong> <span class="math inline">\(x_i\)</span> = number of employees whose five-day stretch <em>starts</em> on day <span class="math inline">\(i\)</span>. These are general integers, not binaries: they count people.</p>
+<p>Choosing start days as the variables, rather than “workers on Monday,” is the formulation step that makes the model work. Headcount on a given day is not a decision in its own right. It is the consequence of how many people started on each of the five days ending on that day.</p>
+<p><strong>Formulation.</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; \sum_{i} x_i \\
+\text{s.t.}\quad &amp; \sum_{i \,\in\, S_t} x_i \ge r_t &amp;&amp; \text{for each day } t \\
+&amp; x_i \ge 0 \text{ and integer},
+\end{aligned}
+\]</span></p>
+<p>where <span class="math inline">\(S_t\)</span> is the set of start days whose five-day stretch includes day <span class="math inline">\(t\)</span>. The week wraps around, and the constraints must reflect that. As in the dock model of Week 2, where the 2:00 a.m. crew also covered the 6:00 a.m. block, Monday is worked by employees who started on Thursday, Friday, Saturday, Sunday or Monday:</p>
+<p><span class="math display">\[ x_{\text{Thu}} + x_{\text{Fri}} + x_{\text{Sat}} + x_{\text{Sun}} + x_{\text{Mon}} \ge 10. \]</span></p>
+<p>A formulation that stops each stretch at Sunday, so that a Friday starter is treated as working only Friday through Sunday, is the characteristic error in this model. It solves, and it recommends far more staff than necessary.</p>
+<p><strong>The answer.</strong> The requirements total 87 worker-days, and each employee supplies 5. Any roster therefore needs at least <span class="math inline">\(87/5 = 17.4\)</span> employees, and since employees are whole people, at least 18. The linear-programming version of the model reports exactly 17.4. The integer model finds a roster with 18, so 18 is optimal. One such roster is:</p>
+<table>
+<thead>
+<tr>
+<th>Start day</th>
+<th>Mon</th>
+<th>Tue</th>
+<th>Wed</th>
+<th>Thu</th>
+<th>Fri</th>
+<th>Sat</th>
+<th>Sun</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Employees starting</td>
+<td>2</td>
+<td>1</td>
+<td>7</td>
+<td>2</td>
+<td>5</td>
+<td>0</td>
+<td>1</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Employees on duty</td>
+<td>10</td>
+<td>9</td>
+<td>11</td>
+<td>13</td>
+<td>17</td>
+<td>15</td>
+<td>15</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The roster supplies 90 worker-days against 87 required: one extra person on Saturday and two on Sunday. Other 18-person rosters exist. The optimal headcount is unique, but the roster that achieves it is not, which leaves management free to choose among equally efficient schedules on grounds the model does not see, such as employee preference.</p>
+<p>A continuous answer of 17.4 employees is not a staffing plan. In this example the rounded-up bound happens to be achievable, but that is a property of these data. Nothing guarantees it in general, and a roster built by rounding each start-day value independently can overshoot considerably. The integer model is what establishes that 18 suffices.</p>
+<hr />
+<h2 id="recognizing-the-structure">8 Recognizing the structure</h2>
+<p>Most integer models encountered in practice are one of the five families above, or a combination of them. The first question to ask of a new problem is what kind of yes-or-no decision it contains.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>The decision sounds like…</th>
+<th>Family</th>
+<th>Binary variable means</th>
+<th>Signature constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Which of these projects do we fund?”</td>
+<td>Capital budgeting (knapsack)</td>
+<td>Project funded</td>
+<td>Budget: <span class="math inline">\(\sum a_j x_j \le b\)</span>, plus logic</td>
+</tr>
+<tr>
+<td>“Where do we put service points so everyone is reached?”</td>
+<td>Covering</td>
+<td>Site opened</td>
+<td><span class="math inline">\(\sum_{j \in N_i} x_j \ge 1\)</span> per customer</td>
+</tr>
+<tr>
+<td>“Do we tool up for this, or buy it?”</td>
+<td>Fixed charge</td>
+<td>Setup incurred</td>
+<td><span class="math inline">\(x \le M y\)</span></td>
+</tr>
+<tr>
+<td>“Which warehouses do we open, and who do they serve?”</td>
+<td>Facility location</td>
+<td>Site opened</td>
+<td><span class="math inline">\(\sum_j x_{ij} \le u_i y_i\)</span></td>
+</tr>
+<tr>
+<td>“How many people start on each shift?”</td>
+<td>Rostering</td>
+<td>(General integer)</td>
+<td>Coverage by start-time pattern</td>
+</tr>
+</tbody>
+</table>
+<p>The families also combine. Facility location is fixed charge attached to a transportation model.</p>
+<h3 id="where-integer-formulations-go-wrong">8.1 Where integer formulations go wrong</h3>
+<p>The errors below share one property: the model still solves. Each one therefore needs to be checked deliberately, following the Five-Minute Verification Routine from Week 1, rather than discovered from solver output.</p>
+<ol type="1">
+<li><strong>A logical condition is missing.</strong> Every sentence of the problem statement that begins “only if,” “not both,” “at most,” or “requires” should map to at least one constraint, and every constraint should trace back to a sentence. A missing one makes the model optimistic, as §3 shows.</li>
+<li><strong>A dependency points the wrong way.</strong> <span class="math inline">\(x_B \le x_A\)</span> and <span class="math inline">\(x_A \le x_B\)</span> say opposite things. The test is to substitute the forbidden case and confirm that the constraint rejects it (§3).</li>
+<li><strong>The linking constant is too small.</strong> A big-M below the largest sensible value of the quantity it controls is an invented cap (§5). Each <span class="math inline">\(M\)</span> should be traced to a demand, a capacity or a budget in the data.</li>
+<li><strong>The switch has no cost.</strong> A binary variable that turns on capacity must carry its fixed cost in the objective. Otherwise opening is free. The model may then open sites it does not need, and it reports a cost that omits their fixed charges.</li>
+<li><strong>The wrong relation sign on a set constraint.</strong> A covering requirement written as a partition, or a packing condition written as a cover, changes the question being asked (§4.2).</li>
+<li><strong>A cyclic structure is cut at the boundary.</strong> In rostering and other repeating schedules, the last period feeds the first. Writing out one boundary constraint in full, as for Monday in §7, is the check.</li>
+<li><strong>Integrality has been left off, or an answer has been rounded.</strong> A fractional switch, such as 70 percent of a setup (§5) or 17.4 workers (§7), is not a plan. Nor is a rounded continuous answer guaranteed to be feasible or near optimal (§1.1).</li>
+</ol>
+<hr />
+<h2 id="summary-the-vocabulary-of-week-5">9 Summary — the Vocabulary of Week 5</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Integer variable</strong></td>
+<td>A variable restricted to whole numbers, such as a headcount.</td>
+</tr>
+<tr>
+<td><strong>Binary variable</strong></td>
+<td>An integer variable restricted to 0 or 1; a yes-or-no switch.</td>
+</tr>
+<tr>
+<td><strong>Pure / mixed-integer program</strong></td>
+<td>All variables integer / some integer and some continuous.</td>
+</tr>
+<tr>
+<td><strong>Knapsack</strong></td>
+<td>Choosing items of known value and size to fill a limited capacity.</td>
+</tr>
+<tr>
+<td><strong>Covering, packing, partitioning</strong></td>
+<td>Set constraints requiring at least one, at most one, exactly one.</td>
+</tr>
+<tr>
+<td><strong>Fixed charge</strong></td>
+<td>A cost incurred once if an activity is used at any positive level.</td>
+</tr>
+<tr>
+<td><strong>Linking constant (big-M)</strong></td>
+<td>The constant <span class="math inline">\(M\)</span> in <span class="math inline">\(x \le M y\)</span>; the smallest value guaranteed not to restrict any sensible plan.</td>
+</tr>
+<tr>
+<td><strong>Relaxation</strong></td>
+<td>The same model with integrality dropped; its value bounds the integer optimum.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="practice-recognizing-and-formulating">Practice — Recognizing and Formulating</h2>
+<p>Ungraded, and intended before Homework 4. For each situation, name the family from §8, define the decision variables in words with their type, and write the one constraint that carries the logic. None needs to be solved.</p>
+<ol type="1">
+<li>A county must choose which of nine road projects to fund from a fixed bond issue; two of the projects are alternative designs for the same bridge.</li>
+<li>A clinic network wants every ZIP code in its region within 20 minutes of a walk-in clinic, using as few clinics as possible.</li>
+<li>A brewery can run a canning line next month only if it pays $8,000 to lease the line; if it runs, it must produce at least 40,000 cans.</li>
+<li>A food distributor must decide which of five cross-dock sites to open and which sites serve each of its 30 customer accounts.</li>
+<li>A hospital pharmacy staffs a 24-hour operation with eight-hour shifts starting every four hours, and needs whole numbers of pharmacists.</li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and draw on the instructor’s own ISYE 671 (Spring 2026) course materials, re-leveled for this course. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Integer and binary programming formulations: Hillier &amp; Lieberman, Ch. 12 (§12.2, applications of binary variables; §12.3, fixed charges); Rardin, Ch. 11; Taha, Ch. 9.</li>
+<li>Capital budgeting (Rardin, §11.2); covering (§11.3); fixed charges (§11.1); facility location (§11.6); shift rostering (§4.4).</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>The figures were computed with the HiGHS solver (Huangfu &amp; Hall, 2018) called through SciPy (Virtanen et al., 2020).</li>
+<li>All companies and data are constructed for teaching.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Rardin, R. L. (2017). <em>Optimization in Operations Research</em> (2nd ed.). Pearson.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+<li>Huangfu, Q., &amp; Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. <em>Mathematical Programming Computation, 10</em>(1), 119–142.</li>
+<li>Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. <em>Nature Methods, 17</em>, 261–272.</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

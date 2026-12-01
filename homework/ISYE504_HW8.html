@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 8: Markov chains – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html" class="on">Homework</a><a href="../resources.html">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../homework.html">← Homework</a><span>Download: <a href="ISYE504_HW8.md" download>Markdown</a> · <a href="ISYE504_HW8.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
+<h2 id="homework-8-markov-chains-week-11">Homework 8 — Markov Chains (Week 11)</h2>
+<p>Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</p>
+<p><em>This assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><strong>Learning objective.</strong> Build a Markov chain from a description and use it to answer short-run, long-run and time-until questions about a portfolio of accounts, and audit an AI analysis of a chain that misuses the transition matrix and the expected time to absorption.</p>
+<hr />
+<h3 id="what-is-different-about-this-assignment">What is different about this assignment</h3>
+<p>Homework 7 updated beliefs about a fixed, unknown state. This set grades the Week 11 material, where the state itself changes from one period to the next: <strong>building a transition matrix</strong> from a description, <span class="math inline">\(n\)</span>-step probabilities, the steady state and the long-run average of a monthly figure, and the time until a state is first reached. No AMPL is needed. The set can be completed after the Week 11 lab. The due date was posted in the course LMS.</p>
+<hr />
+<h3 id="ai-use">AI use</h3>
+<p><strong>Permitted, and you must disclose it</strong> per the syllabus policy — name the tool and model and include a sharable link to the complete chat and prompt history. A statement that you used none is also a disclosure, and is fine.</p>
+<p>A transition matrix that a tool builds for you is yours to check: Week 11 lab Part 2 shows what such a matrix can get wrong while still passing a row-sum check. Problem 2 audits an analysis whose matrix is correct and whose conclusions are not. Whatever a tool tells you, the evidence graded on this set is <strong>your notebook’s output</strong> and your reasoning from it.</p>
+<p>You remain responsible for everything you submit and you must be able to defend it in office hours without your notes.</p>
+<hr />
+<h3 id="instructions-read-before-you-start">Instructions — read before you start</h3>
+<ol type="1">
+<li><strong>Use the starter notebook</strong>, <code>ISYE504_HW8_Starter.ipynb</code>. It carries the <code>show</code>, <code>steady_state</code> and <code>absorption</code> functions from the Week 11 lab and a cell for each part. <strong>Do not edit these functions.</strong></li>
+<li><strong>Show the transition matrix</strong> before any result computed from it.</li>
+<li><strong>Report probabilities to four decimal places</strong>, dollar amounts to the cent, and expected times to two decimal places.</li>
+<li><strong>Report answers in the result cells</strong> provided. The numbers there must be the numbers your notebook produced.</li>
+<li><strong>Submit the notebook</strong> — a shared link or an uploaded <code>.ipynb</code>. Run <strong>Runtime → Restart and run all</strong> first and confirm it runs clean on a fresh runtime.</li>
+<li><strong>100 points</strong>: Problem 1, 70; Problem 2, 30. Due date posted in the course LMS.</li>
+</ol>
+<hr />
+<h2 id="problem-1-kishwaukee-industrial-supply-where-accounts-go-70-points">Problem 1 · Kishwaukee Industrial Supply: where accounts go (70 points)</h2>
+<p><em>Topic: building a transition matrix from a description, <span class="math inline">\(n\)</span>-step probabilities, the steady state, long-run average margin, time until a state is first reached. Week 11 notes §§2–6; Week 11 lab Parts 2–5.</em></p>
+<p>Kishwaukee Industrial Supply sells maintenance and repair parts to about 500 small manufacturers. At the end of each month, the sales team classifies every account as <strong>Active</strong>, <strong>Lapsing</strong> or <strong>Dormant</strong>. From three years of account records:</p>
+<ul>
+<li>An Active account remains Active the next month with probability 0.80; otherwise it becomes Lapsing.</li>
+<li>A Lapsing account returns to Active with probability 0.40. Of the Lapsing accounts that do not return, one in four becomes Dormant; the rest remain Lapsing.</li>
+<li>A win-back campaign reactivates 10% of Dormant accounts each month, directly to Active. The others remain Dormant.</li>
+</ul>
+<p>Each month an Active account earns a gross margin of $2,400 and a Lapsing account $600; a Dormant account earns nothing. Servicing an Active or Lapsing account costs $200 a month, and the win-back campaign costs $50 a month for each Dormant account.</p>
+<p><strong>(a) (14 pts)</strong> Build the transition matrix <span class="math inline">\(P\)</span> with the states in the order Active, Lapsing, Dormant. For each row, name the sentence it comes from and show the arithmetic for every entry that comes from conditional wording. Run check 1 of the Week 11 notes §6 with <code>show</code>.</p>
+<p><strong>(b) (8 pts)</strong> A newly signed account starts Active. Report the probability that it is Active, Lapsing and Dormant three months later. Compute the two-month probability Active → Active by hand and confirm it against your code.</p>
+<p><strong>(c) (10 pts)</strong> Find the steady-state distribution with <code>steady_state</code> and confirm it against a row of <span class="math inline">\(P^{60}\)</span>. State, for a portfolio of 500 accounts, how many are Dormant at any given time in the long run.</p>
+<p><strong>(d) (14 pts)</strong></p>
+<ol type="1">
+<li>Report the long-run average <strong>net</strong> margin per account per month: gross margin less the service or campaign cost of each state.</li>
+<li>The vice president of sales writes: <em>“Our accounts are Active 52% of the time in the long run, so a newly signed account should be Active in about 52% of its first three months.”</em> Using <span class="math inline">\(P^n\)</span>, compute the expected fraction of months 1, 2 and 3 in which a newly signed account is Active. In <strong>no more than two sentences</strong>, explain why the answer differs from the steady-state value.</li>
+</ol>
+<p><strong>(e) (14 pts)</strong></p>
+<ol type="1">
+<li>Find the expected number of months until a newly signed account first becomes Dormant, and the same for an account that is Lapsing now. <em>(Week 11 notes §5.3.)</em></li>
+<li>A Lapsing account will either return to Active or become Dormant first. Using <code>absorption</code> with <strong>both</strong> Active and Dormant treated as absorbing, find the probability that a Lapsing account returns to Active before it becomes Dormant. Confirm the result by hand from the Lapsing row of <span class="math inline">\(P\)</span>, and explain in one sentence why the hand calculation is so short.</li>
+</ol>
+<p><strong>(f) (10 pts)</strong> In <strong>no more than three sentences</strong> to the vice president of sales, state what share of accounts is Dormant at any given time and how long a new account typically stays engaged before it first goes Dormant, and explain from part (e)(2) and the Dormant row of <span class="math inline">\(P\)</span> why the sales team’s attention is better spent on Lapsing accounts than on Dormant ones.</p>
+<hr />
+<h2 id="problem-2-part-c-trap-a-correct-matrix-used-wrongly-30-points">Problem 2 · Part C Trap — a correct matrix, used wrongly (30 points)</h2>
+<p><em>Topic: a starting mix multiplied on the correct side, expected time to absorption, the checks of a Markov model. Week 11 notes §3.3, §5.2 and §6.</em></p>
+<p>Sycamore Precision Components tracks maintenance work orders at the end of each working day as <strong>Open</strong> (in the maintenance queue), <strong>Escalated</strong> (waiting on parts or an outside vendor) or <strong>Closed</strong>. From a year of work-order records:</p>
+<p><span class="math display">\[
+P = \begin{array}{c|ccc}
+ &amp; \text{Open} &amp; \text{Escalated} &amp; \text{Closed} \\ \hline
+\text{Open} &amp; 0.50 &amp; 0.15 &amp; 0.35 \\
+\text{Escalated} &amp; 0.20 &amp; 0.60 &amp; 0.20 \\
+\text{Closed} &amp; 0 &amp; 0 &amp; 1
+\end{array}
+\]</span></p>
+<p>An Escalated order returns to Open when its parts arrive. Closed is absorbing. Today 120 orders are Open and 30 are Escalated. The plant promises production supervisors that a new work order is closed in an average of <strong>no more than 3 working days</strong>.</p>
+<p>The maintenance manager asked an AI tool for tomorrow’s workload and for whether the promise is kept. The reply, <strong>constructed for this course</strong>, is:</p>
+<blockquote>
+<p><em>The transition matrix is valid: every row sums to 1. Multiplying it by today’s counts, <code>P @ np.array([120, 30, 0])</code>, gives tomorrow’s workload: 64.5 Open, 42.0 Escalated and 0.0 Closed. A new order closes with probability 0.35 each day, so it takes <span class="math inline">\(1/0.35 = 2.86\)</span> working days on average to close; an Escalated order closes with probability 0.20 a day and takes <span class="math inline">\(1/0.20 = 5.00\)</span> days. The 3-day promise for new orders is met.</em></p>
+</blockquote>
+<p><strong>(a) (10 pts)</strong></p>
+<ol type="1">
+<li>Name a check that the reply’s forecast fails, and show the failing figure. Name the check of the Week 11 notes §6 that this error falls under.</li>
+<li>Report the correct expected number of Open, Escalated and Closed orders tomorrow.</li>
+<li>In <strong>one sentence</strong>, state what the reply’s calculation multiplied together.</li>
+</ol>
+<p><strong>(b) (14 pts)</strong></p>
+<ol type="1">
+<li>With <code>absorption</code>, find the expected number of working days until an Open order and an Escalated order is Closed.</li>
+<li>Apply check 5 of the Week 11 notes §6 to the reply’s two figures: substitute them into <span class="math inline">\(t_i = 1 + \sum_j q_{ij} t_j\)</span> for both rows and report what each side gives.</li>
+<li>In <strong>no more than two sentences</strong>, explain why <span class="math inline">\(1/0.35\)</span> understates the time to close a new order and <span class="math inline">\(1/0.20\)</span> overstates the time to close an Escalated one.</li>
+<li>State whether the 3-day promise is kept.</li>
+</ol>
+<p><strong>(c) (6 pts)</strong> In <strong>no more than three sentences</strong> to the maintenance manager, state tomorrow’s expected workload, whether the 3-day promise is kept and by how much it is missed or met, and why the reply’s figures cannot be relied on.</p>
+<hr />
+<h3 id="before-you-submit">Before you submit</h3>
+<ol type="1">
+<li><strong>A checked transition matrix</strong> before every Markov result; <strong>every row of <span class="math inline">\(P\)</span> adds to 1</strong>.</li>
+<li><strong>Counts are conserved</strong>: an expected mix of accounts or orders adds to the number you started with.</li>
+<li><strong>Four decimal places</strong> for probabilities; cents for dollars; two decimal places for expected times.</li>
+<li><strong>Restart and run all</strong> on a fresh runtime, top to bottom, clean.</li>
+</ol>
+<p><strong>AI disclosure.</strong> The last cell of the notebook is a disclosure template. Name every tool and model you used and link to the complete chat history, or state that you used none.</p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

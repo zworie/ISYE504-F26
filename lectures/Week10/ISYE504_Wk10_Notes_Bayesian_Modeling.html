@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 10: Bayesian modeling – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk10_Notes_Bayesian_Modeling.md" download>Markdown</a> · <a href="ISYE504_Wk10_Notes_Bayesian_Modeling.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-10-bayesian-modeling-updating-beliefs-with-evidence">Week 10: Bayesian Modeling — Updating Beliefs with Evidence</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> October 26, 2026 | <strong>Reading:</strong> these notes, then the lab notebook.</p>
+<p><strong>Learning objective:</strong> State a prior, a likelihood and a posterior for a practical question; compute a posterior with a frequency table, a tree and Bayes’ rule, for two or more hypotheses; read a diagnostic test through its sensitivity, specificity and base rate; update a belief one observation at a time; use a posterior to compare the expected cost of two actions; and check a Bayesian calculation before acting on it.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. It is re-leveled from the ISYE 371 (Spring 2026) lecture notes</em> Bayesian Modeling for Decision Making<em>, whose examples it keeps; the frequentist-versus-Bayesian discussion, the Naïve Bayes classifier, conjugate (beta–binomial) updating and decision trees are not part of ISYE 504. All companies and rates are constructed for teaching.</em></p>
+<hr />
+<h2 id="from-optimization-to-uncertainty">1 From optimization to uncertainty</h2>
+<p>Weeks 2 through 8 treated every number in a model as known: a cost per unit, a capacity, a demand. The second half of the course treats systems in which some quantities are uncertain. This week takes up the first question that uncertainty raises: <strong>how a belief should change when new evidence arrives.</strong> A machine alarms; a part fails inspection; a supplier’s lot contains a defect. Each observation is informative, but none is conclusive, and the size of the change it justifies depends on what was believed before.</p>
+<p>The method is <strong>Bayesian modeling</strong>, and it rests on three quantities.</p>
+<ul>
+<li>The <strong>prior</strong>, <span class="math inline">\(P(H)\)</span>: the probability of a hypothesis <span class="math inline">\(H\)</span> before the new evidence is seen. It usually comes from history — a defect rate, a fleet mix, a supplier’s record.</li>
+<li>The <strong>likelihood</strong>, <span class="math inline">\(P(E \mid H)\)</span>: the probability of seeing the evidence <span class="math inline">\(E\)</span> if the hypothesis is true. It describes the evidence source — how often a test flags a defective part, how often a sensor reads high on a worn machine.</li>
+<li>The <strong>posterior</strong>, <span class="math inline">\(P(H \mid E)\)</span>: the probability of the hypothesis after the evidence is seen. This is the quantity a decision should rest on.</li>
+</ul>
+<h3 id="probability-as-a-count">1.1 Probability as a count</h3>
+<p>Every calculation this week can be done by counting a large, imaginary group, and this is the most reliable way to do it. A probability of 0.05 means 5 in every 100, or 50 in every 1,000. The notation <span class="math inline">\(P(A \mid B)\)</span>, read “the probability of <span class="math inline">\(A\)</span> given <span class="math inline">\(B\)</span>,” is a <strong>conditional probability</strong>: the fraction of the cases with <span class="math inline">\(B\)</span> that also have <span class="math inline">\(A\)</span>. Its denominator is the group with <span class="math inline">\(B\)</span>, not the whole population. The two conditional probabilities <span class="math inline">\(P(A \mid B)\)</span> and <span class="math inline">\(P(B \mid A)\)</span> have different denominators and are generally different numbers. Most errors in this subject come from treating them as the same.</p>
+<p>Two rules are used throughout.</p>
+<ul>
+<li><strong>The multiplication rule.</strong> The fraction of all cases that have both <span class="math inline">\(H\)</span> and <span class="math inline">\(E\)</span> is <span class="math inline">\(P(H)\,P(E \mid H)\)</span>: first the fraction with <span class="math inline">\(H\)</span>, then the fraction of those that also show <span class="math inline">\(E\)</span>.</li>
+<li><strong>The law of total probability.</strong> If the hypotheses <span class="math inline">\(H_1, H_2, \ldots, H_n\)</span> are mutually exclusive and one of them must be true, the overall probability of the evidence is the sum over the hypotheses,</li>
+</ul>
+<p><span class="math display">\[P(E) = \sum_{i=1}^{n} P(H_i)\,P(E \mid H_i).\]</span></p>
+<p>Two events are <strong>independent</strong> if knowing one does not change the probability of the other: <span class="math inline">\(P(A \mid B) = P(A)\)</span>. Independence is an assumption to be justified, not a default; §5 shows where it enters and what happens when it fails.</p>
+<hr />
+<h2 id="bayes-rule">2 Bayes’ rule</h2>
+<h3 id="the-situation">2.1 The situation</h3>
+<p>A plant runs two types of CNC machine. Type A makes up 60% of the fleet and fails in a given month with probability 0.05; Type B makes up 40% and fails with probability 0.12. A machine has failed this month. The question is how likely it is to be a Type A machine.</p>
+<p>The hypotheses are “Type A” and “Type B.” The prior is the fleet mix, 0.60 and 0.40. The evidence is the failure, and its likelihoods are the failure rates, 0.05 and 0.12.</p>
+<h3 id="the-table-and-the-tree">2.2 The table and the tree</h3>
+<p>Figure 1 follows a fleet of 1,000 machines.</p>
+<p><img src="ISYE504_Wk10_Fig1_CNC_Tree.png" alt="Figure 1. The CNC fleet as a tree of 1,000 machines." /></p>
+<p>Of the 600 Type A machines, 5% fail: 30. Of the 400 Type B machines, 12% fail: 48. In all, 78 machines fail. The question concerns only these 78, and 30 of them are Type A:</p>
+<p><span class="math display">\[P(\text{Type A} \mid \text{fails}) = \frac{30}{78} = 0.385.\]</span></p>
+<p>The same count fits in a table, which is the form used for the rest of the week.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Hypothesis</th>
+<th>Prior</th>
+<th>Likelihood <span class="math inline">\(P(\text{fails} \mid H)\)</span></th>
+<th>Prior × likelihood</th>
+<th>Posterior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type A</td>
+<td>0.60</td>
+<td>0.05</td>
+<td>0.030</td>
+<td>0.030 / 0.078 = <strong>0.385</strong></td>
+</tr>
+<tr>
+<td>Type B</td>
+<td>0.40</td>
+<td>0.12</td>
+<td>0.048</td>
+<td>0.048 / 0.078 = <strong>0.615</strong></td>
+</tr>
+<tr>
+<td>Sum</td>
+<td>1.00</td>
+<td>—</td>
+<td>0.078 = <span class="math inline">\(P(\text{fails})\)</span></td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+<p>Type A machines are the majority of the fleet, but a failed machine is more likely to be Type B, because Type B machines fail more than twice as often. The evidence moved the probability of Type B from 0.40 to 0.615. For maintenance planning, this says where spare parts and technician time for failures will be needed.</p>
+<h3 id="the-formula">2.3 The formula</h3>
+<p>The table is Bayes’ rule. For two hypotheses, <span class="math inline">\(H\)</span> and “not <span class="math inline">\(H\)</span>” (written <span class="math inline">\(\neg H\)</span>),</p>
+<p><span class="math display">\[P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E \mid H)\,P(H) + P(E \mid \neg H)\,P(\neg H)}.\]</span></p>
+<p>The numerator is the “prior × likelihood” entry for <span class="math inline">\(H\)</span>; the denominator is the column total, <span class="math inline">\(P(E)\)</span>, from the law of total probability. The formula therefore says nothing the table does not. The table is preferred in practice because it shows every intermediate number, and an error in any of them is visible.</p>
+<p>In words: <strong>the posterior is proportional to prior × likelihood, scaled so that the posteriors add to 1.</strong></p>
+<hr />
+<h2 id="more-than-two-hypotheses">3 More than two hypotheses</h2>
+<p>The table extends without change to any number of hypotheses. A plant buys one component from three suppliers.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Supplier</th>
+<th>Share of volume (prior)</th>
+<th>Defect rate (likelihood)</th>
+<th>Prior × likelihood</th>
+<th>Posterior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X</td>
+<td>0.50</td>
+<td>0.02</td>
+<td>0.010</td>
+<td><strong>0.345</strong></td>
+</tr>
+<tr>
+<td>Y</td>
+<td>0.30</td>
+<td>0.03</td>
+<td>0.009</td>
+<td><strong>0.310</strong></td>
+</tr>
+<tr>
+<td>Z</td>
+<td>0.20</td>
+<td>0.05</td>
+<td>0.010</td>
+<td><strong>0.345</strong></td>
+</tr>
+<tr>
+<td>Sum</td>
+<td>1.00</td>
+<td>—</td>
+<td>0.029</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+<p>A defective part is found on the line. Overall, 2.9% of parts are defective. Given the defect, Suppliers X and Z are equally likely sources, at 34.5% each, although Z’s defect rate is two and a half times X’s: X’s volume offsets its better quality. The general form is</p>
+<p><span class="math display">\[P(H_i \mid E) = \frac{P(E \mid H_i)\,P(H_i)}{\sum_{j=1}^{n} P(E \mid H_j)\,P(H_j)}.\]</span></p>
+<p>The posterior answers a narrow question: <em>where did this defect most likely come from?</em> It does not, by itself, answer <em>which supplier to audit</em>. Halving Z’s defect rate would remove <span class="math inline">\(0.20 \times 0.025 = 0.005\)</span> defects per part; halving X’s would remove <span class="math inline">\(0.50 \times 0.01 = 0.005\)</span>, the same amount. Which audit is worth doing therefore depends on which rate an audit can actually reduce, and at what cost. The posterior is an input to that judgment, not a substitute for it.</p>
+<hr />
+<h2 id="diagnostic-tests">4 Diagnostic tests</h2>
+<h3 id="four-outcomes-and-two-rates">4.1 Four outcomes and two rates</h3>
+<p>An inspection that classifies each item as positive (flagged) or negative (passed) can be right or wrong in two ways each.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>Actually defective</strong></th>
+<th><strong>Actually good</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Flagged (positive)</strong></td>
+<td>True positive (TP)</td>
+<td>False positive (FP) — a false alarm</td>
+</tr>
+<tr>
+<td><strong>Passed (negative)</strong></td>
+<td>False negative (FN) — a miss</td>
+<td>True negative (TN)</td>
+</tr>
+</tbody>
+</table>
+<p>Two rates describe the test itself.</p>
+<ul>
+<li><strong>Sensitivity</strong> <span class="math inline">\(= P(\text{flagged} \mid \text{defective}) = \text{TP}/(\text{TP}+\text{FN})\)</span>: the fraction of defective items the test catches.</li>
+<li><strong>Specificity</strong> <span class="math inline">\(= P(\text{passed} \mid \text{good}) = \text{TN}/(\text{TN}+\text{FP})\)</span>: the fraction of good items the test passes. Its complement, <span class="math inline">\(1 - \text{specificity}\)</span>, is the <strong>false positive rate</strong>.</li>
+</ul>
+<p>Both are likelihoods. Neither answers the question an operator asks on seeing a flag, which is <span class="math inline">\(P(\text{defective} \mid \text{flagged})\)</span>, a posterior. That posterior also depends on a third number, the <strong>base rate</strong>: the fraction of items that are defective before any test, which is the prior.</p>
+<p>Two posteriors summarize a test in use:</p>
+<ul>
+<li>the <strong>positive predictive value</strong>, <span class="math inline">\(\text{PPV} = P(\text{defective} \mid \text{flagged})\)</span>, and</li>
+<li>the <strong>negative predictive value</strong>, <span class="math inline">\(\text{NPV} = P(\text{good} \mid \text{passed})\)</span>.</li>
+</ul>
+<h3 id="chip-inspection">4.2 Chip inspection</h3>
+<p>A semiconductor plant inspects every chip with an automated optical inspection (AOI) system. Historically 3% of chips are defective. The AOI system has sensitivity 0.98 and specificity 0.95. Counting 10,000 chips:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Defective (300)</th>
+<th>Good (9,700)</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flagged</td>
+<td>294</td>
+<td>485</td>
+<td><strong>779</strong></td>
+</tr>
+<tr>
+<td>Passed</td>
+<td>6</td>
+<td>9,215</td>
+<td><strong>9,221</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The defective column is 300 chips, of which 98% (294) are flagged. The good column is 9,700 chips, of which 5% (485) are flagged by mistake. Of the 779 flagged chips, only 294 are defective:</p>
+<p><span class="math display">\[\text{PPV} = \frac{294}{779} = 0.377.\]</span></p>
+<p>Of the 9,221 passed chips, 9,215 are good, so <span class="math inline">\(\text{NPV} = 9{,}215/9{,}221 = 0.99935\)</span>; a passed chip is defective with probability <span class="math inline">\(6/9{,}221 = 0.00065\)</span>.</p>
+<p>A test that catches 98% of defects produces flags that are wrong 62% of the time. The reason is visible in the table: good chips outnumber defective ones 32 to 1, so even a 5% false-alarm rate on the large group produces more flags (485) than a 98% catch rate on the small one (294). Reading sensitivity as if it were the PPV — “the test is 98% accurate, so a flagged chip is 98% likely defective” — is the <strong>base-rate trap</strong>. It confuses <span class="math inline">\(P(\text{flagged} \mid \text{defective})\)</span> with <span class="math inline">\(P(\text{defective} \mid \text{flagged})\)</span>, the two conditional probabilities of §1.1 with different denominators.</p>
+<p>The asymmetry runs the other way for negatives. Because defects are rare and the test misses few of them, a passed chip is almost certainly good. A negative result from this test is strong evidence; a positive result is weak evidence that warrants a second look.</p>
+<h3 id="the-base-rate-decides">4.3 The base rate decides</h3>
+<p>Figure 2 holds the test fixed and varies the base rate.</p>
+<p><img src="ISYE504_Wk10_Fig2_Base_Rate.png" alt="Figure 2. The same test at different base rates." /></p>
+<p>At a 3% base rate, 37.7% of flags are real. At 4.85%, half are. At 1.26%, one in five. The same instrument, with the same sensitivity and specificity, means different things on different lines. Consequently, a test’s specification sheet cannot say what a flag means; only the specification sheet together with the base rate of the population being tested can.</p>
+<p>The effect is extreme for rare conditions. A screening test with sensitivity and specificity both 0.99, applied to a condition present in 1 of every 1,000 people, gives <span class="math inline">\(\text{PPV} = 0.090\)</span>: about nine positives in a hundred are real. Confirmatory testing after a positive screen exists for exactly this reason, and the same logic governs two-stage inspection in manufacturing.</p>
+<hr />
+<h2 id="sequential-updating">5 Sequential updating</h2>
+<h3 id="todays-posterior-is-tomorrows-prior">5.1 Today’s posterior is tomorrow’s prior</h3>
+<p>Evidence often arrives one piece at a time. After each observation, the posterior becomes the prior for the next one, and the table of §2 is applied again.</p>
+<p>A quality engineer receives a batch of components. It comes either from a good production run, in which 2% of items are defective, or from a bad run, with 15% defective. From the supplier’s record, <span class="math inline">\(P(\text{Good}) = 0.80\)</span>. Two items are inspected.</p>
+<p><strong>First item: defective.</strong></p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Batch</th>
+<th>Prior</th>
+<th><span class="math inline">\(P(\text{defective} \mid \text{batch})\)</span></th>
+<th>Prior × likelihood</th>
+<th>Posterior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Good</td>
+<td>0.800</td>
+<td>0.02</td>
+<td>0.0160</td>
+<td><strong>0.348</strong></td>
+</tr>
+<tr>
+<td>Bad</td>
+<td>0.200</td>
+<td>0.15</td>
+<td>0.0300</td>
+<td>0.652</td>
+</tr>
+<tr>
+<td>Sum</td>
+<td></td>
+<td></td>
+<td>0.0460</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Second item: not defective.</strong> The prior is now 0.348.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Batch</th>
+<th>Prior</th>
+<th><span class="math inline">\(P(\text{not defective} \mid \text{batch})\)</span></th>
+<th>Prior × likelihood</th>
+<th>Posterior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Good</td>
+<td>0.348</td>
+<td>0.98</td>
+<td>0.3409</td>
+<td><strong>0.381</strong></td>
+</tr>
+<tr>
+<td>Bad</td>
+<td>0.652</td>
+<td>0.85</td>
+<td>0.5543</td>
+<td>0.619</td>
+</tr>
+<tr>
+<td>Sum</td>
+<td></td>
+<td></td>
+<td>0.8952</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>One defect cut the probability of a good batch from 80% to 34.8%; one good item raised it only to 38.1%, because a good item is almost as likely from a bad batch (85%) as from a good one (98%).</p>
+<h3 id="order-does-not-matter">5.2 Order does not matter</h3>
+<p>Treating the two items as one piece of evidence — one defective and one good, in either order — gives likelihoods <span class="math inline">\(2(0.02)(0.98) = 0.0392\)</span> for a good batch and <span class="math inline">\(2(0.15)(0.85) = 0.255\)</span> for a bad one, and</p>
+<p><span class="math display">\[P(\text{Good} \mid \text{1 defective, 1 good}) = \frac{0.0392 \times 0.80}{0.0392 \times 0.80 + 0.255 \times 0.20} = 0.381,\]</span></p>
+<p>the same answer. When observations are independent given the hypothesis, the final posterior depends only on the evidence collected, not on its order or on whether it was processed one item at a time. This property is also a check (§7): a sequential calculation and a batch calculation of the same evidence must agree.</p>
+<p>The practical value of the sequential form is that a decision can be taken at any point. After the first defect, with <span class="math inline">\(P(\text{Good})\)</span> at 34.8%, an engineer might reject the batch, inspect more items, or tighten incoming inspection, without waiting for a full sample.</p>
+<h3 id="which-way-the-evidence-pushes">5.3 Which way the evidence pushes</h3>
+<p>Each update multiplies the odds on <span class="math inline">\(H\)</span> by the <strong>likelihood ratio</strong> <span class="math inline">\(P(E \mid H) / P(E \mid \neg H)\)</span>. A ratio above 1 raises the probability of <span class="math inline">\(H\)</span>, a ratio below 1 lowers it, and a ratio of 1 leaves it unchanged; the evidence is then uninformative. For a good batch, a defective item has ratio <span class="math inline">\(0.02/0.15 = 0.13\)</span> and a good item has ratio <span class="math inline">\(0.98/0.85 = 1.15\)</span>. One defect carries far more information than one good item, which is what the two tables showed.</p>
+<h3 id="several-sensors-on-one-machine">5.4 Several sensors on one machine</h3>
+<p>A machine is monitored by three sensors. From maintenance records, 15% of machines showing an abnormal operating pattern are close to failure. The sensors behave as follows.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sensor</th>
+<th><span class="math inline">\(P(\text{high} \mid \text{failure imminent})\)</span></th>
+<th><span class="math inline">\(P(\text{high} \mid \text{normal})\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vibration</td>
+<td>0.90</td>
+<td>0.20</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>0.80</td>
+<td>0.15</td>
+</tr>
+<tr>
+<td>Noise</td>
+<td>0.70</td>
+<td>0.25</td>
+</tr>
+</tbody>
+</table>
+<p>A machine shows high vibration, high temperature and normal noise. Updating one reading at a time, starting from 0.15:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>After</th>
+<th><span class="math inline">\(P(\text{reading} \mid \text{failure})\)</span></th>
+<th><span class="math inline">\(P(\text{reading} \mid \text{normal})\)</span></th>
+<th><span class="math inline">\(P(\text{failure imminent})\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(prior)</td>
+<td></td>
+<td></td>
+<td>0.150</td>
+</tr>
+<tr>
+<td>High vibration</td>
+<td>0.90</td>
+<td>0.20</td>
+<td>0.443</td>
+</tr>
+<tr>
+<td>High temperature</td>
+<td>0.80</td>
+<td>0.15</td>
+<td>0.809</td>
+</tr>
+<tr>
+<td>Normal noise</td>
+<td>0.30</td>
+<td>0.75</td>
+<td><strong>0.629</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Normal noise is evidence <em>against</em> imminent failure (ratio <span class="math inline">\(0.30/0.75 = 0.4\)</span>), so it pulls the probability down. The final 0.629 is the same whatever the order of the three readings.</p>
+<p>This calculation assumes that the three sensors are <strong>independent given the machine’s condition</strong>: once the condition is known, one sensor’s reading says nothing more about another’s. The assumption is what allows the likelihoods to be multiplied. It fails when sensors respond to the same physical cause — vibration and noise from one loose mount, for instance. The model then counts one piece of evidence twice and the posterior is <strong>overconfident</strong>, too close to 0 or 1. When readings are correlated, the honest course is to treat them as one combined piece of evidence with its own likelihoods, estimated from data.</p>
+<hr />
+<h2 id="using-the-posterior-comparing-two-actions">6 Using the posterior: comparing two actions</h2>
+<p>A posterior matters because of what is done with it. Return to the chip plant of §4.2. A flagged chip can be <strong>scrapped</strong>, at a cost of $8 (the value of the chip), or <strong>shipped</strong>. Shipping a defective chip leads to a field return costing $40; shipping a good chip costs nothing. The expected cost of each action is computed with the posterior:</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Expected cost per flagged chip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scrap</td>
+<td>$8.00</td>
+</tr>
+<tr>
+<td>Ship</td>
+<td><span class="math inline">\(0.377 \times \$40 = \$15.10\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Scrapping is cheaper. For a <em>passed</em> chip the same comparison gives <span class="math inline">\(0.00065 \times \$40 = \$0.03\)</span> against $8 for scrapping, so passed chips are shipped.</p>
+<p>The comparison has a <strong>break-even probability</strong>: shipping is cheaper exactly when <span class="math inline">\(P(\text{defective}) \times \$40 &lt; \$8\)</span>, that is, when <span class="math inline">\(P(\text{defective}) &lt; 0.20\)</span>. The decision therefore depends on the posterior only through which side of 0.20 it falls. Figure 2 shows where that line is crossed: at a base rate of 1.26%. On a line whose defect rate falls to 1%, the PPV is 0.165, the expected cost of shipping a flagged chip is $6.61, and scrapping every flag would discard more value than it protects. The right response there is usually not to ship flagged chips but to add a second, more specific test for flagged chips only, whose result would update 0.165 again.</p>
+<p>The same test, at the same cost figures, leads to different actions on different lines. The decision changed because the base rate changed, and only the posterior carries that information. This is the managerial content of the week.</p>
+<p>The comparison here is one decision at one point in time. Multi-stage decisions — whether to buy a second test before deciding, and what that information is worth — belong to decision analysis, which this course does not cover.</p>
+<hr />
+<h2 id="checking-a-bayesian-calculation">7 Checking a Bayesian calculation</h2>
+<p>A Bayesian calculation can be wrong in ways that produce plausible numbers. Five checks catch most errors.</p>
+<ol type="1">
+<li><strong>The posteriors add to 1.</strong> Across all hypotheses, the posterior column must sum to 1. If it does not, the normalization by <span class="math inline">\(P(E)\)</span> was skipped or computed from the wrong column.</li>
+<li><strong>The direction is right.</strong> Evidence with a likelihood ratio above 1 must raise the probability of the hypothesis; below 1, lower it (§5.3). A posterior that moves the wrong way signals a likelihood entered for the wrong hypothesis or a “pass” probability used for a “fail.”</li>
+<li><strong>The count agrees.</strong> The calculation, rebuilt as a table of 1,000 or 10,000 items as in §4.2, must give the same answer as the formula; the count also makes the denominator explicit.</li>
+<li><strong>The first updates agree with a hand calculation.</strong> In a sequential loop, the first <em>two</em> updates, computed by hand, must match the program’s. One is not enough: an error in how the prior is carried forward appears only at the second step.</li>
+<li><strong>Sequential equals batch.</strong> The final posterior of a sequential calculation must equal the posterior computed from all the evidence at once (§5.2).</li>
+</ol>
+<p>Two further checks concern the model rather than the arithmetic: whether the prior describes the population actually being tested, and whether the independence assumption of §5.4 is defensible. Neither can be checked by recomputation.</p>
+<p>The lab audits an AI-written loop that updates a machine-condition probability over 1,000 sensor readings. It runs, its first update is correct, and its final answer is wrong.</p>
+<hr />
+<h2 id="summary-the-vocabulary-of-week-10">8 Summary — the Vocabulary of Week 10</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prior</strong> <span class="math inline">\(P(H)\)</span></td>
+<td>The probability of a hypothesis before the new evidence.</td>
+</tr>
+<tr>
+<td><strong>Likelihood</strong> <span class="math inline">\(P(E \mid H)\)</span></td>
+<td>The probability of the evidence if the hypothesis is true; a property of the evidence source.</td>
+</tr>
+<tr>
+<td><strong>Posterior</strong> <span class="math inline">\(P(H \mid E)\)</span></td>
+<td>The probability of the hypothesis after the evidence; proportional to prior × likelihood.</td>
+</tr>
+<tr>
+<td><strong>Bayes’ rule</strong></td>
+<td><span class="math inline">\(P(H_i \mid E) = P(E \mid H_i)P(H_i) \big/ \sum_j P(E \mid H_j)P(H_j)\)</span>.</td>
+</tr>
+<tr>
+<td><strong>Base rate</strong></td>
+<td>The prior for a diagnostic question: the fraction of items with the condition before testing.</td>
+</tr>
+<tr>
+<td><strong>Sensitivity</strong></td>
+<td><span class="math inline">\(P(\text{positive} \mid \text{condition present})\)</span>: the fraction of true cases the test catches.</td>
+</tr>
+<tr>
+<td><strong>Specificity</strong></td>
+<td><span class="math inline">\(P(\text{negative} \mid \text{condition absent})\)</span>: the fraction of clean cases the test passes.</td>
+</tr>
+<tr>
+<td><strong>PPV / NPV</strong></td>
+<td><span class="math inline">\(P(\text{condition} \mid \text{positive})\)</span> and <span class="math inline">\(P(\text{no condition} \mid \text{negative})\)</span>: posteriors that depend on the base rate.</td>
+</tr>
+<tr>
+<td><strong>Likelihood ratio</strong></td>
+<td><span class="math inline">\(P(E \mid H)/P(E \mid \neg H)\)</span>: above 1 the evidence supports <span class="math inline">\(H\)</span>, below 1 it opposes it.</td>
+</tr>
+<tr>
+<td><strong>Sequential updating</strong></td>
+<td>Using each posterior as the prior for the next observation.</td>
+</tr>
+</tbody>
+</table>
+<p>Three points carry the week.</p>
+<ol type="1">
+<li>A posterior is prior × likelihood, normalized. A table of counts computes it, shows every step, and keeps the two conditional probabilities <span class="math inline">\(P(E \mid H)\)</span> and <span class="math inline">\(P(H \mid E)\)</span> apart.</li>
+<li>Sensitivity and specificity describe a test; the base rate decides what its result means. A good test applied to a rare condition produces mostly false alarms.</li>
+<li>A posterior is used by comparing the expected costs of the available actions. Because the comparison depends on the base rate, the same test and the same costs can call for different actions in different settings.</li>
+</ol>
+<hr />
+<h2 id="practice-updating-beliefs">Practice — Updating Beliefs</h2>
+<p>Ungraded, and intended before Homework 7. Each item can be answered from these notes without a computer.</p>
+<ol type="1">
+<li>A distribution center receives products from two warehouses. Warehouse A supplies 70% with a 4% damage rate; Warehouse B supplies 30% with an 8% damage rate. Using a table of 1,000 products, find the overall damage rate and the probability that a damaged product came from Warehouse A.</li>
+<li>An assembly line is Normal 85% of the time, in a Minor Fault 12% and in a Major Fault 3%. An alarm sounds with probability 0.02, 0.70 and 0.95 in the three states. Build the Bayes table for an alarm and state the probability that the line has a fault of either kind.</li>
+<li>A batch of raw material is High Quality (prior 0.70) or Low Quality (0.30). A sample passes with probability 0.90 from a high-quality batch and 0.50 from a low-quality one. Three samples give Pass, Pass, Fail. Update after each sample, then confirm the final answer with a single batch calculation.</li>
+<li>Two inspection tests are available for a line with a 5% defect rate: Test A, sensitivity 0.95 and specificity 0.90; Test B, sensitivity 0.85 and specificity 0.98. Find the PPV and NPV of each. Which test better suits a first screen whose positives are re-inspected, and which better suits a final check whose positives are scrapped? Explain.</li>
+<li>A colleague states that the AOI system of §4.2 is “98% accurate, so a flagged chip is 98% likely to be defective.” Using the 10,000-chip table, write two sentences that correct the statement for a production manager without using the words <em>sensitivity</em> or <em>posterior</em>.</li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and re-level the instructor’s own ISYE 371 (Spring 2026) course materials, as stated at the top of the notes. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Conditional probability: Hillier &amp; Lieberman, §24.4.</li>
+<li>Posterior probabilities used to inform a decision: Hillier &amp; Lieberman, §16.3.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>Bayes’ rule is due to Bayes (1763).</li>
+<li>§4.3 — neglect of the base rate when judging a positive test is the base-rate fallacy documented by Tversky &amp; Kahneman (1974).</li>
+<li>All companies and rates are constructed for teaching.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Bayes, T. (1763). An essay towards solving a problem in the doctrine of chances. <em>Philosophical Transactions of the Royal Society of London, 53</em>, 370–418.</li>
+<li>Tversky, A., &amp; Kahneman, D. (1974). Judgment under uncertainty: Heuristics and biases. <em>Science, 185</em>(4157), 1124–1131.</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

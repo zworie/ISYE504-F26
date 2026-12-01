@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 13: Queuing systems – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk13_Notes_Queuing.md" download>Markdown</a> · <a href="ISYE504_Wk13_Notes_Queuing.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-13-queuing-systems-variability-not-just-capacity">Week 13: Queuing Systems — Variability, Not Just Capacity</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> November 16, 2026 | <strong>Reading:</strong> these notes, then the lab notebook, then the TSA case reading.</p>
+<p><strong>Learning objective:</strong> Describe a waiting line by its arrival process, service process, number of servers and queue discipline; use Little’s Law to obtain the average time in a system from the average number in it, or the reverse; compute the utilization of a single server and explain why waiting grows without limit as utilization approaches 1; compute and interpret the M/M/1 performance measures and use them to size a service rate or an arrival rate to a target; state what the M/M/1 assumptions claim and in which direction a real system departs from the model’s answer; and check a queuing result before acting on it.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. It is re-leveled from the ISYE 371 (Spring 2026) lecture notes “Queuing Systems — Session 1: Why Queues?”, “Session 3: Performance Metrics &amp; Little’s Law” and “Session 4: The M/M/1 Queue.” Changes from those notes: the probability machinery of Session 2 (the Poisson process, the exponential distribution, birth–death balance equations) is reduced to one paragraph (§2.3); the M/M/1 results are stated rather than derived; the help desk, engineering-change and inventory examples are new; and a section on the direction in which real systems depart from the model (§6) is added. Queues with several servers and queues with limited waiting room are the subject of Week 14. Practice item 3 is adapted from the ISYE 371 Session 4 Practice Problem 2. All companies, rates and costs are constructed for teaching.</em></p>
+<hr />
+<h2 id="why-lines-form">1 Why lines form</h2>
+<p>Prairie Engineering, a 600-person design firm, runs a walk-up IT help desk staffed by one technician. Requests arrive at an average of <strong>5 per hour</strong>, and a request takes the technician an average of <strong>10 minutes</strong>, so the technician could handle 6 per hour. Capacity exceeds demand by 20%. On paper there is no reason for anyone to wait.</p>
+<p>The model of §5 says otherwise: the average visit to this desk lasts <strong>one hour</strong>, of which <strong>50 minutes</strong> are spent waiting for the technician to become free. Ten minutes of service cost an hour of an engineer’s day.</p>
+<p>The line forms because neither the arrivals nor the service times are regular. Requests do not arrive every 12 minutes; sometimes three arrive within five minutes and sometimes none arrive for half an hour. Some requests take two minutes and some take thirty. When requests bunch together, a line builds. When none arrive, the technician is idle — and idle time cannot be stored and spent later, when the next bunch arrives. Over a day the technician is busy 83% of the time and the line is still long, because the busy periods and the bunches of arrivals coincide.</p>
+<p>This is the theme of the week: <strong>waiting is caused by variability, not only by a shortage of capacity.</strong> A system can have more capacity than demand on average and still keep its customers waiting for a long time, and the amount of waiting depends very strongly on how close the average demand is to the capacity (§4).</p>
+<p>Queuing models answer the questions a manager of such a system asks: how long the average customer waits, how many customers are in line, how often the server is idle, and what a change in staffing, speed or demand will do to each. This week covers systems with one server. Systems with several servers in parallel, and the staffing decisions they raise, are the subject of Week 14.</p>
+<hr />
+<h2 id="the-anatomy-of-a-queuing-system">2 The anatomy of a queuing system</h2>
+<h3 id="the-components">2.1 The components</h3>
+<p>Every queuing system has the same five components.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>Meaning</th>
+<th>Help desk</th>
+<th>Airport checkpoint (case reading)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Arrival process</strong></td>
+<td>How customers arrive: the average rate and how irregular it is</td>
+<td>Requests from engineers, 5 per hour on average</td>
+<td>Passengers, driven by the flight schedule</td>
+</tr>
+<tr>
+<td><strong>Service process</strong></td>
+<td>How long service takes: the average time and how variable it is</td>
+<td>10 minutes on average</td>
+<td>Seconds per passenger, per screening lane</td>
+</tr>
+<tr>
+<td><strong>Servers</strong></td>
+<td>How many customers can be served at once</td>
+<td>1 technician</td>
+<td>Several lanes in parallel</td>
+</tr>
+<tr>
+<td><strong>Queue discipline</strong></td>
+<td>The order in which waiting customers are served</td>
+<td>First come, first served (FCFS)</td>
+<td>FCFS, with separate lanes for some passengers</td>
+</tr>
+<tr>
+<td><strong>System capacity</strong></td>
+<td>How many customers can be in the system before arrivals are turned away</td>
+<td>Unlimited for practical purposes</td>
+<td>Limited by the space in the terminal</td>
+</tr>
+</tbody>
+</table>
+<p>The “customers” need not be people. Engineering change orders waiting for review, samples waiting for a laboratory test, trucks waiting for a dock and jobs waiting for a machine are all customers of a queuing system, and the same models apply to them.</p>
+<h3 id="symbols">2.2 Symbols</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Help desk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(\lambda\)</span></td>
+<td><strong>Arrival rate</strong>: average number of arrivals per unit time</td>
+<td>5 per hour</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\mu\)</span></td>
+<td><strong>Service rate</strong>: average number of customers one server can complete per unit time of continuous work</td>
+<td>6 per hour</td>
+</tr>
+<tr>
+<td><span class="math inline">\(1/\mu\)</span></td>
+<td><strong>Mean service time</strong></td>
+<td>1/6 hour = 10 minutes</td>
+</tr>
+<tr>
+<td><span class="math inline">\(c\)</span></td>
+<td><strong>Number of servers</strong></td>
+<td>1</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\rho\)</span></td>
+<td><strong>Utilization</strong>: the fraction of time a server is busy</td>
+<td>0.8333</td>
+</tr>
+<tr>
+<td><span class="math inline">\(L\)</span></td>
+<td>Average <strong>number in the system</strong> (waiting plus in service)</td>
+<td>5</td>
+</tr>
+<tr>
+<td><span class="math inline">\(L_q\)</span></td>
+<td>Average <strong>number waiting</strong> in the queue</td>
+<td>4.17</td>
+</tr>
+<tr>
+<td><span class="math inline">\(W\)</span></td>
+<td>Average <strong>time in the system</strong> (waiting plus service)</td>
+<td>60 minutes</td>
+</tr>
+<tr>
+<td><span class="math inline">\(W_q\)</span></td>
+<td>Average <strong>time waiting</strong> in the queue</td>
+<td>50 minutes</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\lambda\)</span> and <span class="math inline">\(\mu\)</span> are rates, measured in customers per unit of time; <span class="math inline">\(1/\mu\)</span>, <span class="math inline">\(W\)</span> and <span class="math inline">\(W_q\)</span> are times. <strong><span class="math inline">\(\lambda\)</span> and <span class="math inline">\(\mu\)</span> must be stated in the same unit of time</strong> before any formula is used. A service time of 10 minutes is a rate of <span class="math inline">\(\mu = 60/10 = 6\)</span> per hour, not 10 per hour and not 1/10 per hour. Most errors in queuing calculations are errors of this kind (§7, check 1).</p>
+<h3 id="kendall-notation">2.3 Kendall notation</h3>
+<p>A queuing model is named in the form <strong>A / S / c</strong>: the arrival process, the service process and the number of servers. The letters used for A and S are</p>
+<ul>
+<li><strong>M</strong> — <em>memoryless</em> (or Markovian): completely random, in the sense explained below;</li>
+<li><strong>D</strong> — <em>deterministic</em>: every interarrival time, or every service time, is exactly the same;</li>
+<li><strong>G</strong> — <em>general</em>: any distribution, described by its mean and its variability.</li>
+</ul>
+<p>So M/M/1 is a single server with random arrivals and random service times; M/D/1 is the same with identical service times; M/M/3 has three servers. A fourth entry, as in M/M/1/<span class="math inline">\(K\)</span>, gives the system capacity when it is limited.</p>
+<p>“Memoryless” arrivals are arrivals from a large population of customers who act independently of one another, so that the time until the next arrival does not depend on how long it has been since the last one. The same property for service times means that the remaining time of a service in progress does not depend on how long it has already run. What this buys is the Week 11 idea: when both arrivals and service are memoryless, the future of the system depends only on how many customers are in it now, so the number in the system is a Markov chain, and its long-run behavior can be computed. The M/M/1 results of §5 come from exactly that calculation, which is not repeated here.</p>
+<hr />
+<h2 id="littles-law">3 Little’s Law</h2>
+<h3 id="the-law">3.1 The law</h3>
+<p>For any system in which customers arrive, spend some time and leave, observed over a long enough period,</p>
+<p><span class="math display">\[L = \lambda W .\]</span></p>
+<p>The average number of customers in the system equals the rate at which they pass through it times the average time each one spends inside. The same law applies to any well-defined part of the system. Applied to the queue alone, and to the server alone,</p>
+<p><span class="math display">\[L_q = \lambda W_q , \qquad \text{average number in service} = \lambda \cdot \frac{1}{\mu}.\]</span></p>
+<p>Little’s Law makes no assumption about the arrival process, the service times, the number of servers or the queue discipline. It holds for M/M/1, for a hospital, for a warehouse and for a project portfolio. It is the one queuing result that can be applied to almost any process an engineer or manager is responsible for, and it needs no model at all: any two of <span class="math inline">\(L\)</span>, <span class="math inline">\(\lambda\)</span> and <span class="math inline">\(W\)</span> give the third.</p>
+<h3 id="why-it-holds">3.2 Why it holds</h3>
+<p>Imagine every customer who passes through the system during a long period of <span class="math inline">\(T\)</span> hours paying a fee of $1 for every hour spent inside. The total collected can be counted in two ways. Counted hour by hour, the system holds <span class="math inline">\(L\)</span> customers on average, so it collects <span class="math inline">\(L\)</span> dollars per hour and <span class="math inline">\(L\,T\)</span> dollars in all. Counted customer by customer, about <span class="math inline">\(\lambda T\)</span> customers pass through, each paying <span class="math inline">\(W\)</span> dollars on average, for <span class="math inline">\(\lambda T \cdot W\)</span> dollars in all. The two counts describe the same money, so <span class="math inline">\(L\,T = \lambda T\, W\)</span>, and <span class="math inline">\(L = \lambda W\)</span>.</p>
+<h3 id="three-applications">3.3 Three applications</h3>
+<p><strong>The help desk.</strong> If a count of the people at the desk, taken at random moments, averages 5, and 5 requests arrive per hour, then the average visit lasts <span class="math inline">\(W = L/\lambda = 5/5 = 1\)</span> hour. The figure is obtained without timing a single visit.</p>
+<p><strong>Engineering change orders.</strong> A manufacturer’s engineering change board has, on average, <strong>120</strong> change orders open, and it closes <strong>40</strong> per week. The average change order is therefore open for</p>
+<p><span class="math display">\[W = \frac{L}{\lambda} = \frac{120}{40} = 3 \text{ weeks}.\]</span></p>
+<p>If the board promises customers a two-week turnaround, it cannot keep that promise on average without either closing more orders per week or carrying fewer open orders: at 40 closures per week, a two-week average requires <span class="math inline">\(L = 40 \times 2 = 80\)</span> open orders.</p>
+<p><strong>Inventory.</strong> A raw-material warehouse holds <strong>9,000</strong> units on average and the plant consumes <strong>1,500</strong> units per day. A unit therefore spends <span class="math inline">\(W = 9{,}000 / 1{,}500 = 6\)</span> days in the warehouse. “Days of supply” and “inventory turns,” figures every operations manager reads, are Little’s Law under other names.</p>
+<h3 id="what-littles-law-requires">3.4 What Little’s Law requires</h3>
+<p>The law is general, but it is not free of conditions.</p>
+<ol type="1">
+<li><strong>The system is stable over the period observed.</strong> Customers leave about as fast as they arrive, so the number inside is not steadily growing. A backlog that is growing week after week has no long-run average to which the law can be applied.</li>
+<li><strong><span class="math inline">\(\lambda\)</span> is the rate of customers who actually pass through</strong> — the throughput. If some customers are turned away or leave without service, they are not counted in <span class="math inline">\(\lambda\)</span>, nor in <span class="math inline">\(L\)</span> or <span class="math inline">\(W\)</span>.</li>
+<li><strong><span class="math inline">\(L\)</span>, <span class="math inline">\(\lambda\)</span> and <span class="math inline">\(W\)</span> describe the same boundary.</strong> The number waiting pairs with the time waiting (<span class="math inline">\(L_q\)</span> with <span class="math inline">\(W_q\)</span>), and the number in the system with the time in the system (<span class="math inline">\(L\)</span> with <span class="math inline">\(W\)</span>). Mixing them is a common error.</li>
+<li><strong>The units agree.</strong> If <span class="math inline">\(\lambda\)</span> is per hour, <span class="math inline">\(W\)</span> comes out in hours.</li>
+</ol>
+<hr />
+<h2 id="utilization-and-the-waiting-curve">4 Utilization and the waiting curve</h2>
+<h3 id="utilization">4.1 Utilization</h3>
+<p>For a single server, the utilization is</p>
+<p><span class="math display">\[\rho = \frac{\lambda}{\mu},\]</span></p>
+<p>the ratio of the work arriving to the work the server can do. It is also the long-run fraction of time the server is busy: at the help desk, <span class="math inline">\(\rho = 5/6 = 0.8333\)</span>, so the technician is busy 83% of the time and idle 17%, about 10 minutes in every hour.</p>
+<p>A queue has a long-run average only if <span class="math inline">\(\rho &lt; 1\)</span>. If <span class="math inline">\(\rho \ge 1\)</span>, work arrives at least as fast as it can be done; the line grows, on average, by <span class="math inline">\(\lambda - \mu\)</span> customers per unit of time for as long as the condition lasts, and the waiting time grows with it. Such a system is <strong>unstable</strong>. No formula for <span class="math inline">\(L\)</span> or <span class="math inline">\(W\)</span> applies to it, and §7, check 2 explains what the formulas return if they are applied anyway.</p>
+<h3 id="the-waiting-curve">4.2 The waiting curve</h3>
+<p>For the M/M/1 model of §5, the average time in the system, measured in multiples of the mean service time, depends on the utilization alone:</p>
+<p><span class="math display">\[\frac{W}{1/\mu} = \frac{1}{1 - \rho}, \qquad \frac{W_q}{1/\mu} = \frac{\rho}{1 - \rho}.\]</span></p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Utilization <span class="math inline">\(\rho\)</span></th>
+<th>Time in system, in service times</th>
+<th>Time waiting, in service times</th>
+<th>Average number in system <span class="math inline">\(L\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.50</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0.70</td>
+<td>3.3</td>
+<td>2.3</td>
+<td>2.3</td>
+</tr>
+<tr>
+<td>0.80</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>0.85</td>
+<td>6.7</td>
+<td>5.7</td>
+<td>5.7</td>
+</tr>
+<tr>
+<td>0.90</td>
+<td>10</td>
+<td>9</td>
+<td>9</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>20</td>
+<td>19</td>
+<td>19</td>
+</tr>
+<tr>
+<td>0.99</td>
+<td>100</td>
+<td>99</td>
+<td>99</td>
+</tr>
+</tbody>
+</table>
+<p><img src="ISYE504_Wk13_Fig1_Waiting_Curve.png" alt="Figure 1. Average time in the system and average time waiting, in multiples of the mean service time, as utilization increases (M/M/1)." /></p>
+<p>Figure 1 is the most useful picture in this half of the course. At low utilization, more demand costs little waiting. Above about 80%, each further increase in utilization costs more waiting than the last: going from 80% to 90% doubles the time in the system, and going from 90% to 95% doubles it again. A server cannot be run near full utilization and also give short waits.</p>
+<h3 id="the-help-desk-10-busier">4.3 The help desk, 10% busier</h3>
+<p>Prairie Engineering plans to add a design team, which will raise help-desk requests by 10%, from 5 to 5.5 per hour. The technician’s utilization rises from 83% to 92%. Figure 2 shows what happens to the average visit: it doubles, from <strong>60 to 120 minutes</strong>, and the average number of people at the desk rises from 5 to 11.</p>
+<p><img src="ISYE504_Wk13_Fig2_Help_Desk.png" alt="Figure 2. Average time at the Prairie Engineering help desk as the arrival rate increases, with one technician serving 6 requests per hour on average." /></p>
+<p>A 10% increase in demand has doubled the time in the system. A manager who reasons “10% more requests, so about 10% longer waits” is wrong by a factor of ten, and the error grows the closer the desk is to full utilization.</p>
+<h3 id="why-the-curve-has-this-shape">4.4 Why the curve has this shape</h3>
+<p>The explanation is the one in §1. Each hour the technician is idle is capacity lost for good; it cannot be saved for the next bunch of arrivals. The only protection against bunches is spare capacity, and spare capacity is exactly <span class="math inline">\(1 - \rho\)</span>. As <span class="math inline">\(\rho\)</span> approaches 1, the spare capacity shrinks toward zero and the line that a bunch of arrivals creates takes longer and longer to clear.</p>
+<p>A common planning guideline for single-server systems is to keep utilization at or below about 0.8, and lower where waiting is expensive. The guideline is a consequence of Figure 1, not a law. The right utilization for a particular system depends on what an hour of server time costs and what an hour of a customer’s waiting costs, a trade-off taken up in Homework 10 and in Week 14.</p>
+<hr />
+<h2 id="the-mm1-queue">5 The M/M/1 queue</h2>
+<h3 id="what-the-model-assumes">5.1 What the model assumes</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Feature</th>
+<th>M/M/1 assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arrivals</td>
+<td>Memoryless, at a constant average rate <span class="math inline">\(\lambda\)</span></td>
+</tr>
+<tr>
+<td>Service times</td>
+<td>Memoryless, at a constant average rate <span class="math inline">\(\mu\)</span> (mean <span class="math inline">\(1/\mu\)</span>; the standard deviation equals the mean)</td>
+</tr>
+<tr>
+<td>Servers</td>
+<td>One</td>
+</tr>
+<tr>
+<td>Queue discipline</td>
+<td>First come, first served</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>Unlimited; no customer is turned away and no customer leaves before service</td>
+</tr>
+<tr>
+<td>Time horizon</td>
+<td>Long run, with <span class="math inline">\(\rho &lt; 1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Each line of this table is a claim about the real system, and §6 examines each one.</p>
+<h3 id="the-results">5.2 The results</h3>
+<p>With <span class="math inline">\(\rho = \lambda/\mu &lt; 1\)</span>, the long-run performance of the M/M/1 queue is</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Formula</th>
+<th>Help desk (<span class="math inline">\(\lambda = 5\)</span>, <span class="math inline">\(\mu = 6\)</span> per hour)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utilization</td>
+<td><span class="math inline">\(\rho = \lambda/\mu\)</span></td>
+<td>0.8333</td>
+</tr>
+<tr>
+<td>Probability the system is empty (server idle)</td>
+<td><span class="math inline">\(P_0 = 1 - \rho\)</span></td>
+<td>0.1667</td>
+</tr>
+<tr>
+<td>Probability that <span class="math inline">\(k\)</span> or more customers are in the system</td>
+<td><span class="math inline">\(\rho^{\,k}\)</span></td>
+<td><span class="math inline">\(k = 5\)</span>: 0.4019</td>
+</tr>
+<tr>
+<td>Probability an arriving customer must wait</td>
+<td><span class="math inline">\(\rho\)</span></td>
+<td>0.8333</td>
+</tr>
+<tr>
+<td>Average number in the system</td>
+<td><span class="math inline">\(L = \dfrac{\rho}{1 - \rho}\)</span></td>
+<td>5</td>
+</tr>
+<tr>
+<td>Average number waiting</td>
+<td><span class="math inline">\(L_q = \dfrac{\rho^2}{1 - \rho}\)</span></td>
+<td>4.17</td>
+</tr>
+<tr>
+<td>Average time in the system</td>
+<td><span class="math inline">\(W = \dfrac{1}{\mu - \lambda}\)</span></td>
+<td>1 hour = 60 minutes</td>
+</tr>
+<tr>
+<td>Average time waiting</td>
+<td><span class="math inline">\(W_q = \dfrac{\rho}{\mu - \lambda}\)</span></td>
+<td>5/6 hour = 50 minutes</td>
+</tr>
+</tbody>
+</table>
+<p>These results are stated, not derived; they come from the steady state of the Markov chain described in §2.3. Four relations tie them together and are worth more than the formulas themselves, because they are how a result is checked:</p>
+<p><span class="math display">\[L = \lambda W, \qquad L_q = \lambda W_q, \qquad W = W_q + \frac{1}{\mu}, \qquad L = L_q + \rho .\]</span></p>
+<p>The first two are Little’s Law. The third says the time in the system is the time waiting plus the time in service. The fourth says that the number in the system is the number waiting plus the number in service, and a single server is serving one customer a fraction <span class="math inline">\(\rho\)</span> of the time.</p>
+<h3 id="reading-the-help-desk-results">5.3 Reading the help desk results</h3>
+<ul>
+<li>The technician is busy 83% of the time, and <strong>five of every six engineers who come to the desk find it occupied</strong> and must wait.</li>
+<li>The average engineer spends 60 minutes at the desk, of which 50 are spent waiting. Waiting is five times as long as service.</li>
+<li>On average 4.17 engineers are waiting at any moment. <strong>Forty percent of the time, five or more engineers are at the desk.</strong> With 5 arrivals per hour, an hour at the desk for each one is 5 engineer-hours lost every hour the desk is open, of which 4.17 are pure waiting.</li>
+</ul>
+<p>That last figure turns a waiting time into a cost. At a loaded cost of, say, $90 per engineer-hour, 4.17 hours of waiting per hour of operation cost about $375 per hour — far more than a second technician or a faster process would cost. Week 14 makes this comparison formally.</p>
+<h3 id="design-sizing-a-rate-to-a-target">5.4 Design: sizing a rate to a target</h3>
+<p>Because <span class="math inline">\(W = 1/(\mu - \lambda)\)</span>, a target for <span class="math inline">\(W\)</span> can be turned around into a requirement on <span class="math inline">\(\mu\)</span> or a limit on <span class="math inline">\(\lambda\)</span>.</p>
+<p><strong>What service rate meets a target?</strong> Prairie Engineering wants the average visit to last no more than 30 minutes (<span class="math inline">\(W \le 0.5\)</span> hour) at the current 5 requests per hour. Then</p>
+<p><span class="math display">\[\mu - \lambda \ \ge\ \frac{1}{0.5} = 2 \quad\Longrightarrow\quad \mu \ \ge\ 7 \text{ per hour},\]</span></p>
+<p>a mean service time of at most <span class="math inline">\(60/7 = 8.57\)</span> minutes. Cutting the average service time by 14%, from 10 to 8.57 minutes — through a self-service password reset, for example, which removes the shortest and most frequent requests — halves the average visit. The utilization falls to <span class="math inline">\(5/7 = 0.71\)</span>.</p>
+<p><strong>What demand can the desk absorb?</strong> With the current technician (<span class="math inline">\(\mu = 6\)</span>), the same target requires</p>
+<p><span class="math display">\[\lambda \ \le\ \mu - \frac{1}{0.5} = 6 - 2 = 4 \text{ per hour}.\]</span></p>
+<p>The desk meets a 30-minute target only if demand falls by 20%. The new design team, which raises demand, moves the desk the other way.</p>
+<p>Both answers show the waiting curve at work. A modest change in the service rate or in demand, near high utilization, produces a large change in waiting.</p>
+<h3 id="the-calculation-in-code">5.5 The calculation in code</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mm1(lam, mu):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;M/M/1 performance measures. lam and mu must be in the same time unit;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">    W and Wq are returned in that unit.&quot;&quot;&quot;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    rho <span class="op">=</span> lam <span class="op">/</span> mu</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> rho <span class="op">&gt;=</span> <span class="dv">1</span>:</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f&quot;rho = </span><span class="sc">{</span>rho<span class="sc">:.3f}</span><span class="ss"> &gt;= 1: the queue is unstable and has no steady state&quot;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">&quot;rho&quot;</span>: rho, <span class="st">&quot;P0&quot;</span>: <span class="dv">1</span> <span class="op">-</span> rho,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;L&quot;</span>: rho <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> rho),  <span class="st">&quot;Lq&quot;</span>: rho<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> rho),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;W&quot;</span>: <span class="dv">1</span> <span class="op">/</span> (mu <span class="op">-</span> lam),   <span class="st">&quot;Wq&quot;</span>: rho <span class="op">/</span> (mu <span class="op">-</span> lam)}</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> mm1(<span class="dv">5</span>, <span class="dv">6</span>)                        <span class="co"># per hour</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(m[<span class="st">&quot;W&quot;</span>] <span class="op">*</span> <span class="dv">60</span>, m[<span class="st">&quot;Wq&quot;</span>] <span class="op">*</span> <span class="dv">60</span>)     <span class="co"># 60.0, 50.0 minutes</span></span></code></pre></div>
+<p>The function refuses to return results when <span class="math inline">\(\rho \ge 1\)</span>, for the reason given in §7, check 2.</p>
+<hr />
+<h2 id="what-the-assumptions-claim-and-which-way-reality-bends">6 What the assumptions claim, and which way reality bends</h2>
+<p>The M/M/1 results are exact only for a system that satisfies every line of the table in §5.1, and no real system does. The useful question is not whether the model is exactly right, but <strong>in which direction a real system departs from its answer</strong>. The table gives the direction for each assumption.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Assumption</th>
+<th>What real systems often do</th>
+<th>Effect on real waiting, compared with the M/M/1 answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arrivals at a constant average rate</td>
+<td>Demand peaks: Monday mornings, the hour after a software update, shift changes</td>
+<td><strong>Longer at the peak.</strong> A model built on the daily average understates waiting at the peak, and the peak is what customers remember. Model the peak period with the peak rate.</td>
+</tr>
+<tr>
+<td>Memoryless arrivals</td>
+<td>Arrivals come in batches (a meeting lets out; a truck delivers a full load of samples)</td>
+<td><strong>Longer.</strong> Batches are more irregular than memoryless arrivals.</td>
+</tr>
+<tr>
+<td></td>
+<td>Arrivals are scheduled (appointments, timed releases)</td>
+<td><strong>Shorter.</strong> Scheduling removes much of the arrival variability.</td>
+</tr>
+<tr>
+<td>Memoryless service times (standard deviation equal to the mean)</td>
+<td>Many services are more regular than this: a standard test, a standard transaction</td>
+<td><strong>Shorter.</strong> If every service took exactly the same time (M/D/1), the average wait in queue would be half the M/M/1 figure.</td>
+</tr>
+<tr>
+<td></td>
+<td>Some services are less regular: most tasks short, a few very long</td>
+<td><strong>Longer.</strong> Waiting grows with the variability of service times as well as with utilization.</td>
+</tr>
+<tr>
+<td>One server who works whenever there is work</td>
+<td>The server takes breaks, answers the phone, attends meetings</td>
+<td><strong>Longer.</strong> Interruptions lower the effective service rate and raise the effective utilization.</td>
+</tr>
+<tr>
+<td>No customer leaves or is turned away</td>
+<td>Customers who see a long line leave, or give up while waiting</td>
+<td><strong>Shorter measured waits — but lost customers.</strong> The line looks better than the model predicts because some of the demand has gone elsewhere, which is often a worse outcome.</td>
+</tr>
+<tr>
+<td>Long run, starting from any condition</td>
+<td>The system starts empty each morning and closes each evening</td>
+<td><strong>Shorter early in the day</strong>, approaching the model as the day goes on.</td>
+</tr>
+</tbody>
+</table>
+<p>Two conclusions follow. First, the M/M/1 answer is a reasonable first estimate for a single-server process, and it is pessimistic when service is more regular than exponential and optimistic when demand is peaked or bunched. Second, <strong>the waiting curve survives every one of these departures</strong>: whatever the distributions, waiting grows without limit as utilization approaches 1. The numbers in §5 may be off; the shape of Figure 1 is not.</p>
+<p>Measuring the real system is the remedy when the stakes are high, and Little’s Law (§3) is the tool that needs no model to do it. The lab compares an M/M/1 prediction with a week of measurements from a real-looking laboratory log.</p>
+<hr />
+<h2 id="checking-a-queuing-answer">7 Checking a queuing answer</h2>
+<p>Six checks apply to any queuing result, whether it comes from a hand calculation, a spreadsheet, a program or an AI tool.</p>
+<ol type="1">
+<li><strong>The units agree.</strong> <span class="math inline">\(\lambda\)</span> and <span class="math inline">\(\mu\)</span> are stated in the same unit of time, and every result is converted explicitly: <span class="math inline">\(W = 0.25\)</span> when the rates are per hour means 15 minutes, not 25.</li>
+<li><strong>The system is stable.</strong> <span class="math inline">\(\rho &lt; 1\)</span> is checked before any formula is used. The formulas do not warn when this fails: at the help desk with <span class="math inline">\(\lambda = 7\)</span> and <span class="math inline">\(\mu = 6\)</span>, <span class="math inline">\(W = 1/(\mu - \lambda) = -1\)</span> hour, and <span class="math inline">\(L = \rho/(1-\rho) = -7\)</span> customers. A negative waiting time is the formula’s way of saying that no steady state exists.</li>
+<li><strong>The results agree with one another.</strong> <span class="math inline">\(L = \lambda W\)</span>, <span class="math inline">\(L_q = \lambda W_q\)</span>, <span class="math inline">\(W = W_q + 1/\mu\)</span> and, for one server, <span class="math inline">\(L = L_q + \rho\)</span>. A report whose figures fail these relations contains an error, whatever the source.</li>
+<li><strong>The results respect obvious bounds.</strong> <span class="math inline">\(W\)</span> is at least the mean service time; <span class="math inline">\(W_q\)</span> and <span class="math inline">\(L_q\)</span> are never negative; <span class="math inline">\(\rho\)</span> is between 0 and 1.</li>
+<li><strong>The answer moves the right way, by a plausible amount.</strong> Raising <span class="math inline">\(\lambda\)</span> slightly must raise every measure; raising <span class="math inline">\(\mu\)</span> must lower them. Near high utilization the change must be much larger than proportional (§4.3). An answer that scales waiting in proportion to demand has not used the model.</li>
+<li><strong>The assumptions are stated, with their direction.</strong> A recommendation names the assumptions that matter most for the system at hand and says whether each makes the real wait longer or shorter than the figure reported (§6).</li>
+</ol>
+<hr />
+<h2 id="summary">Summary</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Arrival rate <span class="math inline">\(\lambda\)</span>, service rate <span class="math inline">\(\mu\)</span></strong></td>
+<td>Average arrivals per unit time; average completions per unit time of one busy server. Same time unit for both.</td>
+</tr>
+<tr>
+<td><strong>Utilization <span class="math inline">\(\rho\)</span></strong></td>
+<td><span class="math inline">\(\lambda/\mu\)</span> for one server: the fraction of time the server is busy. A steady state exists only if <span class="math inline">\(\rho &lt; 1\)</span>.</td>
+</tr>
+<tr>
+<td><strong><span class="math inline">\(L\)</span>, <span class="math inline">\(L_q\)</span>, <span class="math inline">\(W\)</span>, <span class="math inline">\(W_q\)</span></strong></td>
+<td>Average number in the system and waiting; average time in the system and waiting.</td>
+</tr>
+<tr>
+<td><strong>Kendall notation A/S/c</strong></td>
+<td>Arrival process, service process, number of servers; M memoryless, D deterministic, G general.</td>
+</tr>
+<tr>
+<td><strong>Little’s Law</strong></td>
+<td><span class="math inline">\(L = \lambda W\)</span> (and <span class="math inline">\(L_q = \lambda W_q\)</span>) for any stable system, with no assumption about distributions.</td>
+</tr>
+<tr>
+<td><strong>Waiting curve</strong></td>
+<td><span class="math inline">\(W = (1/\mu)/(1-\rho)\)</span> for M/M/1: time in the system grows without limit as <span class="math inline">\(\rho \to 1\)</span>.</td>
+</tr>
+<tr>
+<td><strong>M/M/1</strong></td>
+<td>One server, memoryless arrivals and service, FCFS, unlimited capacity; results in §5.2.</td>
+</tr>
+</tbody>
+</table>
+<p>Three points carry the week.</p>
+<ol type="1">
+<li>Waiting is caused by variability as well as by a shortage of capacity, and its amount depends very strongly on utilization. Near full utilization, a small increase in demand or a small loss of capacity produces a large increase in waiting.</li>
+<li>Little’s Law, <span class="math inline">\(L = \lambda W\)</span>, holds for almost any process and needs no model. It turns a count of what is in a system into the time spent there, and is the first tool to use on a real process.</li>
+<li>The M/M/1 results size a single server to a target, and they are reported with their assumptions and with the direction in which each assumption moves the real answer.</li>
+</ol>
+<hr />
+<h2 id="practice-queuing-systems">Practice — Queuing Systems</h2>
+<p>Ungraded, and intended before Homework 10. Items 1 and 4 can be answered without a computer; the others need only a calculator.</p>
+<ol type="1">
+<li>A purchasing department has, on average, 84 purchase requisitions open, and it completes 28 per working day. Find the average time a requisition is open. The department’s target is two working days; at the same completion rate, how many requisitions can be open on average if the target is met?</li>
+<li>A tool crib is staffed by one attendant. Mechanics arrive at 24 per hour, and serving one takes 2 minutes on average. Treating the crib as M/M/1, find <span class="math inline">\(\rho\)</span>, <span class="math inline">\(L\)</span>, <span class="math inline">\(L_q\)</span>, <span class="math inline">\(W\)</span> and <span class="math inline">\(W_q\)</span>, with times in minutes, and confirm all four relations of §5.2. Then find <span class="math inline">\(W\)</span> if arrivals rise to 26 per hour, and state the percentage increase in arrivals and in <span class="math inline">\(W\)</span>.</li>
+<li>An automated guided vehicle (AGV) serves a warehouse. Transport requests arrive at 12 per hour, and a transport takes 4 minutes on average. Find <span class="math inline">\(\rho\)</span> and <span class="math inline">\(W_q\)</span>. Management wants <span class="math inline">\(W_q\)</span> no more than 5 minutes: is the AGV sufficient? A faster AGV would take 3 minutes per transport on average; does it meet the target? <em>(Adapted from ISYE 371, Queuing Session 4, Practice Problem 2.)</em></li>
+<li>The Prairie Engineering IT manager writes: “The technician is busy only 83% of the time. There is 17% slack, so the new design team’s 10% increase in requests can be absorbed without anyone noticing.” Using §4 and §5, reply in no more than two sentences, with numbers.</li>
+<li>A report on a single-server inspection station states: “<span class="math inline">\(\lambda = 9\)</span> per hour, <span class="math inline">\(\mu = 10\)</span> per hour, <span class="math inline">\(L = 9\)</span>, <span class="math inline">\(L_q = 8.1\)</span>, <span class="math inline">\(W = 60\)</span> minutes, <span class="math inline">\(W_q = 48\)</span> minutes.” Apply checks 2, 3 and 4 of §7. Which figure is wrong, and what is its correct value?</li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and re-level the instructor’s own ISYE 371 (Spring 2026) course materials, as stated at the top of the notes. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Structure of queuing models, Little’s Law and the M/M/1 model: Hillier &amp; Lieberman, §§17.2 and 17.6; Taha, Ch. 18.</li>
+<li>Applying queuing results to design decisions: Hillier &amp; Lieberman, Ch. 26.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>§3 — Little’s Law (Little, 1961).</li>
+<li>§2.3 — the A/S/c naming convention is due to Kendall (1953).</li>
+<li>The companion reading on airport security lines carries its own references.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+<li>Kendall, D. G. (1953). Stochastic processes occurring in the theory of queues and their analysis by the method of the imbedded Markov chain. <em>The Annals of Mathematical Statistics, 24</em>(3), 338–354.</li>
+<li>Little, J. D. C. (1961). A proof for the queuing formula: <span class="math inline">\(L = \lambda W\)</span>. <em>Operations Research, 9</em>(3), 383–387.</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

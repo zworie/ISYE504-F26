@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final prep guide (Weeks 7, 8, 10, 11) – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html">Homework</a><a href="../resources.html" class="on">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../resources.html">← Resources</a><span>Download: <a href="ISYE504_Final_Prep_Guide.md" download>Markdown</a> · <a href="ISYE504_Final_Prep_Guide.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-final-exam-prep-guide">ISYE 504: Operations Research Models for ISYE Applications — Final Exam Prep Guide</h1>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Northern Illinois University</strong> | <strong>Fall 2026</strong></p>
+<p><em>This guide was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><em>Public edition: the practice exam, its solution key, the exam itself and the homework keys were distributed only to enrolled students and are not included in this repository. References to them below are kept as an archive of how the course ran.</em></p>
+<hr />
+<h2 id="exam-logistics">Exam Logistics</h2>
+<ul>
+<li><strong>Window:</strong> Saturday, December 5, 2026, 9:00 am, through Monday, December 7, 2026, 11:59 pm</li>
+<li><strong>Format:</strong> take-home, individual</li>
+<li><strong>Tools allowed:</strong> open everything: course notes, homework keys, books, the internet, AI assistants (Claude, ChatGPT, Gemini, etc.), with disclosure and a sharable link to the complete chat history</li>
+<li><strong>Platform:</strong> Google Colab with AMPL, Gurobi and <code>networkx</code>; one starter notebook covers all four problems</li>
+<li><strong>Number of problems:</strong> 4, independent of one another, 100 points</li>
+<li><strong>Submit:</strong> the completed starter notebook, after <strong>Runtime → Restart and run all</strong>; a photo or PDF of Problem 1(b) if it is handwritten</li>
+</ul>
+<hr />
+<h2 id="exam-structure-overview">Exam Structure Overview</h2>
+<table>
+<colgroup>
+<col style="width: 29%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Problem</th>
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">Focus</th>
+<th style="text-align: left;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Network Models</td>
+<td style="text-align: left;">Net demands and the dummy sink, conservation equations, writing the <code>.dat</code> for the Week 7 <code>network.mod</code>, reading the plan, the cost of a lane limit; a shortest path and a maximum flow in <code>networkx</code></td>
+<td style="text-align: left;">30</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Bayesian Updating</td>
+<td style="text-align: left;">A count table for a diagnostic test, sequential updating, the break-even probability and the expected cost of two actions, a short memo</td>
+<td style="text-align: left;">25</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Markov Chains</td>
+<td style="text-align: left;">A transition matrix built from a description, <span class="math inline">\(P^n\)</span>, the steady state, long-run average cost, the difference between a long-run figure and a forecast, a short memo</td>
+<td style="text-align: left;">25</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Audit</td>
+<td style="text-align: left;">An AI-written Bayesian answer that passes its own checks and is still wrong: find the error, correct it, and say what it would have cost</td>
+<td style="text-align: left;">20</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not on the exam:</strong> absorbing Markov chains (Week 11 §5), Markov decision processes (Week 12), and anything from before the midterm except as a tool.</p>
+<hr />
+<h2 id="topic-by-topic-review">Topic-by-Topic Review</h2>
+<h3 id="topic-1-network-models-weeks-78">Topic 1: Network Models (Weeks 7–8)</h3>
+<p><strong>Core concepts to review:</strong></p>
+<ul>
+<li><strong>Net demand</strong> <span class="math inline">\(b_k\)</span>: negative at a supply node, positive at a demand node, zero at a transshipment node (Week 7 §2.1)</li>
+<li><strong>Flow conservation</strong>, one equation per node: flow in − flow out = net demand (§2.1–2.2)</li>
+<li><strong>Total supply against total demand</strong>, and the dummy sink that absorbs spare supply (§2.3)</li>
+<li><strong>Lane limits</strong> as arc capacities in <code>network.mod</code>, with <code>default Infinity</code> (§4)</li>
+<li><strong>Checking a network model:</strong> the node count and the flow account (§6)</li>
+<li><strong>Shortest path and maximum flow</strong> in <code>networkx</code>; the minimum cut as the bottleneck (Week 8 §§1–2)</li>
+<li><strong>Directed or undirected:</strong> <code>nx.DiGraph()</code> whenever any arc is one-way (Week 8 §1.5)</li>
+</ul>
+<p><strong>Key skills:</strong></p>
+<ul>
+<li>Writing a complete <code>.dat</code> from tables: nodes, net demands with the dummy, arcs and costs, capacities</li>
+<li>Reading a plan node by node: what each cross-dock receives and ships; which yard has spare capacity</li>
+<li>Finding what a lane limit costs by re-solving with only that limit removed</li>
+<li>Confirming a maximum flow by adding the capacities of the bottleneck arcs</li>
+</ul>
+<p><strong>What to practice:</strong></p>
+<ul>
+<li>Homework 6; the Week 7 and Week 8 labs</li>
+</ul>
+<p><strong>Common pitfalls:</strong></p>
+<ul>
+<li>Forgetting the dummy sink, or giving it the wrong sign; the model is then infeasible</li>
+<li>Writing a cross-dock’s balance as an inequality, which lets it ship pallets it never received</li>
+<li>Building a street network as <code>nx.Graph()</code> when some streets are one-way; the route reported can be impossible to drive</li>
+</ul>
+<hr />
+<h3 id="topic-2-bayesian-updating-week-10">Topic 2: Bayesian Updating (Week 10)</h3>
+<p><strong>Core concepts to review:</strong></p>
+<ul>
+<li><strong>Bayes’ rule as a count:</strong> a table of 10,000 items makes the denominator visible (§§1.1, 4.2)</li>
+<li><strong>Sensitivity and specificity</strong> against the probability that a flagged item is bad; the role of the base rate (§4)</li>
+<li><strong>Sequential updating:</strong> today’s posterior is tomorrow’s prior; sequential and batch calculations agree (§5.1–5.2)</li>
+<li><strong>Likelihood ratios:</strong> which way, and how far, a piece of evidence pushes (§5.3)</li>
+<li><strong>Independence given the hypothesis</strong>, and what happens when it fails (§5.4)</li>
+<li><strong>Comparing two actions</strong> with the posterior; the break-even probability (§6)</li>
+<li><strong>The checks of §7</strong>, and the two model checks that recomputation cannot settle</li>
+</ul>
+<p><strong>Key skills:</strong></p>
+<ul>
+<li>Building the count table and reading both conditional probabilities from it</li>
+<li>Carrying a posterior forward one observation at a time, and confirming the end result in one batch step</li>
+<li>Turning the break-even probability into a decision for flagged and for passed items</li>
+<li>Finding the base rate at which a decision changes</li>
+</ul>
+<p><strong>What to practice:</strong></p>
+<ul>
+<li>Homework 7; the Week 10 lab</li>
+</ul>
+<p><strong>Common pitfalls:</strong></p>
+<ul>
+<li>Reporting the sensitivity as the probability that a flagged item is bad</li>
+<li>Using the “pass” likelihood for a “fail” observation, or carrying the wrong prior into the second update</li>
+<li>Multiplying likelihoods of readings that share a cause; the posterior is then overconfident, and checks 1 and 5 still pass</li>
+</ul>
+<hr />
+<h3 id="topic-3-markov-chains-week-11">Topic 3: Markov Chains (Week 11)</h3>
+<p><strong>Core concepts to review:</strong></p>
+<ul>
+<li><strong>States, transitions and the Markov property</strong> (§1)</li>
+<li><strong>Building <span class="math inline">\(P\)</span> from a description</strong>, especially conditional wording such as “of those that do not…” (§2.2)</li>
+<li><strong><span class="math inline">\(n\)</span>-step probabilities</strong> with <code>np.linalg.matrix_power</code>, and one entry of <span class="math inline">\(P^2\)</span> by hand (§3)</li>
+<li><strong>The steady state</strong> and what it means: the long-run share of time in each state (§4.1–4.3)</li>
+<li><strong>Long-run average cost</strong> <span class="math inline">\(\bar c = \sum_j \pi_j c_j\)</span> (§4.4)</li>
+<li><strong>The checks of §6</strong>, especially checks 1 to 4</li>
+</ul>
+<p><strong>Key skills:</strong></p>
+<ul>
+<li>Showing the arithmetic for every conditional entry</li>
+<li>Confirming the steady state against a row of <span class="math inline">\(P^{50}\)</span></li>
+<li>Explaining why a long-run figure is not a forecast from a known starting state</li>
+</ul>
+<p><strong>What to practice:</strong></p>
+<ul>
+<li>Homework 8, Problem 1 parts (a)–(d); the Week 11 lab Parts 2–4</li>
+</ul>
+<p><strong>Common pitfalls:</strong></p>
+<ul>
+<li>Entering a conditional fraction directly as a transition probability</li>
+<li><code>P**2</code> in place of <code>P @ P</code></li>
+<li>Treating the steady state as next period’s forecast</li>
+</ul>
+<hr />
+<h3 id="topic-4-auditing-an-ai-answer">Topic 4: Auditing an AI Answer</h3>
+<p>The final has one stand-alone audit problem. It follows the Part C traps of Homeworks 6–8: an AI reply that runs, looks plausible and is wrong.</p>
+<p><strong>A routine that works:</strong></p>
+<ol type="1">
+<li>Re-run the reply’s own checks and record what they show.</li>
+<li>Ask what those checks cannot detect. Arithmetic checks test arithmetic; they do not test whether the model fits the data.</li>
+<li>Go back to the data and test the assumption directly.</li>
+<li>Correct the calculation, re-evaluate the decision, and state what the error would have cost.</li>
+</ol>
+<hr />
+<h2 id="study-strategy">Study Strategy</h2>
+<h3 id="before-the-exam">Before the Exam</h3>
+<ol type="1">
+<li><strong>Work one homework problem per topic under exam conditions</strong>, then check every step against the notes and rework every part that falls short.</li>
+<li><strong>Explain each answer aloud:</strong> why the dummy sink has the sign it has, why a flag means what it means, why the steady state is not a forecast.</li>
+<li><strong>Run a lab notebook end to end</strong> a few days before the window. License or setup trouble is far easier to resolve on a weekday than on a Saturday night.</li>
+<li><strong>Keep the checks lists on hand:</strong> Week 7 §6, Week 8 §5, Week 10 §7 and Week 11 §6.</li>
+</ol>
+<h3 id="during-the-exam">During the Exam</h3>
+<ol type="1">
+<li><strong>Read each problem in full before writing anything.</strong></li>
+<li><strong>In Problem 1, answer (a) before writing the <code>.dat</code>;</strong> the dummy sink and the counts come from there.</li>
+<li><strong>Status before numbers</strong> on every AMPL solve; <strong>a table before every posterior</strong>; <strong>row sums before every matrix power</strong>.</li>
+<li><strong>Keep the memos within their sentence limits,</strong> and put the numbers in them.</li>
+<li><strong>If stuck on code, move on.</strong> Partial credit on every part is worth more than a perfect part.</li>
+</ol>
+<hr />
+<p><strong>Good luck on the final.</strong></p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

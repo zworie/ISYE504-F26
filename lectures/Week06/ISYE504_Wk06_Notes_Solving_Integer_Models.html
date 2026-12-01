@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 6: Solving integer models – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk06_Notes_Solving_Integer_Models.md" download>Markdown</a> · <a href="ISYE504_Wk06_Notes_Solving_Integer_Models.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-6-solving-integer-models">Week 6: Solving Integer Models</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> September 28, 2026 | <strong>Reading:</strong> these notes, then the lab notebook.</p>
+<p><strong>Learning objective:</strong> Explain why an integer model is harder to solve than a linear program, read the incumbent, the bound and the optimality gap that a solver reports, set a gap tolerance or a time limit deliberately, and audit an integer model before acting on its answer.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. Every figure below was produced by AMPL with Gurobi 13.0.3; all companies and data are constructed for this course. Solve times depend on the computer and are quoted as orders of magnitude.</em></p>
+<hr />
+<h2 id="why-an-integer-model-is-harder">1 Why an integer model is harder</h2>
+<p>A linear program of the size seen in Weeks 2–4 solves in a fraction of a second, and a linear program with a hundred thousand variables usually solves in seconds. The solver’s method moves through the feasible region in a way that never has to examine more than a small part of it. Integer models do not share this property.</p>
+<p>The difficulty is one of counting. Plano Distribution’s location model from Week 5 §6 has four candidate sites, and therefore <span class="math inline">\(2^4 = 16\)</span> possible sets of open sites. Each set can be checked in an instant, so sixteen of them are no burden. Plano’s regional expansion, used throughout this week, has fifty candidate sites. The number of possible sets of open sites is then <span class="math inline">\(2^{50}\)</span>, which is about <span class="math inline">\(1.1 \times 10^{15}\)</span>. A computer that checked a million sets per second would need about 36 years to check them all, and that count ignores the 250 customer zones that must also be assigned.</p>
+<p>No commercial solver examines every combination. What a solver does instead is the subject of §3. The important point for management is the consequence: the effort required to solve an integer model can grow very quickly with its size, and two models of similar size can differ in solve time by a factor of a thousand. A solver may find an excellent answer early and then spend most of its running time establishing that no better answer exists. That distinction, between <em>finding</em> a good answer and <em>proving</em> that it is the best, is what this week is about.</p>
+<hr />
+<h2 id="the-linear-programming-relaxation">2 The linear-programming relaxation</h2>
+<h3 id="definition">2.1 Definition</h3>
+<p>The <strong>linear-programming relaxation</strong> of an integer model is the same model with the whole-number requirements removed. Every variable keeps its bounds, so a binary variable may take any value between 0 and 1, but fractions are permitted. The relaxation is a linear program, and it solves as quickly as the linear programs of Weeks 2–4.</p>
+<p>The relaxation matters because of one fact. Removing a requirement can only enlarge the set of permitted plans, and a larger set of plans can only contain a plan at least as good. Therefore:</p>
+<ul>
+<li>in a <strong>maximization</strong> model, the relaxation’s objective value is an <strong>upper bound</strong> on the integer optimum;</li>
+<li>in a <strong>minimization</strong> model, the relaxation’s objective value is a <strong>lower bound</strong> on the integer optimum.</li>
+</ul>
+<p>A <strong>bound</strong> in this sense is a value that the best integer plan cannot beat. It is not itself a plan: the relaxation’s solution is usually fractional and cannot be carried out. Its use is that it limits how good the unknown integer optimum can be.</p>
+<h3 id="two-examples">2.2 Two examples</h3>
+<p><strong>Earlville Trailer Works</strong> (Week 5 §1.1) maximizes weekly profit. The relaxation gives <span class="math inline">\(u = 2\tfrac{1}{3}\)</span>, <span class="math inline">\(e = 5\tfrac{2}{3}\)</span> and $8,433. The integer optimum is $8,400. The bound is $33 above the integer optimum, a difference of 0.4%.</p>
+<p><strong>Plano Distribution with single sourcing</strong> (Week 5 §6) minimizes annual cost. The integer optimum opens Joliet, Rockford and Peoria at $311,400. The relaxation reports $253,400, which is $58,000 or 18.6% below it. The relaxation reaches that figure by opening fractions of warehouses: 0.22 of Aurora, 0.57 of Joliet, 0.50 of Rockford and 0.80 of Peoria. Each fraction pays the same fraction of the site’s fixed cost and supplies the same fraction of its capacity, which is exactly enough for the regions assigned to it. A fractional warehouse cannot be leased, which is why the bound is so far from the answer.</p>
+<p>The distance between the relaxation and the integer optimum varies from model to model and is the main reason some integer models are much harder than others. When the relaxation is close to the integer optimum, as at Earlville, the solver can recognize the best plan quickly. When it is far away, as in the Plano single-sourcing model, the solver must do considerably more work to close the distance. §6.2, an optional section, returns to what the modeler can do about it.</p>
+<h3 id="requesting-the-relaxation-in-ampl">2.3 Requesting the relaxation in AMPL</h3>
+<p>AMPL solves the relaxation of any model with one option, set before the solve:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>m.option[<span class="st">&quot;relax_integrality&quot;</span>] <span class="op">=</span> <span class="dv">1</span></span></code></pre></div>
+<p>Nothing in the <code>.mod</code> or <code>.dat</code> file changes. Setting the option back to 0 restores the integer model. The relaxation is a quick way to see how far an integer model is from its continuous version, and its value is a bound that holds before the integer solve has begun.</p>
+<hr />
+<h2 id="the-branch-tree">3 The branch tree</h2>
+<h3 id="the-idea">3.1 The idea</h3>
+<p>A solver for integer models works by dividing the problem into smaller problems and using the relaxation of each to decide which ones are worth further work. The method is called <strong>branch and bound</strong>. Its operation is not assessed in this course and is never carried out by hand. It is shown once, on the smallest possible example, because it explains the two numbers that every integer solver reports.</p>
+<p>The method begins by solving the relaxation. If the relaxation’s answer happens to be whole-numbered, it is the integer optimum and the work is done. Otherwise the solver picks a variable with a fractional value and divides the problem in two. At Earlville the relaxation has <span class="math inline">\(e = 5\tfrac{2}{3}\)</span>. Every integer plan has either <span class="math inline">\(e \le 5\)</span> or <span class="math inline">\(e \ge 6\)</span>, because no whole number lies between 5 and 6. The solver therefore creates two smaller problems, one with each added condition, and solves the relaxation of each. Each smaller problem is called a <strong>node</strong>, and the growing diagram of nodes is the <strong>branch tree</strong>.</p>
+<p>Each node ends in one of three ways:</p>
+<ul>
+<li>its relaxation is <strong>whole-numbered</strong>, so it yields an actual plan. The best such plan found so far is called the <strong>incumbent</strong>;</li>
+<li>its relaxation is <strong>infeasible</strong>, or its value is <strong>no better than the incumbent</strong>, so nothing inside it can improve on what is already known. The node is closed, or <em>pruned</em>, without further work;</li>
+<li>otherwise it is <strong>divided again</strong> on another fractional variable.</li>
+</ul>
+<h3 id="earlvilles-tree">3.2 Earlville’s tree</h3>
+<p>Figure 1 shows the complete tree for Earlville.</p>
+<p><img src="ISYE504_Wk06_Fig1_Earlville_Branch_Tree.png" alt="Figure 1. The branch tree for Earlville Trailer Works." /></p>
+<p><em>Figure 1. The branch tree for Earlville Trailer Works. Each box gives the condition that defines the node, its relaxation’s answer, and its weekly profit.</em></p>
+<p>The tree is read from the top.</p>
+<ol type="1">
+<li>Node 1 is the relaxation of the whole problem: $8,433, with <span class="math inline">\(e\)</span> fractional.</li>
+<li>Splitting on <span class="math inline">\(e\)</span> produces Node 2 (<span class="math inline">\(e \le 5\)</span>) and Node 3 (<span class="math inline">\(e \ge 6\)</span>). Node 2’s relaxation is <span class="math inline">\((3, 5)\)</span>, which is whole-numbered and earns $8,100. It becomes the first incumbent. Node 3’s relaxation earns $8,425, but with <span class="math inline">\(u = 1\tfrac{3}{4}\)</span>.</li>
+<li>Node 3 is better than the incumbent, so it may contain a better plan, and it is split on <span class="math inline">\(u\)</span>. Node 5 (<span class="math inline">\(u \ge 2\)</span> with <span class="math inline">\(e \ge 6\)</span>) needs at least <span class="math inline">\(4(2) + 7(6) = 50\)</span> welder-days, one more than the shop has, and is closed as infeasible. Node 4 (<span class="math inline">\(u \le 1\)</span>) earns $8,414 with <span class="math inline">\(e\)</span> fractional again.</li>
+<li>Node 4 is split on <span class="math inline">\(e\)</span>. Node 6 (<span class="math inline">\(e \le 6\)</span>) gives <span class="math inline">\((1, 6)\)</span> at $7,900, which is whole-numbered but worse than the incumbent. Node 7 (<span class="math inline">\(e \ge 7\)</span>) gives <span class="math inline">\((0, 7)\)</span> at $8,400, which is whole-numbered and better than the incumbent. It becomes the new incumbent.</li>
+<li>No node remains open. The incumbent, $8,400, is the integer optimum, and the tree is the proof: every integer plan lies in one of the closed nodes, and none of them can beat $8,400.</li>
+</ol>
+<p>The order in which nodes are split here was chosen to make the figure readable. A commercial solver chooses its own order, adds strengthening constraints of its own (called <em>cuts</em>), and runs search routines (<em>heuristics</em>) that look for good plans directly. On a model this small Gurobi does not branch at all. The logic of incumbent and bound, however, is the same in every solver.</p>
+<h3 id="two-numbers-that-close-on-each-other">3.3 Two numbers that close on each other</h3>
+<p>At every moment during the search, the solver knows two numbers.</p>
+<ul>
+<li>The <strong>incumbent</strong> is the value of the best actual plan found so far. At Earlville it rises: none at first, then $8,100 at Node 2, then $8,400 at Node 7.</li>
+<li>The <strong>bound</strong> is the best value that any plan still inside an open node could possibly reach: the best relaxation value among the open nodes. At Earlville it falls: $8,433 at the start, $8,425 once Node 2 is closed, $8,414 once Node 3 is split, and $8,400 when the last node closes.</li>
+</ul>
+<p>The integer optimum always lies between the two. In a maximization model the incumbent is below it and the bound above; in a minimization model the order is reversed. The search ends when the two numbers meet. Everything a solver reports about an integer model is a statement about these two numbers.</p>
+<hr />
+<h2 id="incumbent-bound-and-gap-on-a-real-sized-model">4 Incumbent, bound and gap on a real-sized model</h2>
+<h3 id="planos-midwest-expansion">4.1 Plano’s Midwest expansion</h3>
+<p>Plano Distribution is planning a regional network to serve 250 customer zones across a territory roughly 200 by 300 miles. Fifty candidate warehouse sites are under consideration. Each site has an annual fixed cost between $407,000 and $799,000 and a capacity between 720,000 and 1,070,000 units per year. Annual demand by zone ranges from 10,000 to 60,000 units, 8.9 million units in total. Shipping costs $0.05 per unit plus $0.002 per unit per mile, which places lane costs between about $0.05 and $0.74 per unit. Plano requires single sourcing: each zone is served by one warehouse.</p>
+<p>The model is the single-sourcing model of Week 5 §6 without change. With <span class="math inline">\(y_i = 1\)</span> if site <span class="math inline">\(i\)</span> is opened and <span class="math inline">\(z_{ij} = 1\)</span> if zone <span class="math inline">\(j\)</span> is served from site <span class="math inline">\(i\)</span>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; \sum_{i} f_i y_i + \sum_{i}\sum_{j} c_{ij} d_j z_{ij} \\
+\text{s.t.}\quad &amp; \sum_{i} z_{ij} = 1 &amp;&amp; \text{for each zone } j \text{ (one source per zone)} \\
+&amp; \sum_{j} d_j z_{ij} \le u_i\, y_i &amp;&amp; \text{for each site } i \text{ (capacity, only if open)} \\
+&amp; y_i,\ z_{ij} \in \{0, 1\}.
+\end{aligned}
+\]</span></p>
+<p>Demand is in thousands of units, so the objective is in thousands of dollars per year. The model has 50 site variables, <span class="math inline">\(50 \times 250 = 12{,}500\)</span> assignment variables, and 300 constraints. The lab builds it in AMPL under the following names.</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(y_i\)</span></td>
+<td><code>Open</code></td>
+<td>1 if site <span class="math inline">\(i\)</span> is leased</td>
+</tr>
+<tr>
+<td><span class="math inline">\(z_{ij}\)</span></td>
+<td><code>Assign</code></td>
+<td>1 if zone <span class="math inline">\(j\)</span> is served from site <span class="math inline">\(i\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(f_i\)</span></td>
+<td><code>fixed</code></td>
+<td>$K per year to operate site <span class="math inline">\(i\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(u_i\)</span></td>
+<td><code>capacity</code></td>
+<td>K units per year that site <span class="math inline">\(i\)</span> can ship</td>
+</tr>
+<tr>
+<td><span class="math inline">\(d_j\)</span></td>
+<td><code>demand</code></td>
+<td>K units per year required by zone <span class="math inline">\(j\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(c_{ij}\)</span></td>
+<td><code>cost</code></td>
+<td>$ per unit from site <span class="math inline">\(i\)</span> to zone <span class="math inline">\(j\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The relaxation of this model solves in a tenth of a second and gives $5,546,848 per year, a lower bound on every network Plano could build.</p>
+<h3 id="one-solve-watched-from-start-to-finish">4.2 One solve, watched from start to finish</h3>
+<p>Figure 2 follows the two numbers of §3.3 through a single Gurobi solve of the Midwest model on a two-core computer.</p>
+<p><img src="ISYE504_Wk06_Fig2_Incumbent_and_Bound.png" alt="Figure 2. Incumbent and bound during one solve." /></p>
+<p><em>Figure 2. Incumbent and bound during one Gurobi solve of the Midwest model. Both are annual costs in thousands of dollars. The lab, Part 4, redraws this figure from each student’s own run.</em></p>
+<p>Four moments in the solve are worth separating.</p>
+<ol type="1">
+<li><strong>Within a fraction of a second</strong> the incumbent falls from an initial guess of over $33 million to $5,882,703, while the bound rises above the relaxation value of §4.1 as Gurobi adds cuts. The two are then within 5% of each other.</li>
+<li><strong>At about 24 seconds</strong> the incumbent is $5,798,430 and the bound has risen far enough that they are within 1%.</li>
+<li><strong>At about 93 seconds</strong> Gurobi finds a network costing $5,760,032. This is the best network the solve ever finds.</li>
+<li><strong>At about 158 seconds</strong> the bound reaches the incumbent to within Gurobi’s default tolerance, and the solve ends with the report “optimal solution.”</li>
+</ol>
+<p>Between the third and fourth moments the incumbent does not change. The final 65 seconds, about 40% of the running time, produced no better network. They produced a <em>proof</em> that no better network exists. Over the whole solve Gurobi examined 218,125 nodes of the branch tree.</p>
+<h3 id="the-optimality-gap">4.3 The optimality gap</h3>
+<p>The <strong>optimality gap</strong> compares the incumbent with the bound. Gurobi computes it as</p>
+<p><span class="math display">\[
+\text{gap} = \frac{|\,\text{incumbent} - \text{bound}\,|}{|\,\text{incumbent}\,|}.
+\]</span></p>
+<p>At the first moment above, the gap is <span class="math inline">\((5{,}882.703 - 5{,}588.634)/5{,}882.703 = 5.0\%\)</span>. The gap has a precise meaning that managers can use directly. Because the optimum lies between the incumbent and the bound, the incumbent can exceed the optimum by at most the difference between the two. A 5% gap on this model is therefore a guarantee: the network in hand costs no more than $294,069 per year above the best possible network. It is not an estimate of how far from optimal the network actually is. It is a ceiling on that distance.</p>
+<p>The actual distances are known here only because the solve was allowed to finish. The first two rows come from separate runs stopped at those settings, so their bounds differ slightly from the bounds in the log of the full solve at the same moments (§5.3).</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stopped when</th>
+<th>Time</th>
+<th>Sites open</th>
+<th>Annual cost</th>
+<th>Bound</th>
+<th>Gap</th>
+<th>Guaranteed excess at most</th>
+<th>Actual excess</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gap ≤ 5%</td>
+<td>0.2 s</td>
+<td>10</td>
+<td>$5,882,703</td>
+<td>$5,588,634</td>
+<td>5.0%</td>
+<td>$294,069</td>
+<td>$122,671</td>
+</tr>
+<tr>
+<td>gap ≤ 1%</td>
+<td>24 s</td>
+<td>10</td>
+<td>$5,798,430</td>
+<td>$5,746,870</td>
+<td>0.89%</td>
+<td>$51,560</td>
+<td>$38,398</td>
+</tr>
+<tr>
+<td>proven optimal</td>
+<td>158 s</td>
+<td>9</td>
+<td>$5,760,032</td>
+<td>$5,759,456</td>
+<td>0.01%</td>
+<td>$576</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Three observations follow from the table.</p>
+<ul>
+<li><strong>The guarantee is often pessimistic.</strong> The 5% answer was actually 2.1% from optimal, and the 1% answer 0.67%. In this solve the bound was the slower of the two numbers to move, so the gap overstated the true distance. That is common but not a rule, and the true distance cannot be known without closing the gap.</li>
+<li><strong>A small gap in cost does not imply a similar network.</strong> The optimal network opens nine sites. The 5%-gap network opens ten, and shares seven of them with the optimum; the 1%-gap network opens ten and shares five. Many quite different networks cost nearly the same. When a manager’s question is about a particular site rather than about total cost, the gap does not answer it.</li>
+<li><strong>Stopping early saved little time in absolute terms.</strong> The difference between the first and last rows is about two and a half minutes of computing, against $122,671 a year. §6 takes up when that trade is worth making.</li>
+</ul>
+<p>Gurobi divides by the incumbent, as above. Some texts and solvers divide by the bound instead, which gives a slightly different figure. For gaps of a few percent the difference is immaterial.</p>
+<hr />
+<h2 id="reading-what-the-solver-reports">5 Reading what the solver reports</h2>
+<h3 id="two-settings-that-stop-the-search-early">5.1 Two settings that stop the search early</h3>
+<p>Two Gurobi settings end a solve before the gap is closed.</p>
+<ul>
+<li><strong><code>mipgap</code></strong> sets a target gap. With <code>mipgap=0.01</code> Gurobi stops as soon as the gap falls to 1% or less. The default is <code>mipgap=0.0001</code>, or 0.01%, which is what “optimal” means in Gurobi’s reports.</li>
+<li><strong><code>timelim</code></strong> sets a limit on running time in seconds. With <code>timelim=60</code> Gurobi stops after one minute and returns the incumbent it has at that moment, whatever the gap.</li>
+</ul>
+<p>Both are passed through AMPL in the same option line used for sensitivity output in Week 4, and they may be combined; the solve ends at whichever condition is met first.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>m.option[<span class="st">&quot;gurobi_options&quot;</span>] <span class="op">=</span> <span class="st">&quot;mipgap=0.01 timelim=60 mip:bestbound=1 return_mipgap=3&quot;</span></span></code></pre></div>
+<p>The last two settings in the line ask Gurobi to send the bound and the gap back to AMPL, where they are read by name after the solve:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;STATUS:&quot;</span>, m.get_value(<span class="st">&quot;solve_result&quot;</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Cost  :&quot;</span>, m.get_value(<span class="st">&quot;TotalCost&quot;</span>))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Bound :&quot;</span>, m.get_value(<span class="st">&quot;TotalCost.bestbound&quot;</span>))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Gap   :&quot;</span>, m.get_value(<span class="st">&quot;TotalCost.relmipgap&quot;</span>))</span></code></pre></div>
+<p><code>TotalCost</code> is the name of the objective in the <code>.mod</code> file, so the suffixes <code>.bestbound</code> and <code>.relmipgap</code> attach to it in the same way that <code>.dual</code> attached to a constraint in Week 4. The setting must be written in full as <code>mip:bestbound=1</code>. A shortened <code>bestbound=1</code> is accepted without complaint but is interpreted as a different option, and the bound is then unavailable.</p>
+<h3 id="the-status-solved-and-limit">5.2 The status: “solved” and “limit”</h3>
+<p>Week 3 established that <code>solve_result</code> is read before anything else. For integer models two values matter.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th><code>solve_result</code></th>
+<th>Meaning for an integer model</th>
+<th>What the reported plan is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>solved</code></td>
+<td>The gap reached the target set by <code>mipgap</code> (by default 0.01%).</td>
+<td>The incumbent, <strong>within the stated gap</strong> of optimal.</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>The time limit, or another work limit, was reached first.</td>
+<td>The incumbent at the moment the solve stopped, if one exists. The gap must be read to know its quality.</td>
+</tr>
+<tr>
+<td><code>infeasible</code></td>
+<td>No plan satisfies every constraint.</td>
+<td>None.</td>
+</tr>
+</tbody>
+</table>
+<p>A run that ends at the time limit with an incumbent prints, for example, <code>time limit, feasible solution</code> as its message. A run that ends at the time limit before any incumbent exists has no plan to report at all, and the values printed for the variables are not a plan. A notebook written to stop whenever the status is not <code>solved</code> will discard every time-limited answer, including good ones. The lab’s notebook accepts both <code>solved</code> and <code>limit</code> and then reads the gap.</p>
+<p><strong><code>solved</code> does not mean optimal.</strong> When <code>mipgap=0.05</code> is set, Gurobi stops at a 5% gap, AMPL reports <code>solve_result</code> as <code>solved</code>, and Gurobi’s message reads <code>optimal solution; objective 5882.703</code>. The word “optimal” in that message means optimal <em>within the tolerance requested</em>. A reader who sees only the status and the message, and not the settings or the gap, will take a network that is $122,671 a year from the best as the best. This is a common misreading of integer solver output, and an AI tool given only the printed output can easily repeat it.</p>
+<h3 id="the-log-optional-reading">5.3 The log <em>(optional reading)</em></h3>
+<p><em>This subsection is reference material for reading Gurobi’s own output. It is not assessed and is not covered in the video; everything needed from the log is also available through the status, bound and gap of §5.1–§5.2.</em></p>
+<p>When <code>outlev=1</code> is added to the options, Gurobi prints a log as it works. Most of the log can be ignored. The lines below are condensed from the Midwest solve of Figure 2; the columns not shown concern the solver’s internal work.</p>
+<pre><code>Root relaxation: objective 5.546848e+03, 825 iterations, 0.01 seconds
+
+    Nodes    |  Objective Bounds        |
+ Expl Unexpl |  Incumbent    BestBd   Gap |  Time
+
+     0     0  33421.9740 5546.84807  83.4%     0s
+H    0     0   5882.7030 5546.84807  5.71%     0s
+     0     0   5882.7030 5591.39369  4.95%     0s
+H 1340   394   5798.4300 5642.12253  2.70%     6s
+ 10185  2094   5798.4300 5758.14890  0.69%    25s
+H125362 31819  5760.0320 5758.95650  0.02%    93s
+ 206429 35781 5760.0320 5759.39250  0.01%   150s
+
+Explored 218125 nodes (1567357 simplex iterations) in 157.52 seconds
+Optimal solution found (tolerance 1.00e-04)
+Best objective 5.760032000000e+03, best bound 5.759456070039e+03, gap 0.0100%</code></pre>
+<p>Four columns carry the information of §4: <strong>Incumbent</strong>, <strong>BestBd</strong> (the bound), <strong>Gap</strong>, and <strong>Time</strong>. A line beginning with <code>H</code> records a new incumbent found by a heuristic. <strong>Expl</strong> counts the nodes explored so far. The last three lines state the outcome: how many nodes were explored, whether the target gap was met, and the final incumbent, bound and gap. Those three lines are the part of the log worth keeping with a result.</p>
+<hr />
+<h2 id="when-is-a-gap-good-enough">6 When is a gap good enough?</h2>
+<h3 id="four-considerations">6.1 Four considerations</h3>
+<p>The gap tolerance is a decision, not a technicality, and it belongs to the person responsible for the result. Four considerations bear on it.</p>
+<p><strong>What the decision is worth.</strong> On a $5.8 million annual cost, a 2% gap is up to $116,000 a year. Plano’s network will be in place for years, and the solve that closes the gap takes under three minutes. For a strategic decision of this kind there is no reason to stop early. A daily dispatch plan that must be issued by 6:00 am is different: a time limit and the best plan found within it are the right design, and the gap is reported alongside the plan.</p>
+<p><strong>How accurate the data are.</strong> Plano’s zone demands are forecasts, and a forecast accurate to within 10% is a good one. Forecast error and the gap are different kinds of uncertainty. The gap is a known, bounded shortfall of the network in hand against the best network <em>for the data as given</em>, and it is the one source of error that more computing time removes. Forecast error is unknown, and no amount of computing removes it. Part of it is common to every candidate network: if demand runs 10% high in every zone, every network’s cost rises roughly alike, and the comparison between networks is barely affected. Part of it is specific to individual zones or sites, and that part can change which network is best. When the specific part is large compared with the gap, a smaller gap buys little, because the best network for the forecast may not be the best network for the demand that actually arrives. Two conclusions follow. Data uncertainty is a good reason not to spend days chasing the last 0.1%. It is not, by itself, a reason to accept a 5% gap when three minutes would close it, because closing the gap is cheap and certain while the effect of forecast error is neither. Whether a network holds up under different forecasts is a separate question, answered by re-solving with changed data, as in Week 4, and not by the gap.</p>
+<p><strong>Whether the question is about cost or about structure.</strong> §4.3 showed that networks within 1% of each other in cost can differ in half their sites. If the manager’s question is “what will the network cost?”, a 1% answer serves. If it is “should we sign the lease on site 16?”, the 1% answer does not settle it. The direct test is to solve again with that site forced closed (or open) and compare the two costs, the same re-solving habit as in Week 4.</p>
+<p><strong>Who will read the result.</strong> A result stated without its status, settings and gap cannot be judged by anyone else. A complete statement reads, for example: <em>“The recommended network costs $5,798,430 per year. The solver stopped at a 1% tolerance; no network can cost less than $5,746,870, so this one is within $51,560 of the best possible.”</em></p>
+<h3 id="why-some-models-are-slow-and-what-can-be-done-optional-reading">6.2 Why some models are slow, and what can be done <em>(optional reading)</em></h3>
+<p><em>Not assessed and not covered in the video.</em></p>
+<p>Three features make an integer model slow to solve.</p>
+<ul>
+<li><strong>Size.</strong> More switches mean a larger tree. The Midwest model has 12,550 binary variables; the original Plano model has 28.</li>
+<li><strong>A weak relaxation.</strong> When the relaxation is far from the integer optimum, as in the Plano single-sourcing model of §2.2 (18.6%), the bound starts far from the answer and has a long way to rise. The Midwest relaxation is 3.7% below its optimum, and most of Figure 2’s running time is spent closing that distance.</li>
+<li><strong>Many plans of nearly equal value.</strong> At the end of the Midwest solve Gurobi had ten different networks within about $6,500 of each other. Each must be ruled out by the bound before the best can be declared, and the bound must rise to within a few hundred dollars of the incumbent to do it.</li>
+</ul>
+<p>The modeler has three responses. The first is to formulate tightly: choose the smallest valid linking constant (Week 5 §5) and avoid constraints that permit fractional plans the real problem would never allow. The second is to accept a gap deliberately, chosen by the considerations of §6.1 and reported. The third is to impose a time limit and report the gap the solver achieved. What the modeler should not do is report a time-limited or tolerance-limited answer as “the optimum.”</p>
+<hr />
+<h2 id="auditing-an-integer-model">7 Auditing an integer model</h2>
+<h3 id="the-routine-with-one-check-added">7.1 The routine, with one check added</h3>
+<p>The five-minute verification routine handed out in Week 1 applies to integer models without change: units, variable definitions, constraint count, a tiny instance, and one perturbed input. Integer models add a sixth check, made after the solve and before the answer is used.</p>
+<ol start="6" type="1">
+<li><strong>Status and gap.</strong> Read <code>solve_result</code>, the settings passed to the solver, and the gap. State which of the three applies: proven optimal at the default tolerance, solved to a stated gap, or stopped at a limit with a stated gap. A report that says “optimal” without the other two is incomplete.</li>
+</ol>
+<p>The first five checks catch a wrong model. The sixth catches a right model whose answer is being described as better than it is.</p>
+<h3 id="a-worked-audit">7.2 A worked audit</h3>
+<p>An AI tool was asked to write the AMPL model for Plano’s single-sourcing problem of Week 5 §6. The response, constructed for this course, read in part:</p>
+<blockquote>
+<p><em>Here is a clean single-sourcing facility location model. <code>Open[i]</code> is 1 if warehouse i is opened, and <code>Assign[i,j]</code> is 1 if region j is served from warehouse i. The capacity constraint ensures that no warehouse ships more than it can handle, and the solver will open only the warehouses needed.</em></p>
+<pre><code>subject to ServeOnce {j in REGIONS}: sum {i in SITES} Assign[i,j] = 1;
+subject to Capacity {i in SITES}:
+    sum {j in REGIONS} demand[j] * Assign[i,j] &lt;= capacity[i];</code></pre>
+</blockquote>
+<p>The objective was written correctly. Solved on the Plano data, the model returns <code>solved</code> and a cost of $123,400 per year, less than half the correct $311,400.</p>
+<p>The routine finds the error in three of its checks.</p>
+<ul>
+<li><strong>Check 2, variable definitions.</strong> <code>Open[i]</code> is defined as “warehouse <span class="math inline">\(i\)</span> is leased.” The reported plan has every <code>Open</code> value equal to 0, yet ships goods from all four sites. A site that is not leased is shipping. The variable does not mean in the model what the response says it means.</li>
+<li><strong>Check 3, constraint count.</strong> The constraints written in English for Week 5 §6 were: each region is served once; a site ships no more than its capacity; <em>a site ships nothing unless it is open</em>. That is three conditions. The model expresses two. The capacity constraint lacks the factor <code>Open[i]</code> on its right-hand side, which is the linking constant of Week 5 §5 and the only connection between the two sets of variables.</li>
+<li><strong>Check 4, tiny instance.</strong> The Plano instance is itself small enough to check, and its answer is known from Week 5: $311,400. A model reporting $123,400 on it is not to be believed.</li>
+</ul>
+<p>Check 6 would <em>not</em> have caught this error. The status was <code>solved</code> and the gap was zero. The solver had found the true optimum of the model it was given, which was the wrong model. The sixth check guards against overstated results; only the first five guard against wrong models, and an integer model needs both.</p>
+<p>The correction is the one missing factor: <code>&lt;= capacity[i] * Open[i]</code>. With it, the model returns $311,400 and the three-site network of Week 5.</p>
+<hr />
+<h2 id="summary-the-vocabulary-of-week-6">8 Summary — the Vocabulary of Week 6</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LP relaxation</strong></td>
+<td>The integer model with the whole-number requirements removed. Solves as a linear program.</td>
+</tr>
+<tr>
+<td><strong>Bound</strong></td>
+<td>A value the integer optimum cannot beat: an upper bound when maximizing, a lower bound when minimizing. The relaxation provides the first one.</td>
+</tr>
+<tr>
+<td><strong>Branch tree</strong></td>
+<td>The set of smaller problems a solver creates by splitting on fractional variables. Each is a <strong>node</strong>.</td>
+</tr>
+<tr>
+<td><strong>Incumbent</strong></td>
+<td>The best whole-numbered plan found so far.</td>
+</tr>
+<tr>
+<td><strong>Optimality gap</strong></td>
+<td><span class="math inline">\(\lvert \text{incumbent} - \text{bound} \rvert / \lvert \text{incumbent} \rvert\)</span>. A ceiling on how far the incumbent can be from optimal.</td>
+</tr>
+<tr>
+<td><strong><code>mipgap</code></strong></td>
+<td>The target gap at which the solver stops. Default 0.0001 (0.01%).</td>
+</tr>
+<tr>
+<td><strong><code>timelim</code></strong></td>
+<td>The running time, in seconds, after which the solver stops and returns its incumbent.</td>
+</tr>
+<tr>
+<td><strong><code>solved</code></strong></td>
+<td>The target gap was met. Optimal only to the stated tolerance.</td>
+</tr>
+<tr>
+<td><strong><code>limit</code></strong></td>
+<td>A time or work limit was reached first. The gap states the quality of the plan returned.</td>
+</tr>
+</tbody>
+</table>
+<p>Three points carry the week.</p>
+<ol type="1">
+<li>An integer solver’s work consists of finding good plans and proving that no better plan exists. The second often takes longer than the first.</li>
+<li>The gap is a guarantee on cost, stated in the same units as the objective. It says nothing about how similar the plan is to the optimal one.</li>
+<li>A result is reported with its status, its settings and its gap, or it cannot be judged.</li>
+</ol>
+<hr />
+<h2 id="practice-reading-integer-solver-output">Practice — Reading Integer Solver Output</h2>
+<p>Ungraded, and intended before Homework 5. Each item can be answered from these notes without a computer.</p>
+<ol type="1">
+<li>A maximization model’s relaxation gives $412,000. A solve stopped at a time limit reports an incumbent of $398,500 and a bound of $405,200. State the gap, the most the incumbent could be below the optimum, and what the relaxation value adds to what is already known.</li>
+<li>A colleague reports: <em>“Gurobi says optimal, $1.84 million.”</em> List the three pieces of information needed before the claim can be accepted, and say how each is found in an AMPL notebook.</li>
+<li>In Figure 2, between 93 and 158 seconds the incumbent did not change. What was the solver doing in that interval, and what would a manager have lost by stopping it at 93 seconds?</li>
+<li>Explain, without reference to any algorithm, why the relaxation of a minimization model can never cost more than the integer optimum.</li>
+<li>A warehouse-location model has been solved to a 1% gap. The regional director asks whether site S16 must be in the network. Describe how to answer the question with two solves.</li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and draw on the instructor’s own ISYE 671 (Spring 2026) course materials, re-leveled for this course. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Relaxations and branch and bound: Hillier &amp; Lieberman, Ch. 12; Rardin, §§12.2–12.4; Taha, Ch. 9.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>Branch and bound for integer programs originates with Land &amp; Doig (1960).</li>
+<li>Solver output, incumbents, bounds and gaps are as reported by Gurobi through AMPL.</li>
+<li>All companies and data are constructed for teaching.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Rardin, R. L. (2017). <em>Optimization in Operations Research</em> (2nd ed.). Pearson.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+<li>Land, A. H., &amp; Doig, A. G. (1960). An automatic method of solving discrete programming problems. <em>Econometrica, 28</em>(3), 497–520.</li>
+<li>Fourer, R., Gay, D. M., &amp; Kernighan, B. W. (2003). <em>AMPL: A Modeling Language for Mathematical Programming</em> (2nd ed.). Duxbury / Brooks–Cole.</li>
+<li>Gurobi Optimization, LLC. <em>Gurobi Optimizer Reference Manual.</em> https://www.gurobi.com</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

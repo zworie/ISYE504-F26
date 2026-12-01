@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 3: Writing and solving models in AMPL – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk03_Notes_AMPL_and_Colab.md" download>Markdown</a> · <a href="ISYE504_Wk03_Notes_AMPL_and_Colab.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-3-writing-and-solving-models-in-ampl">Week 3: Writing and Solving Models in AMPL</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> September 7, 2026 | <strong>Reading:</strong> these notes, then the lab notebook.</p>
+<p><strong>Learning objective:</strong> Write a linear optimization model as an AMPL <code>.mod</code> file and its data as a <code>.dat</code> file, run both in Google Colab, and read the solver’s answer.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. Every figure and every error message reproduced below was produced by AMPL with Gurobi.</em></p>
+<hr />
+<h2 id="why-a-modeling-language">1 Why a Modeling Language</h2>
+<p>Week 2 ended with five formulations and no way to solve any of them. A three-product model has an answer that can be found by hand with effort; the same model with three hundred products has an answer that cannot. Closing that gap is the entire subject of this week, and the gap is closed by software rather than by mathematics.</p>
+<p>There are three common ways to put a linear program into a computer, and they differ in what the human writes down.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Route</th>
+<th>What is typed</th>
+<th>Where it breaks down</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Spreadsheet</strong> (Excel Solver)</td>
+<td>Cells, one row per constraint, ranges selected by mouse</td>
+<td>The formulation is invisible. A model of any size becomes a grid nobody can audit, and a change in problem size means rebuilding the sheet.</td>
+</tr>
+<tr>
+<td><strong>Python library</strong> (PuLP, SciPy)</td>
+<td>Loops in Python that assemble coefficients</td>
+<td>The formulation is mixed into program logic. The model exists only as the result of running code.</td>
+</tr>
+<tr>
+<td><strong>Modeling language</strong> (AMPL, GAMS, Pyomo)</td>
+<td>The formulation itself, in near-algebraic notation</td>
+<td>Another syntax to learn.</td>
+</tr>
+</tbody>
+</table>
+<p>This course uses the third route. The argument for it is narrow and worth stating precisely: <strong>in a modeling language, the thing typed on the screen is the formulation, not a program that builds the formulation.</strong> The line</p>
+<pre><code>subject to Capacity {d in DEPARTMENTS}:
+    sum {p in PRODUCTS} usage[d,p] * Make[p] &lt;= capacity[d];</code></pre>
+<p>is the constraint from Week 2 §5.1 with the summation sign spelled <code>sum</code> and the subscripts moved into brackets. Nothing has been translated, and there is consequently nothing to mistranslate. A colleague who knows the algebra but not the software can read that line and tell whether it is right, which is a property no spreadsheet and no assembly loop has.</p>
+<h3 id="ampl-is-a-language-gurobi-is-the-engine">1.1 AMPL is a language; Gurobi is the engine</h3>
+<p>Two pieces of software do two different jobs, and conflating them is the most common early confusion.</p>
+<p><strong>AMPL</strong> — <em>A Mathematical Programming Language</em> — reads a formulation and a set of numbers and produces a precise statement of the optimization problem. It does not search for an answer.</p>
+<p><strong>Gurobi</strong> is a <em>solver</em>. It receives the problem AMPL produced, searches, and returns a solution. It has no idea what a mounting bracket is; it sees coefficients.</p>
+<p>The practical consequence is that the solver can be exchanged without touching the model. One line selects Gurobi; changing that line to <code>highs</code> runs the identical formulation on an open-source solver. Model files written this semester will still run in five years against solvers that do not yet exist. The separation also localizes failure: a message about a missing semicolon comes from AMPL and concerns writing, while a message that a problem is infeasible comes from the solver and concerns the model’s content. Section 8 makes that distinction operational.</p>
+<hr />
+<h2 id="the-toolchain-in-colab">2 The Toolchain in Colab</h2>
+<p>Google Colab runs Python in a browser on a machine Google provides. Nothing is installed locally, which is why this course uses it: a class of working professionals on employer-managed laptops cannot be asked to install optimization software.</p>
+<p>The cost of that convenience is that <strong>the machine is temporary.</strong> Colab hands out a fresh, empty computer, and reclaims it after a period of inactivity. Every notebook therefore installs what it needs at the top, every time. A notebook that ran yesterday and fails this morning has almost always lost its machine overnight, and the repair is to run the setup cells again.</p>
+<h3 id="the-two-setup-cells">2.1 The two setup cells</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>pip install <span class="op">-</span>q amplpy</span></code></pre></div>
+<p><code>amplpy</code> is the bridge that lets Python issue commands to AMPL. The <code>-q</code> suppresses several hundred lines of installation log.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amplpy <span class="im">import</span> AMPL, ampl_notebook</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ampl <span class="op">=</span> ampl_notebook(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    modules<span class="op">=</span>[<span class="st">&quot;gurobi&quot;</span>],</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    license_uuid<span class="op">=</span><span class="st">&quot;YOUR-AMPL-LICENSE-UUID&quot;</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Three things happen in that call. <code>modules=["gurobi"]</code> downloads the Gurobi solver onto the temporary machine. <code>license_uuid</code> activates an AMPL license. In Fall 2026 the class used a course license that removed the size limits of the free Community Edition. That license is not distributed with this public edition; readers supply the UUID of their own license (see the repository README). The <code>AMPL</code> name imported on the first line is the object every model is built from, beginning in §6.</p>
+<p>In every notebook of this public edition the license line reads <code>YOUR-AMPL-LICENSE-UUID</code>, to be replaced with the UUID of the reader’s own license.</p>
+<h3 id="when-setup-fails">2.2 When setup fails</h3>
+<p>Three failures account for nearly all of them.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Repair</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ModuleNotFoundError: No module named 'amplpy'</code></td>
+<td>The install cell was skipped, or the machine was reclaimed</td>
+<td>Run the install cell, then the setup cell</td>
+</tr>
+<tr>
+<td>The install cell succeeds but the import still fails</td>
+<td>The Python session predates the install</td>
+<td><strong>Runtime → Restart session</strong>, then run both cells once each</td>
+</tr>
+<tr>
+<td>A licensing or activation error</td>
+<td>The license UUID is missing or mistyped, or the network call failed</td>
+<td>Check the UUID against your AMPL account and rerun</td>
+</tr>
+</tbody>
+</table>
+<p>A notebook whose setup cell has not printed a success message will fail at every cell below it, and the messages produced there will describe the wrong problem.</p>
+<hr />
+<h2 id="writing-the-model-the-.mod-file">3 Writing the Model: the <code>.mod</code> File</h2>
+<p>An AMPL model file contains five kinds of declaration, in the order a reader would want them.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Declaration</th>
+<th>Keyword</th>
+<th>Declares</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set</td>
+<td><code>set</code></td>
+<td>An index set — the things a subscript ranges over</td>
+</tr>
+<tr>
+<td>Parameter</td>
+<td><code>param</code></td>
+<td>Data: a number, or a table of numbers indexed by sets</td>
+</tr>
+<tr>
+<td>Variable</td>
+<td><code>var</code></td>
+<td>A quantity the solver chooses</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td><code>maximize</code> / <code>minimize</code></td>
+<td>What is optimized</td>
+</tr>
+<tr>
+<td>Constraint</td>
+<td><code>subject to</code></td>
+<td>What must hold</td>
+</tr>
+</tbody>
+</table>
+<p>Note what a <code>.mod</code> file does <em>not</em> contain: numbers. It declares that a margin exists for every product without saying what any margin is. That absence is the point, and §5.3 returns to it.</p>
+<h3 id="the-kishwaukee-model-in-ampl">3.1 The Kishwaukee model in AMPL</h3>
+<p>The model is Week 2 §5.1 unchanged. Kishwaukee Fabrication makes a mounting bracket, a pump housing, and a drive frame; each consumes machining, welding, and inspection hours; capacity is fixed for the week; and a standing contract requires at least 120 brackets. In algebra, with products <span class="math inline">\(P\)</span> and departments <span class="math inline">\(D\)</span>:</p>
+<p><span class="math display">\[\max \sum_{p \in P} c_p \, x_p \qquad \text{subject to} \qquad \sum_{p \in P} a_{dp}\, x_p \le b_d \;\;\text{for all } d \in D\]</span></p>
+<p>where <span class="math inline">\(c_p\)</span> is the margin on product <span class="math inline">\(p\)</span>, <span class="math inline">\(a_{dp}\)</span> the hours of department <span class="math inline">\(d\)</span> per unit of <span class="math inline">\(p\)</span>, <span class="math inline">\(b_d\)</span> the hours available, and <span class="math inline">\(x_p\)</span> the units produced. The <code>.mod</code> file below calls these <code>margin</code>, <code>usage</code>, <code>capacity</code> and <code>Make</code>. <strong>The mathematics uses letters and the model file uses words, and that is deliberate:</strong> letters are compact for writing a formulation down, and names are what the solver prints back — §8.3 shows a message naming <code>Capacity['machining']</code>, which is a diagnosis, where <code>c2</code> would be a scavenger hunt.</p>
+<p>In AMPL, saved as <code>allocation.mod</code>:</p>
+<pre><code># Kishwaukee Fabrication - resource allocation (Week 2, section 5.1)
+
+# --- SETS ---
+set PRODUCTS;
+set DEPARTMENTS;
+
+# --- PARAMETERS ---
+param margin       {PRODUCTS};                 # $ per unit
+param usage        {DEPARTMENTS, PRODUCTS};    # hours per unit
+param capacity     {DEPARTMENTS};              # hours available
+param contract_min {PRODUCTS} default 0;       # contractual floor, units
+
+# --- DECISION VARIABLES ---
+var Make {p in PRODUCTS} &gt;= 0;                 # units produced next week
+
+# --- OBJECTIVE ---
+maximize Margin:
+    sum {p in PRODUCTS} margin[p] * Make[p];
+
+# --- CONSTRAINTS ---
+subject to Capacity {d in DEPARTMENTS}:
+    sum {p in PRODUCTS} usage[d,p] * Make[p] &lt;= capacity[d];
+
+subject to Contract {p in PRODUCTS: contract_min[p] &gt; 0}:
+    Make[p] &gt;= contract_min[p];</code></pre>
+<p>Six features of that file carry the week’s syntax.</p>
+<p><strong>Braces hold indices, brackets hold subscripts.</strong> <code>param margin {PRODUCTS}</code> declares one margin per product; <code>margin[p]</code> is the margin of a particular product. Braces say <em>what the family ranges over</em>, brackets <em>select one member</em>. The two are never interchangeable.</p>
+<p><strong>A two-dimensional parameter takes two sets.</strong> <code>param usage {DEPARTMENTS, PRODUCTS}</code> is the coefficient table of Week 2, read as <code>usage[d,p]</code> — hours of department <span class="math inline">\(d\)</span> per unit of product <span class="math inline">\(p\)</span>. Index order is fixed at declaration and every later reference must match it.</p>
+<p><strong><code>sum {p in PRODUCTS}</code> is the summation sign of Week 2 §3.2</strong>, with the index written where the algebra puts it underneath.</p>
+<p><strong>The free index makes a family of constraints.</strong> <code>subject to Capacity {d in DEPARTMENTS}</code> is the construction of Week 2 §3.3: one constraint written once, generated once per department. Three departments produce three constraints, named <code>Capacity['machining']</code>, <code>Capacity['welding']</code>, and <code>Capacity['inspection']</code>. Those names appear verbatim in the solver’s messages, which is why constraints should be named for what they restrict.</p>
+<p><strong>A colon inside the braces filters the family.</strong> <code>{p in PRODUCTS: contract_min[p] &gt; 0}</code> generates a contract constraint only for products that actually have one — here, one constraint, for brackets. Without the filter, AMPL would write a redundant <code>Make[p] &gt;= 0</code> for the other two.</p>
+<p><strong><code>default 0</code> supplies a value where the data file is silent.</strong> The data file names a floor for brackets and says nothing about housings or frames; <code>default 0</code> prevents that silence from being an error.</p>
+<p><strong>Non-negativity is a bound, not a constraint.</strong> <code>var Make {p in PRODUCTS} &gt;= 0</code> attaches <span class="math inline">\(x_p \ge 0\)</span> to the variable declaration. Solvers handle bounds more efficiently than constraints, and the model reads better.</p>
+<hr />
+<h2 id="writing-the-data-the-.dat-file">4 Writing the Data: the <code>.dat</code> File</h2>
+<p>The data file supplies exactly what the model file left undefined: the members of each set, and a value for each parameter.</p>
+<pre><code>set PRODUCTS    := bracket housing frame;
+set DEPARTMENTS := machining welding inspection;
+
+param margin :=
+    bracket    20
+    housing    42
+    frame      90;
+
+param usage :        bracket  housing  frame :=
+    machining          0.5      0.8      2.0
+    welding            0.2      0.6      1.0
+    inspection         0.1      0.2      0.5;
+
+param capacity :=
+    machining         340
+    welding           190
+    inspection         80;
+
+param contract_min :=
+    bracket           120;</code></pre>
+<p>Four patterns cover almost every data file in this course, and all four appear above.</p>
+<p><strong>Set members</strong> are listed after <code>:=</code>, separated by spaces. The names become the subscripts, and they must match the model file’s spelling exactly. <code>bracket</code> and <code>Bracket</code> are two different products as far as AMPL is concerned.</p>
+<p><strong>A one-dimensional parameter</strong> is a list of member–value pairs. Whitespace and line breaks are free; the alignment above is for human readers.</p>
+<p><strong>A two-dimensional parameter</strong> is a table. The colon after the parameter name introduces the column headings, <code>:=</code> closes them, and each following row begins with its row label. In <code>param usage {DEPARTMENTS, PRODUCTS}</code> the first index is the row and the second the column, matching the declaration order.</p>
+<p><strong>A partially specified parameter</strong> lists only the members that have values, provided the model declared a <code>default</code>.</p>
+<p>Every declaration ends in a semicolon, in both files. A missing one is the most common error in either, and §8.1 shows what AMPL says about it.</p>
+<p>The AMPL Quick Reference Guide in the Handouts folder covers these patterns in more detail in its §2, including sets of pairs and several parameters sharing one table.</p>
+<h3 id="writefile-because-colab-has-no-file-browser">4.1 <code>%%writefile</code>, because Colab has no file browser</h3>
+<p><code>allocation.mod</code> and <code>allocation.dat</code> are files, and a Colab notebook offers no convenient way to create one. The <code>%%writefile</code> magic solves this: placed as the first line of a cell, it writes the rest of that cell to a file on the temporary machine.</p>
+<pre><code>%%writefile allocation.mod
+set PRODUCTS;
+...</code></pre>
+<p>Running the cell prints <code>Writing allocation.mod</code> and produces the file. The cell’s contents are not Python and are not executed — they are text on their way to disk, which is why a <code>.mod</code> file inside a notebook needs no quotation marks and no escaping.</p>
+<p>This is Colab mechanics rather than AMPL, and it is the convention for every notebook in this course. Its side benefit is that the model and data files stay visible in the notebook, where they can be read and edited like any other cell.</p>
+<hr />
+<h2 id="two-routes-into-ampl">5 Two Routes into AMPL</h2>
+<p>There is a second way to give AMPL a model, and it should be recognized because most examples on the internet use it.</p>
+<h3 id="inline-with-ampl.eval">5.1 Inline, with <code>ampl.eval</code></h3>
+<p><code>ampl.eval</code> passes model text to AMPL as a Python string, with no file involved:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> AMPL()</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>m.<span class="bu">eval</span>(<span class="vs">r&quot;&quot;&quot;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="vs">var Bracket &gt;= 0;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="vs">var Housing &gt;= 0;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="vs">var Frame   &gt;= 0;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="vs">maximize Margin:</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="vs">    20</span><span class="op">*</span><span class="vs">Bracket </span><span class="op">+</span><span class="vs"> 42</span><span class="op">*</span><span class="vs">Housing </span><span class="op">+</span><span class="vs"> 90</span><span class="op">*</span><span class="vs">Frame;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="vs">subject to Machining:  0</span><span class="dv">.</span><span class="vs">5</span><span class="op">*</span><span class="vs">Bracket </span><span class="op">+</span><span class="vs"> 0</span><span class="dv">.</span><span class="vs">8</span><span class="op">*</span><span class="vs">Housing </span><span class="op">+</span><span class="vs"> 2</span><span class="dv">.</span><span class="vs">0</span><span class="op">*</span><span class="vs">Frame &lt;= 340;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="vs">subject to Welding:    0</span><span class="dv">.</span><span class="vs">2</span><span class="op">*</span><span class="vs">Bracket </span><span class="op">+</span><span class="vs"> 0</span><span class="dv">.</span><span class="vs">6</span><span class="op">*</span><span class="vs">Housing </span><span class="op">+</span><span class="vs"> 1</span><span class="dv">.</span><span class="vs">0</span><span class="op">*</span><span class="vs">Frame &lt;= 190;</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="vs">subject to Inspection: 0</span><span class="dv">.</span><span class="vs">1</span><span class="op">*</span><span class="vs">Bracket </span><span class="op">+</span><span class="vs"> 0</span><span class="dv">.</span><span class="vs">2</span><span class="op">*</span><span class="vs">Housing </span><span class="op">+</span><span class="vs"> 0</span><span class="dv">.</span><span class="vs">5</span><span class="op">*</span><span class="vs">Frame &lt;=  80;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="vs">subject to Contract:   Bracket &gt;= 120;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="vs">&quot;&quot;&quot;</span>)</span></code></pre></div>
+<p>This is the whole model in one cell, with no sets, no parameters, and no data file. It solves, and it returns $15,700 — the Week 2 answer. For a three-variable model demonstrated once, it is hard to beat.</p>
+<p>Two properties are worth naming. Data and structure are fused: the number 340 appears inside the constraint, so a change in capacity is an edit to the model. And the model has no index sets, so a fourth product means three new lines and four edited constraints rather than a new column of data.</p>
+<h3 id="separated-with-.mod-and-.dat">5.2 Separated, with <code>.mod</code> and <code>.dat</code></h3>
+<p>The same model in the form of §3 and §4 is loaded in two calls:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> AMPL()</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>m.read(<span class="st">&quot;allocation.mod&quot;</span>)        <span class="co"># the structure</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>m.read_data(<span class="st">&quot;allocation.dat&quot;</span>)   <span class="co"># the numbers</span></span></code></pre></div>
+<h3 id="why-this-course-separates-them">5.3 Why this course separates them</h3>
+<p><strong>A model written once runs on many datasets.</strong> This is the practical argument and it dominates the others. Kishwaukee’s formulation does not change from week to week; its capacities, margins, and contracts do. With the files separate, next week is a new <code>.dat</code> and an unchanged <code>.mod</code>. The lab demonstrates this with a fourth product, added to the data file alone: the model file is not opened, and the new product appears in the answer.</p>
+<p><strong>The model file is reviewable.</strong> A <code>.mod</code> file is a page of near-algebra that a colleague, an auditor, or the student’s future self can read against the written formulation. A model fused with its data is a page of arithmetic, and errors hide in arithmetic.</p>
+<p><strong>Errors acquire an address.</strong> AMPL reports problems by file name and line number. When structure and data live in separate files, the report already says which kind of problem it is.</p>
+<p><strong>Which file had to change is a diagnosis.</strong> This is the argument that becomes important in Week 4. A production plan that comes back infeasible because demand exceeds capacity is a <em>data</em> problem — the numbers describe a situation with no solution — and the repair belongs in the <code>.dat</code> file. A plan that comes back infeasible because a constraint was written backwards is a <em>model</em> problem. The two look identical in a fused model. Kept apart, the question “which file did I have to edit?” answers itself, and an answer of “the wrong one” is a warning that the diagnosis was wrong.</p>
+<p><strong>It is how the tool is used in practice.</strong> Production optimization systems refresh data hourly against a model that changes once a quarter.</p>
+<p>The honest cost is two extra cells and a <code>%%writefile</code> line. For a three-variable illustration, <code>ampl.eval</code> is genuinely simpler, and it appears once in the lab for that reason. Every graded model in this course is written as <code>.mod</code> plus <code>.dat</code>.</p>
+<hr />
+<h2 id="loading-and-solving-seven-steps">6 Loading and Solving: Seven Steps</h2>
+<p>Every model in this course is solved by the same seven steps, in the same order.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Code</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>m = AMPL()</code></td>
+<td>Create an empty model</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>m.read("allocation.mod")</code></td>
+<td>Read the structure</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>m.read_data("allocation.dat")</code></td>
+<td>Read the numbers</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>m.option["solver"] = "gurobi"</code></td>
+<td>Choose the engine</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>m.solve()</code></td>
+<td>Solve</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>m.get_value("solve_result")</code></td>
+<td>Read the <strong>status</strong>, before anything else</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>m.get_value(...)</code>, <code>m.get_data(...)</code></td>
+<td>Read the objective and the plan, by name</td>
+</tr>
+</tbody>
+</table>
+<p>Steps 2 and 3 are separate calls to separate methods: <code>read</code> for structure, <code>read_data</code> for numbers. Reversing them, or omitting one, produces the error in §8.2.</p>
+<p><strong>Each model gets a fresh <code>AMPL()</code> object.</strong> Reusing one object across two models leaves the first model’s declarations in place, and the second model’s failures then describe entities that are not in its file. Step 1 is repeated in full for every model in this course.</p>
+<hr />
+<h2 id="reading-the-answer">7 Reading the Answer</h2>
+<h3 id="the-status-comes-first">7.1 The status comes first</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;STATUS:&quot;</span>, m.get_value(<span class="st">&quot;solve_result&quot;</span>))</span></code></pre></div>
+<p><code>solve_result</code> is a short string reporting what happened. The three that matter this week are <code>solved</code>, <code>infeasible</code>, and <code>unbounded</code>.</p>
+<p>Reading it first is a discipline, not a formality. <strong>A model that fails still holds numbers, and printing them without checking the status is the single most expensive habit available in this course.</strong> The infeasible model in §8.3 reports an objective of $0 and a plan of zero units for every product. Nothing about those figures announces that they are residue from an abandoned search.</p>
+<h3 id="everything-else-is-requested-by-name">7.2 Everything else is requested by name</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Margin =&quot;</span>, m.get_value(<span class="st">&quot;Margin&quot;</span>))</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(m.get_data(<span class="st">&quot;Make&quot;</span>).to_pandas())</span></code></pre></div>
+<p><code>get_value</code> returns one number — the objective, or a scalar. <code>get_data</code> returns a family of values, and <code>.to_pandas()</code> turns it into a table for display.</p>
+<p>There is no command that prints “the results,” and this is deliberate. The names passed to <code>get_value</code> and <code>get_data</code> are the names declared in the <code>.mod</code> file: <code>Margin</code> because the objective was named <code>Margin</code>, <code>Make</code> because the variable was named <code>Make</code>. Requesting <code>Profit</code> from this model raises <code>TypeError: The expression does not evaluate to a value</code>, which is AMPL reporting that nothing by that name was ever declared. Reading a solution therefore requires knowing what is in one’s own model file — a small enforced discipline, and the reason models should be named for what they mean.</p>
+<h3 id="the-answer-and-what-a-new-dataset-does-to-it">7.3 The answer, and what a new dataset does to it</h3>
+<pre><code>STATUS: solved
+Margin = 15700.0
+
+         Make
+bracket  200.0
+frame     60.0
+housing  150.0</code></pre>
+<p>Two hundred brackets, 150 housings, 60 frames, $15,700 a week — the Week 2 figure, now produced by the solver rather than asserted. All three departments are fully used; the contract floor of 120 brackets is not binding, since the plan makes 200 anyway.</p>
+<p>Now suppose Kishwaukee is asked to quote a fourth part, a valve body: $56 margin, 1.2 machining hours, 0.7 welding hours, 0.2 inspection hours. A second data file adds a member to <code>PRODUCTS</code>, a row to <code>margin</code>, and a column to <code>usage</code>. <strong>The model file is not opened.</strong> The answer:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Brackets</th>
+<th>Housings</th>
+<th>Frames</th>
+<th>Valves</th>
+<th>Total margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Three products</td>
+<td>200</td>
+<td>150</td>
+<td>60</td>
+<td>—</td>
+<td>$15,700</td>
+</tr>
+<tr>
+<td>Four products</td>
+<td>120</td>
+<td>120</td>
+<td>80</td>
+<td>20</td>
+<td>$15,760</td>
+</tr>
+</tbody>
+</table>
+<p>The result is worth more attention than the mechanics that produced it. Adding a profitable new part is worth $60 a week, roughly four tenths of one percent, because the shop’s capacity has not changed and the valve can only be made by displacing something else. Bracket production falls to 120 — exactly the contract floor — so the standing agreement that cost nothing under the old product line has become the binding restriction under the new one. Neither outcome is visible in the input data, and both changed a business conclusion.</p>
+<hr />
+<h2 id="when-it-does-not-run">8 When It Does Not Run</h2>
+<p>Failures fall into three families, distinguished by which piece of software is complaining.</p>
+<h3 id="ampl-cannot-read-the-model">8.1 AMPL cannot read the model</h3>
+<p>Removing the semicolon from the end of a <code>param</code> line produces:</p>
+<pre><code>broken1.mod
+line 3 offset 38
+syntax error
+context:   &gt;&gt;&gt; var  &lt;&lt;&lt; Make {p in PRODUCTS} &gt;= 0;</code></pre>
+<p>Three things are worth noting. The file and line are named. The <code>&gt;&gt;&gt;</code> markers point at the token AMPL was reading when it gave up. And <strong>the reported line is 3, while the missing semicolon is on line 2</strong> — AMPL continued reading the unterminated declaration until the next word made no sense. A syntax error reported on one line is very often a punctuation error on the line above it.</p>
+<p>Nothing has been solved at this point. The solver has not been involved.</p>
+<h3 id="ampl-read-the-model-but-has-no-data">8.2 AMPL read the model but has no data</h3>
+<p>Omitting <code>read_data</code> and solving anyway:</p>
+<pre><code>Error executing &quot;solve&quot; command:
+error processing var Make[...]:
+    no data for set PRODUCTS</code></pre>
+<p><code>solve_result</code> then reads <code>?</code>, which is not one of the three statuses of §7.1 — it means no solve took place. The message names the missing set precisely.</p>
+<h3 id="the-solver-returned-no-plan">8.3 The solver returned no plan</h3>
+<p>Raising the contract floor from 120 to 700 brackets in the data file makes the plan impossible: 700 brackets alone require 350 machining hours against 340 available.</p>
+<pre><code>presolve: constraint Capacity[&#39;machining&#39;] cannot hold:
+    body &lt;= 340 cannot be &gt;= 350; difference = -10
+
+STATUS: infeasible
+Margin reported: 0</code></pre>
+<p>The message names the constraint by the label from the model file, gives both sides, and quantifies the shortfall at 10 hours. <strong><code>infeasible</code> is a statement about the numbers, not about the software</strong> — no plan satisfies every requirement, and the repair is a business decision about which requirement gives way.</p>
+<p>The opposite failure appears when a restriction is missing. Deleting the <code>Capacity</code> constraint from the model file leaves nothing to stop production, and the solver reports <code>unbounded</code>: profit grows without limit. An unbounded maximization is almost always a forgotten constraint, since no real shop earns unlimited margin.</p>
+<h3 id="triage">8.4 Triage</h3>
+<p>Three questions, in order.</p>
+<ol type="1">
+<li><strong>Did AMPL report a file and a line?</strong> Then it is a writing error. Fix the file, starting one line above the reported line.</li>
+<li><strong>Did AMPL name a missing set or parameter?</strong> Then structure and data disagree — a skipped <code>read_data</code>, a misspelled member, or a parameter the data file never gave a value.</li>
+<li><strong>Did the solver return <code>infeasible</code> or <code>unbounded</code>?</strong> Then the model was read successfully and describes a situation that has no best answer. This is a modeling question, and the message names the constraint to begin with.</li>
+</ol>
+<hr />
+<h2 id="ampl-syntax-and-ai-tools">9 AMPL Syntax and AI Tools</h2>
+<p>AMPL syntax is exactly the kind of task the course’s Pilot-and-Autopilot framing anticipates. A language model has read a great deal of AMPL and is reliable on mechanics: what punctuates a two-dimensional parameter table, why a set is empty, what a particular syntax error means. Asking one is faster than searching, and it is an expected use of AI in this course.</p>
+<p>The failure to plan for is different in kind. Given a problem description in English, these tools produce a fluent, well-formatted, plausible <code>.mod</code> file <strong>whose constraints may not be the constraints described.</strong> The syntax will be correct; the model may not be the right model. It solves, it returns a number, and the number is wrong in a way no amount of checking the output can reveal.</p>
+<p>The defense is the Five-Minute Verification Routine from Week 1, and this week supplies its first real target. Read the generated <code>.mod</code> file against the written formulation, declaration by declaration: units on every parameter, one constraint per line of the formulation, senses of the inequalities, and the index sets each constraint ranges over. Approve nothing that has not been read.</p>
+<p>The lab’s closing exercise asks for exactly this, on a model deliberately chosen to make the error easy to miss. As always in this course, AI use is disclosed: name the tool, state what was asked, and keep a sharable link to the conversation.</p>
+<hr />
+<h2 id="summary-the-vocabulary-of-week-3">10 Summary — the Vocabulary of Week 3</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Modeling language</strong></td>
+<td>Software in which the formulation itself is typed. AMPL is one.</td>
+</tr>
+<tr>
+<td><strong>Solver</strong></td>
+<td>Software that searches for the answer. Gurobi is one; it is selected, not written to.</td>
+</tr>
+<tr>
+<td><strong><code>.mod</code> file</strong></td>
+<td>Structure: sets, parameters, variables, objective, constraints. Contains no numbers.</td>
+</tr>
+<tr>
+<td><strong><code>.dat</code> file</strong></td>
+<td>Numbers: set members and parameter values.</td>
+</tr>
+<tr>
+<td><strong><code>set</code></strong></td>
+<td>An index set — what a subscript ranges over.</td>
+</tr>
+<tr>
+<td><strong><code>param</code></strong></td>
+<td>Data declared in the model, valued in the data file.</td>
+</tr>
+<tr>
+<td><strong><code>var</code></strong></td>
+<td>A quantity the solver chooses. Bounds attach here.</td>
+</tr>
+<tr>
+<td><strong>Free index</strong></td>
+<td><code>{d in DEPARTMENTS}</code> after a constraint name: one constraint per member.</td>
+</tr>
+<tr>
+<td><strong>Conditional index</strong></td>
+<td><code>{p in P: condition}</code>: generates only where the condition holds.</td>
+</tr>
+<tr>
+<td><strong><code>default</code></strong></td>
+<td>A parameter value used where the data file is silent.</td>
+</tr>
+<tr>
+<td><strong><code>%%writefile</code></strong></td>
+<td>Colab magic that writes a cell’s contents to a file.</td>
+</tr>
+<tr>
+<td><strong><code>ampl.eval</code></strong></td>
+<td>Passing model text as a string instead of a file. Used once, in the lab.</td>
+</tr>
+<tr>
+<td><strong><code>solve_result</code></strong></td>
+<td>The status. <code>solved</code>, <code>infeasible</code>, <code>unbounded</code>, or <code>?</code>. Read first, always.</td>
+</tr>
+<tr>
+<td><strong><code>get_value</code> / <code>get_data</code></strong></td>
+<td>Reading one number, or a family of them, by its declared name.</td>
+</tr>
+</tbody>
+</table>
+<p>The seven steps of §6 are the week’s operational content, and the discipline that matters most is step 6 before step 7.</p>
+<hr />
+<h2 id="practice-before-the-lab">Practice — Before the Lab</h2>
+<ol type="1">
+<li><p>In <code>allocation.mod</code>, <code>usage</code> is declared <code>{DEPARTMENTS, PRODUCTS}</code>. State what would go wrong if the data file’s table were written with products as rows and departments as columns, and say whether AMPL would report an error or simply solve the wrong model.</p></li>
+<li><p>The <code>Contract</code> constraint is written <code>{p in PRODUCTS: contract_min[p] &gt; 0}</code>. Describe what the model would contain if the filter were dropped, and explain why the answer would nevertheless be unchanged.</p></li>
+<li><p>Kishwaukee wins a second contract requiring at least 40 drive frames a week. State which file changes, and how many lines of it.</p></li>
+<li><p>A classmate reports that their model solved and returned an objective of $0 with every variable at zero. Give the two questions to ask before looking at anything else.</p></li>
+<li><p>Explain, in two sentences and without using the word “reusable,” why this course writes the model and the data in separate files.</p></li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and draw on the instructor’s own ISYE 671 (Spring 2026) course materials, re-leveled for this course. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Computer solution of optimization models and AMPL: Rardin, §2.8.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li><strong>AMPL</strong> is the modeling language of Fourer, Gay &amp; Kernighan (2003); the Python interface <code>amplpy</code> is documented by AMPL Optimization Inc.</li>
+<li><strong>Gurobi</strong> is a commercial solver from Gurobi Optimization, LLC.</li>
+<li><strong>Google Colaboratory (Colab)</strong> is a hosted notebook service of Google LLC.</li>
+<li>The Kishwaukee Fabrication model is the Week 2 allocation example; its data are constructed for teaching.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Fourer, R., Gay, D. M., &amp; Kernighan, B. W. (2003). <em>AMPL: A Modeling Language for Mathematical Programming</em> (2nd ed.). Duxbury / Brooks–Cole.</li>
+<li>AMPL Optimization Inc. <em>amplpy: Python API for AMPL</em> (documentation). https://amplpy.ampl.com</li>
+<li>Gurobi Optimization, LLC. <em>Gurobi Optimizer Reference Manual.</em> https://www.gurobi.com</li>
+<li>Google LLC. <em>Google Colaboratory.</em> https://colab.research.google.com</li>
+<li>Rardin, R. L. (2017). <em>Optimization in Operations Research</em> (2nd ed.). Pearson.</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 4: Integer formulation – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html" class="on">Homework</a><a href="../resources.html">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../homework.html">← Homework</a><span>Download: <a href="ISYE504_HW4.md" download>Markdown</a> · <a href="ISYE504_HW4.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
+<h2 id="homework-4-integer-formulation">Homework 4 — Integer Formulation</h2>
+<p>Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</p>
+<p><em>This assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><strong>Learning objective.</strong> Formulate integer models with logical conditions, linking constraints and set constraints, check a proposed plan against a formulation by hand, and audit an AI-written integer model (Week 5).</p>
+<hr />
+<p>This set is <strong>formulation only</strong>. No model is solved and no notebook is submitted. Each problem asks for a complete integer formulation written in algebraic symbols, in the style of the Week 5 notes. Some parts then ask for a written check of a proposed plan against that formulation. Four problems, 25 points each, 100 points in total. Due date posted in the course LMS.</p>
+<p><strong>What each formulation must contain.</strong></p>
+<ul>
+<li>A definition of every decision variable, in words, with its units and its type (continuous, integer or binary).</li>
+<li>The objective, with a label.</li>
+<li>Every constraint, each labeled with the sentence of the problem statement it comes from.</li>
+<li>The value chosen for every linking constant (big-M), and the data it comes from.</li>
+</ul>
+<p>Handwritten or plain-text mathematics is acceptable if it is legible.</p>
+<p><strong>Use of AI.</strong> AI tools may be used on any part of this set, under the course policy: disclose how each tool was used and include a shareable link to the complete chat history. Parts that check a specific plan against a formulation are graded on the reasoning shown, not only on the verdict. <strong>Problem 4 is an audit of AI-generated work.</strong> It is graded on whether the error is located and its consequence is explained correctly.</p>
+<hr />
+<h2 id="problem-1-byron-water-utility-capital-plan-with-conditions-25-points">Problem 1 — Byron Water Utility: capital plan with conditions (25 points)</h2>
+<p><em>Topic: capital budgeting, logical constraints, a “both together” benefit.</em></p>
+<p>Byron Water Utility is choosing capital projects for the next two years. Each project is funded in full or not at all. All figures are in thousands of dollars.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th><span class="math inline">\(j\)</span></th>
+<th>Project</th>
+<th>Year 1 spend</th>
+<th>Year 2 spend</th>
+<th>Value to the utility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Well 4 rehabilitation</td>
+<td>180</td>
+<td>0</td>
+<td>50</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Treatment plant option A: expand existing plant</td>
+<td>400</td>
+<td>300</td>
+<td>600</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Treatment plant option B: new membrane plant</td>
+<td>300</td>
+<td>450</td>
+<td>500</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SCADA controls, phase 1</td>
+<td>120</td>
+<td>60</td>
+<td>180</td>
+</tr>
+<tr>
+<td>5</td>
+<td>SCADA controls, phase 2</td>
+<td>0</td>
+<td>200</td>
+<td>190</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Water main replacement</td>
+<td>250</td>
+<td>150</td>
+<td>310</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Water tower repainting</td>
+<td>90</td>
+<td>40</td>
+<td>160</td>
+</tr>
+</tbody>
+</table>
+<p>The capital budget is $700,000 in Year 1 and $550,000 in Year 2. In addition:</p>
+<ul>
+<li><ol type="i">
+<li>The state requires a treatment upgrade, and the utility will build <strong>exactly one</strong> of the two treatment options.</li>
+</ol></li>
+<li><ol start="2" type="i">
+<li>SCADA phase 2 cannot be funded unless SCADA phase 1 is also funded.</li>
+</ol></li>
+<li><ol start="3" type="i">
+<li>The board requires <strong>at least two</strong> of the three distribution projects: well rehabilitation, main replacement and tower repainting.</li>
+</ol></li>
+<li><ol start="4" type="i">
+<li>If both the main replacement and SCADA phase 1 are funded, their crews share trenching, which adds $60,000 of value.</li>
+</ol></li>
+</ul>
+<p><strong>(a)</strong> (4 pts) Define the decision variables, including any variable needed for condition (iv).</p>
+<p><strong>(b)</strong> (12 pts) Write the complete formulation.</p>
+<p><strong>(c)</strong> (5 pts) The finance director proposes funding projects 1, 2, 5 and 7, which has a value of $1,000,000. Check this plan against <strong>each constraint</strong> of your formulation in turn, showing the arithmetic for the two budget constraints. State which constraints it satisfies and which it violates.</p>
+<p><strong>(d)</strong> (4 pts) Condition (iv) can be written with two constraints or with three. State the constraints your formulation uses for it. Explain why, in this maximization model, the third constraint of the “both together” pattern can be omitted, and describe a situation in which it could not be.</p>
+<hr />
+<h2 id="problem-2-dixon-parts-distribution-single-source-location-25-points">Problem 2 — Dixon Parts Distribution: single-source location (25 points)</h2>
+<p><em>Topic: facility location, fixed charges, two-sided linking, single sourcing.</em></p>
+<p>Dixon Parts Distribution will serve five dealer regions from warehouses at one or more of three candidate towns. Company policy requires that <strong>each region be served entirely from one warehouse</strong>. Any warehouse that is opened must handle <strong>at least 250,000 units per year</strong>, or it will not be staffed. Demand is in thousands of units per year, and shipping costs are in dollars per unit.</p>
+<table>
+<thead>
+<tr>
+<th>Site</th>
+<th>Fixed cost ($K/yr)</th>
+<th>Capacity (K units/yr)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dixon</td>
+<td>120</td>
+<td>600</td>
+</tr>
+<tr>
+<td>Sterling</td>
+<td>90</td>
+<td>450</td>
+</tr>
+<tr>
+<td>Freeport</td>
+<td>80</td>
+<td>400</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Shipping cost ($/unit)</th>
+<th>R1</th>
+<th>R2</th>
+<th>R3</th>
+<th>R4</th>
+<th>R5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dixon</td>
+<td>0.20</td>
+<td>0.15</td>
+<td>0.25</td>
+<td>0.30</td>
+<td>0.35</td>
+</tr>
+<tr>
+<td>Sterling</td>
+<td>0.10</td>
+<td>0.25</td>
+<td>0.18</td>
+<td>0.40</td>
+<td>0.45</td>
+</tr>
+<tr>
+<td>Freeport</td>
+<td>0.40</td>
+<td>0.35</td>
+<td>0.30</td>
+<td>0.12</td>
+<td>0.15</td>
+</tr>
+<tr>
+<td><strong>Demand (K units/yr)</strong></td>
+<td>150</td>
+<td>220</td>
+<td>90</td>
+<td>180</td>
+<td>130</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a)</strong> (4 pts) Define the decision variables. State the type of each variable and explain why single sourcing determines that type.</p>
+<p><strong>(b)</strong> (12 pts) Write the complete formulation, minimizing total annual cost.</p>
+<p><strong>(c)</strong> (4 pts) Identify the constraint or constraints that link a warehouse’s workload to its open-or-closed decision. State the linking constant each one uses, and explain why the minimum-throughput requirement cannot be expressed by the capacity constraint alone.</p>
+<p><strong>(d)</strong> (5 pts) A manager proposes serving R1, R2 and R3 from Dixon and R4 and R5 from Freeport, with Sterling closed. Check the plan against the capacity and minimum-throughput constraints, and compute its total annual cost (fixed plus shipping), showing the arithmetic.</p>
+<hr />
+<h2 id="problem-3-rock-river-valley-ems-coverage-with-a-double-coverage-rule-25-points">Problem 3 — Rock River Valley EMS: coverage with a double-coverage rule (25 points)</h2>
+<p><em>Topic: covering, maximum coverage, a covering requirement of two.</em></p>
+<p>Rock River Valley EMS can staff <strong>three</strong> ambulance stations, chosen from six candidate sites labeled P through U. A town is covered by a site if the site can reach it within the response-time standard. Populations are in thousands.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th>Town</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Population (K)</td>
+<td>12</td>
+<td>4</td>
+<td>9</td>
+<td>3</td>
+<td>6</td>
+<td>5</td>
+<td>2</td>
+<td>7</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Covered by sites</td>
+<td>P, Q</td>
+<td>P, R</td>
+<td>Q, R, U</td>
+<td>P, S</td>
+<td>Q, S</td>
+<td>R, T</td>
+<td>R, U</td>
+<td>S, T</td>
+<td>T, U</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a)</strong> (3 pts) Define the decision variables.</p>
+<p><strong>(b)</strong> (10 pts) Formulate the model that chooses three stations to <strong>maximize the population covered</strong>.</p>
+<p><strong>(c)</strong> (6 pts) Towns 1 and 3 hold the county’s two hospitals and must each be covered by <strong>at least two</strong> stations. Add this requirement to your formulation. Then state what the requirement forces for town 1 specifically, using only the coverage table.</p>
+<p><strong>(d)</strong> (6 pts) A county commissioner proposes sites P, Q and T, which together cover 49,000 residents, every town except town 7. Check this proposal against your constraints from part (c) and state whether it is acceptable. In two or three sentences, explain what the double-coverage rule trades away, in terms a county board would understand.</p>
+<hr />
+<h2 id="problem-4-part-c-the-trap-an-ai-written-roster-25-points">Problem 4 — Part C, The Trap: an AI-written roster (25 points)</h2>
+<p><em>Topic: rostering with general integers; auditing an AI formulation.</em></p>
+<p>Hampshire Distribution staffs a seven-day warehouse. Every full-time employee works <strong>five consecutive days and then has two days off</strong>. The daily requirements are:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Mon</th>
+<th>Tue</th>
+<th>Wed</th>
+<th>Thu</th>
+<th>Fri</th>
+<th>Sat</th>
+<th>Sun</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Required</td>
+<td>12</td>
+<td>11</td>
+<td>10</td>
+<td>11</td>
+<td>15</td>
+<td>14</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p>An operations analyst asked an AI assistant to build and solve the model. The relevant part of the response is reproduced below. <strong>It contains exactly one substantive error.</strong></p>
+<blockquote>
+<p><strong>Decision variables.</strong> Let <span class="math inline">\(x_{\text{Mon}}, x_{\text{Tue}}, \dots, x_{\text{Sun}}\)</span> be the number of employees who begin their five-day work stretch on each day. These are non-negative integers.</p>
+<p><strong>Objective.</strong> Minimize total employees: <span class="math inline">\(\min\ x_{\text{Mon}} + x_{\text{Tue}} + x_{\text{Wed}} + x_{\text{Thu}} + x_{\text{Fri}} + x_{\text{Sat}} + x_{\text{Sun}}\)</span>.</p>
+<p><strong>Constraints.</strong> An employee who starts on a given day works that day and the following four days. The daily coverage constraints are:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Day</th>
+<th>Employees on duty</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mon</td>
+<td><span class="math inline">\(x_{\text{Mon}}\)</span></td>
+<td><span class="math inline">\(\ge 12\)</span></td>
+</tr>
+<tr>
+<td>Tue</td>
+<td><span class="math inline">\(x_{\text{Mon}} + x_{\text{Tue}}\)</span></td>
+<td><span class="math inline">\(\ge 11\)</span></td>
+</tr>
+<tr>
+<td>Wed</td>
+<td><span class="math inline">\(x_{\text{Mon}} + x_{\text{Tue}} + x_{\text{Wed}}\)</span></td>
+<td><span class="math inline">\(\ge 10\)</span></td>
+</tr>
+<tr>
+<td>Thu</td>
+<td><span class="math inline">\(x_{\text{Mon}} + x_{\text{Tue}} + x_{\text{Wed}} + x_{\text{Thu}}\)</span></td>
+<td><span class="math inline">\(\ge 11\)</span></td>
+</tr>
+<tr>
+<td>Fri</td>
+<td><span class="math inline">\(x_{\text{Mon}} + x_{\text{Tue}} + x_{\text{Wed}} + x_{\text{Thu}} + x_{\text{Fri}}\)</span></td>
+<td><span class="math inline">\(\ge 15\)</span></td>
+</tr>
+<tr>
+<td>Sat</td>
+<td><span class="math inline">\(x_{\text{Tue}} + x_{\text{Wed}} + x_{\text{Thu}} + x_{\text{Fri}} + x_{\text{Sat}}\)</span></td>
+<td><span class="math inline">\(\ge 14\)</span></td>
+</tr>
+<tr>
+<td>Sun</td>
+<td><span class="math inline">\(x_{\text{Wed}} + x_{\text{Thu}} + x_{\text{Fri}} + x_{\text{Sat}} + x_{\text{Sun}}\)</span></td>
+<td><span class="math inline">\(\ge 9\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Result.</strong> The solver reports an optimal solution of <strong>26 employees</strong>: 12 starting on Monday and 14 starting on Friday. Every daily requirement is met. I recommend a workforce of 26.</p>
+</blockquote>
+<p><strong>(a)</strong> (10 pts) Locate the error. State which constraints are wrong and why, and write the <strong>corrected Monday constraint</strong> in full.</p>
+<p><strong>(b)</strong> (8 pts) The recommended plan satisfies every constraint in the AI’s own model, so a check of the solution against the model would pass. Describe a check from the Five-Minute Verification Routine that exposes the problem <em>without solving anything</em>. Carry it out using the daily requirements above, and state what it shows about 26 employees.</p>
+<p><strong>(c)</strong> (7 pts) The corrected model’s optimum is 17 employees, achieved, for example, by starting 3 on Monday, 2 on Tuesday, 3 on Wednesday, 3 on Thursday, 4 on Friday, 2 on Saturday and 0 on Sunday. Verify by hand that this roster meets every daily requirement. Is the AI’s 26-employee plan <em>feasible</em> in reality? At a fully loaded cost of $52,000 per employee per year, state how much more than necessary adopting the AI’s recommendation would have cost the company each year.</p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

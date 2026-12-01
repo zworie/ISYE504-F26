@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 10: Queuing – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html" class="on">Homework</a><a href="../resources.html">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../homework.html">← Homework</a><span>Download: <a href="ISYE504_HW10.md" download>Markdown</a> · <a href="ISYE504_HW10.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
+<h2 id="homework-10-queuing-week-13">Homework 10 — Queuing (Week 13)</h2>
+<p>Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</p>
+<p><em>This assignment was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<p><strong>Learning objective.</strong> Apply Little’s Law to measured data, compute and interpret the M/M/1 measures, price the cost of waiting, size a service rate to a target, and audit a queuing analysis for its units, its stability and its assumptions.</p>
+<hr />
+<h3 id="what-is-different-about-this-assignment">What is different about this assignment</h3>
+<p>Homework 9 chose actions for a chain that moves once a month. This set grades the Week 13 queuing tools on systems where customers arrive and wait: Problem 1 on a receiving dock with measured data, from Little’s Law to a crew decision priced in dollars, and Problem 2 on an analysis whose arithmetic is right and whose conclusion is not. No AMPL is needed. The set can be completed after the Week 13 lab. The due date was posted in the course LMS.</p>
+<hr />
+<h3 id="ai-use">AI use</h3>
+<p><strong>Permitted, and you must disclose it</strong> per the syllabus policy — name the tool and model and include a sharable link to the complete chat and prompt history. A statement that you used none is also a disclosure, and is fine.</p>
+<p>Problem 2 audits a queuing analysis of the kind an AI tool produces; the Week 13 lab, Part 7, shows what such answers can get wrong while sounding authoritative. A figure that a tool gives you is yours to check against the checks of the Week 13 notes §7. Whatever a tool tells you, the evidence graded on this set is <strong>your notebook’s output</strong> and your reasoning from it.</p>
+<p>You remain responsible for everything you submit and you must be able to defend it in office hours without your notes.</p>
+<hr />
+<h3 id="instructions-read-before-you-start">Instructions — read before you start</h3>
+<ol type="1">
+<li><strong>Use the starter notebook</strong>, <code>ISYE504_HW10_Starter.ipynb</code>. It carries the <code>mm1</code> function from the Week 13 lab and a cell for each part. <strong>Do not edit this function.</strong></li>
+<li><strong>State the time unit of every rate</strong> before using it, and report times in the unit the question asks for.</li>
+<li><strong>Report probabilities to four decimal places</strong> and dollar amounts to the cent.</li>
+<li><strong>Report answers in the result cells</strong> provided. The numbers there must be the numbers your notebook produced.</li>
+<li><strong>Submit the notebook</strong> — a shared link or an uploaded <code>.ipynb</code>. Run <strong>Runtime → Restart and run all</strong> first and confirm it runs clean on a fresh runtime.</li>
+<li><strong>100 points</strong>: Problem 1, 60; Problem 2, 40. Due date posted in the course LMS.</li>
+</ol>
+<hr />
+<h2 id="problem-1-ogle-valley-foods-the-receiving-dock-60-points">Problem 1 · Ogle Valley Foods: the receiving dock (60 points)</h2>
+<p><em>Topic: Little’s Law on measured data, M/M/1 measures and their relations, the effect of more demand, the cost of waiting. Week 13 notes §§3–5; Week 13 lab Parts 2–6.</em></p>
+<p>Ogle Valley Foods, a regional grocery wholesaler, receives inbound trucks at one dock door of its DeKalb distribution center. Receiving is open 16 hours a day. Trucks arrive without appointments and are unloaded one at a time, in order of arrival, by a single crew; a truck that arrives while the door is busy waits in the yard. Carriers bill Ogle Valley <strong>$75 for every hour a truck waits in the yard</strong> for the door.</p>
+<p>The yard-management system has four weeks of data. Over 320 open hours, <strong>640 trucks</strong> were received. Readings of the system taken every 15 minutes show, on average, <strong>3.4 trucks waiting</strong> in the yard and <strong>0.8 trucks at the door</strong> being unloaded. Time studies give an average unloading time of <strong>24 minutes</strong> per truck.</p>
+<p><strong>(a) (14 pts)</strong> Use Little’s Law only — no queuing model.</p>
+<ol type="1">
+<li>Find the arrival rate in trucks per hour, the average time a truck waits in the yard, the average time at the door and the average time on site, all in minutes.</li>
+<li>What fraction of the open hours is the door busy? State which application of Little’s Law gives it, and check it against the unloading time.</li>
+</ol>
+<p><strong>(b) (16 pts)</strong> Now treat the dock as an M/M/1 queue, with the arrival rate of (a) and the 24-minute unloading time.</p>
+<ol type="1">
+<li>Using <code>mm1</code>, report <span class="math inline">\(\rho\)</span>, <span class="math inline">\(P_0\)</span>, <span class="math inline">\(L\)</span>, <span class="math inline">\(L_q\)</span>, <span class="math inline">\(W\)</span> and <span class="math inline">\(W_q\)</span>, with times in minutes, and confirm the four relations of the notes §5.2.</li>
+<li>Report the probability that an arriving truck must wait, and the fraction of the time that 4 or more trucks are on site.</li>
+<li>The model’s average wait in the yard differs from the measured one in (a). State the difference, and name one assumption of the notes §6 that would move the real wait in that direction at this dock.</li>
+</ol>
+<p><strong>(c) (12 pts)</strong> A new retail customer will add <strong>4 trucks a day</strong> to the dock.</p>
+<ol type="1">
+<li>Report the new arrival rate, <span class="math inline">\(\rho\)</span>, <span class="math inline">\(W\)</span> and <span class="math inline">\(W_q\)</span>, and the percentage change in <span class="math inline">\(W_q\)</span> against (b).</li>
+<li>Find the hourly cost of trucks waiting in the yard, before and after the new customer.</li>
+</ol>
+<p><strong>(d) (18 pts)</strong> Adding a second forklift and driver to the crew would cut the average unloading time to <strong>18.75 minutes</strong>, at an added cost of <strong>$55 per open hour</strong>.</p>
+<ol type="1">
+<li>Ogle Valley promises carriers an average of <strong>no more than 90 minutes on site</strong>. With the new customer, report <span class="math inline">\(\rho\)</span>, <span class="math inline">\(W\)</span> and <span class="math inline">\(W_q\)</span> with the larger crew, and whether the promise is kept.</li>
+<li>Compare the hourly cost of the two options — the crew cost added plus the cost of trucks waiting in the yard — and state the saving per open hour of the better one.</li>
+<li>In <strong>no more than three sentences</strong> to the distribution-center manager, state what to do, what it saves and does to time on site, and one assumption that would make the real saving larger or smaller, with its direction.</li>
+</ol>
+<hr />
+<h2 id="problem-2-part-c-trap-auditing-a-permit-review-analysis-40-points">Problem 2 · Part C Trap — auditing a permit-review analysis (40 points)</h2>
+<p><em>Topic: stability, using an average over a period that contains an unstable stretch, backlog growth, sizing a service rate to a target, assumptions and their direction. Week 13 notes §§4–7; Week 13 lab Part 7; Week 13 TSA case reading.</em></p>
+<p>A county building department has one commercial plan reviewer. A review takes <strong>2.5 hours</strong> of the reviewer’s time on average, and the reviewer works 8 hours a day. Applications are reviewed in order of arrival. The department promises applicants a decision in an average of <strong>5 working days</strong>. Over a year of 250 working days the department receives an average of <strong>2.8 applications per working day</strong>, but in the spring building season — March through May, <strong>65 working days</strong> — it receives <strong>3.6 per working day</strong>.</p>
+<p>The building commissioner asked an AI tool whether the promise is being kept and forwarded the reply, <strong>constructed for this course</strong>:</p>
+<blockquote>
+<p><em>With a mean review time of 2.5 hours, the reviewer completes <span class="math inline">\(\mu = 1/2.5 = 0.4\)</span> applications per hour, or <span class="math inline">\(0.4 \times 8 = 3.2\)</span> per working day. Applications arrive at <span class="math inline">\(\lambda = 2.8\)</span> per working day, so <span class="math inline">\(\rho = 2.8/3.2 = 0.875\)</span>, below 1, and the queue is stable. For an M/M/1 queue, <span class="math inline">\(W = 1/(\mu - \lambda) = 1/(3.2 - 2.8) = 2.5\)</span> working days and <span class="math inline">\(W_q = \rho/(\mu - \lambda) = 2.19\)</span> working days. Little’s Law confirms the result: <span class="math inline">\(L = \lambda W = 2.8 \times 2.5 = 7\)</span> applications in the department on average. The department meets its 5-day promise with a wide margin throughout the year.</em></p>
+</blockquote>
+<p><strong>(a) (10 pts)</strong></p>
+<ol type="1">
+<li>Reproduce the reply’s <span class="math inline">\(\rho\)</span>, <span class="math inline">\(W\)</span>, <span class="math inline">\(W_q\)</span> and <span class="math inline">\(L\)</span> with <code>mm1</code>.</li>
+<li>Apply checks 1, 3 and 4 of the notes §7 to the reply. State the result of each.</li>
+</ol>
+<p><strong>(b) (14 pts)</strong></p>
+<ol type="1">
+<li>Compute <span class="math inline">\(\rho\)</span> for the spring season. State what <code>mm1</code> does with the spring rates, and what <span class="math inline">\(1/(\mu - \lambda)\)</span> returns.</li>
+<li>Assuming the backlog is empty on March 1, about how many applications are waiting by the end of May? About how many working days does an application submitted at the end of May wait before its review begins?</li>
+<li>Find the average arrival rate for the other 185 working days of the year. At that rate, about how many working days does the spring backlog take to clear?</li>
+</ol>
+<p><strong>(c) (8 pts)</strong> Find the service rate per working day, and the average review time in hours, that would keep the 5-day promise on average during the spring season. By what percentage would the average review have to be shortened?</p>
+<p><strong>(d) (8 pts)</strong></p>
+<ol type="1">
+<li>In <strong>one sentence</strong>, state the error in the reply, using the vocabulary of the notes.</li>
+<li>In <strong>no more than three sentences</strong> to the commissioner, state whether the promise is kept, when it is not, and one assumption of the notes §6 that makes the real spring situation better or worse than your figures in (b), with its direction.</li>
+</ol>
+<hr />
+<h3 id="before-you-submit">Before you submit</h3>
+<ol type="1">
+<li><strong>One time unit</strong> for every rate in a queuing calculation, and <span class="math inline">\(\rho &lt; 1\)</span> confirmed before any queuing formula is used.</li>
+<li><strong>Four decimal places</strong> for probabilities; cents for dollars.</li>
+<li><strong>Restart and run all</strong> on a fresh runtime, top to bottom, clean.</li>
+</ol>
+<p><strong>AI disclosure.</strong> The last cell of the notebook is a disclosure template. Name every tool and model you used and link to the complete chat history, or state that you used none.</p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

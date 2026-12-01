@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optional supplement: four LPs that do not look linear – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../../index.html">Home</a><a href="../../../weeks.html" class="on">Weeks</a><a href="../../../homework.html">Homework</a><a href="../../../resources.html">Resources</a><a href="../../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk04_Supplement_Advanced_LP_Models.md" download>Markdown</a> · <a href="ISYE504_Wk04_Supplement_Advanced_LP_Models.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-4-supplemental-reading-four-linear-programs-that-do-not-look-linear">Week 4 Supplemental Reading: Four Linear Programs That Do Not Look Linear</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> September 14, 2026 | <strong>Status:</strong> optional; not covered in the video and not assessed. A lab notebook and two practice problems accompany it.</p>
+<p><strong>Learning objective:</strong> Recognize four management requirements that are not linear as first stated — balancing load across resources, a quality target stated as a ratio, money that moves between months, and a rule learned from data — rewrite each as a linear program, and solve it in AMPL.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. Every figure below was produced by AMPL with Gurobi; all companies and data are constructed for this course.</em></p>
+<hr />
+<h2 id="linear-programs-in-disguise">1 Linear Programs in Disguise</h2>
+<p>The five model families of Week 2 were linear as stated: a product uses a fixed number of hours per unit, and total hours are a sum. Many requirements that managers actually state are not written that way. <em>Keep every line under the same load.</em> <em>The blended defect rate must not exceed 2%.</em> <em>Repay the loan two months after drawing it.</em> <em>Find a rule that separates good parts from bad.</em> The first contains a maximum, the second a ratio of two sums, the third a delay, and the fourth a line through data. None of them looks like <span class="math inline">\(\sum_j a_{j} x_{j} \le b\)</span>.</p>
+<p>Each can nevertheless be written as a linear program, and in every case the translation uses one of two moves:</p>
+<ol type="1">
+<li><strong>Add a variable</strong> that stands for the awkward quantity — the heaviest load, the error on a data point — and let constraints tie it to the quantities it describes.</li>
+<li><strong>Rearrange</strong> the requirement algebraically until only sums of variables times constants remain.</li>
+</ol>
+<p>A translated model is solved by the same solver in the same way as any Week 3 model, and the solver’s answer is exact. What changes is the check that the translation is correct. Both moves are valid only under stated conditions, and a translation that breaks a condition usually still solves — it returns a clean <code>solved</code> status and a wrong answer. Each section below states the condition alongside the model.</p>
+<hr />
+<h2 id="balancing-load-minimizing-the-largest-utilization">2 Balancing Load: Minimizing the Largest Utilization</h2>
+<h3 id="the-problem">2.1 The problem</h3>
+<p>Cortland Controls assembles three motor-control products — starters, drives and relays — on three assembly lines. Every product can be built on every line, but the lines differ in equipment and crew, so the time per unit differs. Each line has 4,800 minutes (80 hours) available next week.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Product</th>
+<th>Weekly demand (units)</th>
+<th>Line 1 (min/unit)</th>
+<th>Line 2 (min/unit)</th>
+<th>Line 3 (min/unit)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Starter</td>
+<td>600</td>
+<td>6</td>
+<td>8</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Drive</td>
+<td>480</td>
+<td>12</td>
+<td>10</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Relay</td>
+<td>900</td>
+<td>3</td>
+<td>4</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td><strong>Available</strong></td>
+<td></td>
+<td><strong>4,800 min</strong></td>
+<td><strong>4,800 min</strong></td>
+<td><strong>4,800 min</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The obvious model minimizes total assembly time. It has the shape of the Week 2 transportation model — every unit of demand is sent to some line, and each line has a capacity — and its answer is:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Line 1</th>
+<th>Line 2</th>
+<th>Line 3</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minutes used</td>
+<td>4,800</td>
+<td>4,800</td>
+<td>1,750</td>
+<td>11,350</td>
+</tr>
+<tr>
+<td>Utilization</td>
+<td><strong>100%</strong></td>
+<td><strong>100%</strong></td>
+<td>36.5%</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>It is the cheapest plan in minutes, and a production manager would reject it. Two lines have no time left for a breakdown, a changeover or a rush order, while the third is mostly idle. The requirement actually stated is different: <strong>make the busiest line as lightly loaded as possible.</strong></p>
+<h3 id="the-formulation">2.2 The formulation</h3>
+<p>Let <span class="math inline">\(P\)</span> be the products and <span class="math inline">\(L\)</span> the lines. Data: <span class="math inline">\(d_p\)</span> is the weekly demand for product <span class="math inline">\(p\)</span>, <span class="math inline">\(t_{p\ell}\)</span> the minutes per unit of product <span class="math inline">\(p\)</span> on line <span class="math inline">\(\ell\)</span>, and <span class="math inline">\(H_\ell\)</span> the minutes available on line <span class="math inline">\(\ell\)</span>. Decisions: <span class="math inline">\(x_{p\ell} \ge 0\)</span> is the number of units of product <span class="math inline">\(p\)</span> assigned to line <span class="math inline">\(\ell\)</span>.</p>
+<p>The utilization of line <span class="math inline">\(\ell\)</span> is <span class="math inline">\(\sum_{p} t_{p\ell}\, x_{p\ell} / H_\ell\)</span>, and the objective as stated is to minimize the largest of the three. “The largest of” is not linear. <strong>Add a variable</strong> <span class="math inline">\(u\)</span> for it, and require <span class="math inline">\(u\)</span> to be at least every line’s utilization:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; u \\
+\text{s.t.}\quad &amp; \sum_{\ell \in L} x_{p\ell} = d_p &amp;&amp; \text{for all } p \in P \quad \text{(demand met)}\\
+&amp; \sum_{p \in P} t_{p\ell}\, x_{p\ell} \le u\, H_\ell &amp;&amp; \text{for all } \ell \in L \quad \text{(no line above } u\text{)}\\
+&amp; x_{p\ell} \ge 0
+\end{aligned}
+\]</span></p>
+<p>The second family is the original utilization requirement multiplied through by <span class="math inline">\(H_\ell\)</span>, a constant, so it is linear. The constraints alone say only that <span class="math inline">\(u\)</span> is <em>some</em> number at least as large as every utilization. The objective pushes <span class="math inline">\(u\)</span> down until it meets the largest one, and it can go no lower. At the optimum, therefore, <span class="math inline">\(u\)</span> <em>equals</em> the largest utilization.</p>
+<p><strong>Symbols to AMPL names.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(P\)</span>, <span class="math inline">\(L\)</span></td>
+<td><code>PRODUCTS</code>, <code>LINES</code></td>
+<td>index sets</td>
+</tr>
+<tr>
+<td><span class="math inline">\(d_p\)</span></td>
+<td><code>demand</code></td>
+<td>units per week</td>
+</tr>
+<tr>
+<td><span class="math inline">\(t_{p\ell}\)</span></td>
+<td><code>minutes</code></td>
+<td>minutes per unit</td>
+</tr>
+<tr>
+<td><span class="math inline">\(H_\ell\)</span></td>
+<td><code>avail</code></td>
+<td>minutes available per week</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_{p\ell}\)</span></td>
+<td><code>Assign</code></td>
+<td>units of <span class="math inline">\(p\)</span> built on line <span class="math inline">\(\ell\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(u\)</span></td>
+<td><code>Peak</code></td>
+<td>the largest utilization</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>Busiest</code>, <code>Demand</code>, <code>Load</code></td>
+<td>the objective and the two constraint families</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-answer">2.3 The answer</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Line 1</th>
+<th>Line 2</th>
+<th>Line 3</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Starters</td>
+<td>600</td>
+<td>0</td>
+<td>0</td>
+<td>600</td>
+</tr>
+<tr>
+<td>Drives</td>
+<td>30</td>
+<td>396</td>
+<td>54</td>
+<td>480</td>
+</tr>
+<tr>
+<td>Relays</td>
+<td>0</td>
+<td>0</td>
+<td>900</td>
+<td>900</td>
+</tr>
+<tr>
+<td>Minutes used</td>
+<td>3,960</td>
+<td>3,960</td>
+<td>3,960</td>
+<td>11,880</td>
+</tr>
+<tr>
+<td>Utilization</td>
+<td><strong>82.5%</strong></td>
+<td><strong>82.5%</strong></td>
+<td><strong>82.5%</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The peak falls from 100% to <strong>82.5%</strong>, and every line now keeps 840 minutes — 14 hours — in reserve. The price is 530 additional minutes of total assembly time: relays leave Line 1 for Line 3, and some drives leave Line 2 for Lines 1 and 3, where each takes longer. That trade is the management decision, and the two models together are what make it visible: one reports the cheapest plan, the other the most balanced, and the difference between them is the cost of balance.</p>
+<p>All three lines finish at exactly 82.5%. That is not accidental: every product can be built on every line, so if one line sat below the peak, work could be shifted onto it from the lines at the peak and the peak would fall. In this instance the assignment is the only one that reaches 82.5%. That is not true of minimax models in general: when several assignments tie at the peak, the peak is unique and the assignment the solver reports is one of several optimal ones.</p>
+<h3 id="the-condition-the-direction-of-the-objective">2.4 The condition: the direction of the objective</h3>
+<p>The translation works because the objective pushes <span class="math inline">\(u\)</span> <em>down</em> against constraints that hold it <em>up</em>. Reverse either and it fails.</p>
+<ul>
+<li><strong>Maximizing the largest utilization</strong> with the same constraints is not a hard problem but a meaningless one: <span class="math inline">\(u\)</span> has no upper limit, and the solver reports <code>unbounded</code>.</li>
+<li><strong>Minimizing the smallest utilization</strong>, by the mirror-image trick <span class="math inline">\(u \le\)</span> every utilization, fails the same way.</li>
+</ul>
+<p>The correct pairings are <em>minimize a maximum</em> and <em>maximize a minimum</em>. The second is the fairness version of the same idea — allocate scarce supply so that the worst-served customer is as well served as possible — and is written with <span class="math inline">\(v \le\)</span> each customer’s share and <span class="math inline">\(\max v\)</span>.</p>
+<hr />
+<h2 id="a-requirement-stated-as-a-ratio">3 A Requirement Stated as a Ratio</h2>
+<h3 id="the-problem-1">3.1 The problem</h3>
+<p>Malta Implement needs <strong>10,000 good cast bushings</strong> next month for an assembly line. Four suppliers can provide them. They differ in price, monthly capacity and historical defect rate; defective bushings are scrapped on receipt, so Malta must buy more than 10,000 to end up with 10,000 good ones.</p>
+<table>
+<thead>
+<tr>
+<th>Supplier</th>
+<th>Price ($/unit)</th>
+<th>Capacity (units/month)</th>
+<th>Defect rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apex</td>
+<td>4.10</td>
+<td>6,000</td>
+<td>1.0%</td>
+</tr>
+<tr>
+<td>Bolt</td>
+<td>3.60</td>
+<td>5,000</td>
+<td>2.5%</td>
+</tr>
+<tr>
+<td>Crest</td>
+<td>3.20</td>
+<td>8,000</td>
+<td>4.0%</td>
+</tr>
+<tr>
+<td>Delta</td>
+<td>3.85</td>
+<td>4,000</td>
+<td>1.5%</td>
+</tr>
+</tbody>
+</table>
+<p>Quality engineering sets a second requirement: <strong>the blended defect rate of everything received must not exceed 2.0%</strong>, because scrap on the receiving dock costs inspection time that the price does not capture.</p>
+<h3 id="the-formulation-1">3.2 The formulation</h3>
+<p>Let <span class="math inline">\(S\)</span> be the suppliers. Data: <span class="math inline">\(c_s\)</span> is the price, <span class="math inline">\(k_s\)</span> the capacity and <span class="math inline">\(\delta_s\)</span> the defect rate of supplier <span class="math inline">\(s\)</span>; <span class="math inline">\(n = 10{,}000\)</span> is the number of good units required and <span class="math inline">\(q = 0.02\)</span> the defect-rate target. Decisions: <span class="math inline">\(x_s\)</span> is the number of units bought from supplier <span class="math inline">\(s\)</span>, with <span class="math inline">\(0 \le x_s \le k_s\)</span>.</p>
+<p>The good units received are <span class="math inline">\(\sum_s (1 - \delta_s)\, x_s\)</span>, and the requirement on them is linear. The blended defect rate is defective units divided by units received:</p>
+<p><span class="math display">\[
+\frac{\sum_{s} \delta_s\, x_s}{\sum_{s} x_s} \;\le\; q .
+\]</span></p>
+<p>A ratio of two sums of variables is not linear. AMPL will accept the ratio written as a division, and Gurobi will solve this small instance, but as a nonlinear model: its log reports a branching node and a MIP gap, lines that do not appear when it solves a linear program. <strong>Rearrange</strong> instead: the denominator is positive whenever anything is bought, so both sides can be multiplied by it without reversing the inequality,</p>
+<p><span class="math display">\[
+\sum_{s} \delta_s\, x_s \;\le\; q \sum_{s} x_s
+\qquad\Longleftrightarrow\qquad
+\sum_{s} (\delta_s - q)\, x_s \;\le\; 0 .
+\]</span></p>
+<p>The right-hand form has a useful reading. Each supplier’s coefficient <span class="math inline">\(\delta_s - q\)</span> is its defect rate relative to the target: Apex <span class="math inline">\(-0.010\)</span>, Delta <span class="math inline">\(-0.005\)</span>, Bolt <span class="math inline">\(+0.005\)</span>, Crest <span class="math inline">\(+0.020\)</span>. A supplier better than the target earns a credit per unit; one worse than the target draws on it; the constraint requires the account not to go negative. Crest, the cheapest supplier, is also the heaviest draw.</p>
+<p>The complete model:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; \sum_{s \in S} c_s\, x_s &amp;&amp; \text{(\$ per month)}\\
+\text{s.t.}\quad &amp; \sum_{s \in S} (1-\delta_s)\, x_s \ge n &amp;&amp; \text{(good units)}\\
+&amp; \sum_{s \in S} (\delta_s - q)\, x_s \le 0 &amp;&amp; \text{(blended defect rate)}\\
+&amp; 0 \le x_s \le k_s &amp;&amp; \text{for all } s \in S
+\end{aligned}
+\]</span></p>
+<p><strong>Symbols to AMPL names.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(S\)</span></td>
+<td><code>SUPPLIERS</code></td>
+<td>index set</td>
+</tr>
+<tr>
+<td><span class="math inline">\(c_s\)</span>, <span class="math inline">\(k_s\)</span>, <span class="math inline">\(\delta_s\)</span></td>
+<td><code>price</code>, <code>cap</code>, <code>defect</code></td>
+<td>$ per unit, units per month, fraction defective</td>
+</tr>
+<tr>
+<td><span class="math inline">\(n\)</span>, <span class="math inline">\(q\)</span></td>
+<td><code>need</code>, <code>target</code></td>
+<td>good units required, defect-rate target</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_s\)</span></td>
+<td><code>Buy</code></td>
+<td>units bought from supplier <span class="math inline">\(s\)</span></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>Cost</code>, <code>GoodUnits</code>, <code>Quality</code></td>
+<td>the objective and the two constraints</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-answer-1">3.3 The answer</h3>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Apex</th>
+<th>Bolt</th>
+<th>Crest</th>
+<th>Delta</th>
+<th>Total</th>
+<th>Cost</th>
+<th>Blended rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Without the quality constraint</td>
+<td>0</td>
+<td>2,379.5</td>
+<td>8,000</td>
+<td>0</td>
+<td>10,379.5</td>
+<td>$34,166.15</td>
+<td>3.66%</td>
+</tr>
+<tr>
+<td><strong>With it</strong></td>
+<td><strong>969.4</strong></td>
+<td><strong>5,000</strong></td>
+<td><strong>234.7</strong></td>
+<td><strong>4,000</strong></td>
+<td><strong>10,204.1</strong></td>
+<td><strong>$38,125.51</strong></td>
+<td><strong>2.00%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Without the ratio, Malta buys everything it can from Crest and fills in from Bolt, and receives material at 3.66% defective. With it, Crest nearly leaves the plan, Bolt and Delta run at capacity, and Apex — the most expensive supplier and the only one well below the target — supplies the credit that makes Bolt’s volume admissible. The quality requirement costs $3,959.36 a month. The model has turned a quality policy into a price, which is the number a purchasing manager needs in order to argue about the policy.</p>
+<h3 id="the-condition-the-right-denominator">3.4 The condition: the right denominator</h3>
+<p>The rearrangement is exact only if the denominator is the quantity the ratio is actually stated over. Here it is <strong>units received</strong>, <span class="math inline">\(\sum_s x_s\)</span>, which is itself a decision — about 10,204 in the optimal plan, not 10,000.</p>
+<p>A common shortcut replaces it with a constant: <span class="math inline">\(\sum_s \delta_s x_s \le q\, n = 200\)</span> defectives. That model solves cleanly. It returns $38,230.00, buys 1,100 from Apex and 100 from Crest, and receives material at 1.96% defective. It is not the stated requirement — it caps defectives at 2% of the <em>good</em> units needed rather than 2% of the units received — and it costs Malta $104.49 a month for a standard nobody set. In this model the shortcut always errs on the strict side, because units received always exceed good units needed; in a model where the constant is larger than the true denominator, the same shortcut is too loose. Whichever way it errs, the check is the same: <strong>name the quantity below the fraction bar, and confirm the model multiplies by that quantity.</strong></p>
+<p>The rearrangement also requires the denominator to be positive, which it is whenever anything is bought. A model in which buying nothing is feasible would satisfy <span class="math inline">\(\sum_s (\delta_s - q)\, x_s \le 0\)</span> trivially at zero; here the good-units requirement rules that out.</p>
+<hr />
+<h2 id="money-that-moves-between-months">4 Money That Moves Between Months</h2>
+<h3 id="the-problem-2">4.1 The problem</h3>
+<p>Hinckley Tooling forecasts its net operating cash flow for the next six months, in thousands of dollars:</p>
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th>Jan</th>
+<th>Feb</th>
+<th>Mar</th>
+<th>Apr</th>
+<th>May</th>
+<th>Jun</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Net cash flow ($000)</td>
+<td>−60</td>
+<td>−80</td>
+<td>+30</td>
+<td>−50</td>
+<td>+90</td>
+<td>+120</td>
+</tr>
+</tbody>
+</table>
+<p>The company starts January with $40,000 and must keep at least $20,000 on hand at the end of every month. Three instruments are available.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Instrument</th>
+<th>Terms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Credit line</strong></td>
+<td>Draw any amount up to $80,000 in a month; repay it with 1.5% interest the following month.</td>
+</tr>
+<tr>
+<td><strong>Two-month note</strong></td>
+<td>Borrow up to $60,000 in any month from January to April; repay it with 2.5% interest two months later.</td>
+</tr>
+<tr>
+<td><strong>Money-market account</strong></td>
+<td>Each month-end balance earns 0.5% and is available the following month. The opening $40,000 is not a month-end balance and earns nothing in January.</td>
+</tr>
+</tbody>
+</table>
+<p>The objective is to finish June with as much cash as possible, having repaid all borrowing.</p>
+<h3 id="the-formulation-2">4.2 The formulation</h3>
+<p>Let <span class="math inline">\(t = 1, \dots, 6\)</span> index the months. Data: <span class="math inline">\(f_t\)</span> is the net cash flow in month <span class="math inline">\(t\)</span>, <span class="math inline">\(s_0\)</span> the opening cash, <span class="math inline">\(m\)</span> the minimum balance; <span class="math inline">\(r^{L}\)</span>, <span class="math inline">\(r^{N}\)</span> and <span class="math inline">\(r^{I}\)</span> are the line, note and investment rates; <span class="math inline">\(\bar{b}\)</span> and <span class="math inline">\(\bar{n}\)</span> are the line and note limits. Decisions: <span class="math inline">\(b_t\)</span> is the credit-line draw in month <span class="math inline">\(t\)</span>, <span class="math inline">\(n_t\)</span> the note taken in month <span class="math inline">\(t\)</span>, and <span class="math inline">\(y_t\)</span> the cash balance at the end of month <span class="math inline">\(t\)</span>.</p>
+<p>Every model of this kind rests on one family of constraints, a <strong>cash balance</strong> for each month:</p>
+<p><span class="math display">\[
+y_t \;=\; \underbrace{(1+r^{I})\, y_{t-1}}_{\text{last month&#39;s cash, with interest}} \;+\; f_t \;+\; \underbrace{b_t + n_t}_{\text{borrowed now}} \;-\; \underbrace{(1+r^{L})\, b_{t-1}}_{\text{line repaid}} \;-\; \underbrace{(1+r^{N})\, n_{t-2}}_{\text{note repaid}}
+\]</span></p>
+<p>for <span class="math inline">\(t = 2, \dots, 6\)</span>. Month 1 has no previous month-end balance: the opening cash <span class="math inline">\(s_0\)</span> enters in place of <span class="math inline">\((1+r^I)\,y_{t-1}\)</span> and earns no interest in that month, and every <span class="math inline">\(b\)</span> or <span class="math inline">\(n\)</span> indexed before month 1 is zero, so <span class="math inline">\(y_1 = s_0 + f_1 + b_1 + n_1\)</span>. The model is linear — every term is a constant times one variable. What makes it harder than the Week 2 multi-period model is that <strong>a decision in one month appears in the balance of a later month</strong>, and the delay is different for each instrument: one month for the line, two for the note. The index <span class="math inline">\(t-2\)</span> on the note is the whole content of the phrase “repay two months later.”</p>
+<p>The remaining constraints close the horizon:</p>
+<p><span class="math display">\[
+y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 = 0, \qquad n_5 = n_6 = 0,
+\]</span></p>
+<p>and the objective is <span class="math inline">\(\max\; y_6\)</span>. The last three conditions exist because a draw in June would be repaid in July, and a note taken in May or June would be repaid after the horizon; without them, the model could borrow in the final months and never repay within the six months it can see.</p>
+<p><strong>Symbols to AMPL names.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(t\)</span></td>
+<td><code>MONTHS</code></td>
+<td><code>1..T</code>, with <code>T = 6</code></td>
+</tr>
+<tr>
+<td><span class="math inline">\(f_t\)</span>, <span class="math inline">\(s_0\)</span>, <span class="math inline">\(m\)</span></td>
+<td><code>flow</code>, <code>start_cash</code>, <code>min_cash</code></td>
+<td>$000</td>
+</tr>
+<tr>
+<td><span class="math inline">\(r^L\)</span>, <span class="math inline">\(r^N\)</span>, <span class="math inline">\(r^I\)</span></td>
+<td><code>line_rate</code>, <code>note_rate</code>, <code>invest_rate</code></td>
+<td>interest per term of each instrument</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\bar b\)</span>, <span class="math inline">\(\bar n\)</span></td>
+<td><code>line_limit</code>, <code>note_limit</code></td>
+<td>$000 per month</td>
+</tr>
+<tr>
+<td><span class="math inline">\(b_t\)</span>, <span class="math inline">\(n_t\)</span>, <span class="math inline">\(y_t\)</span></td>
+<td><code>Line</code>, <code>Note</code>, <code>Cash</code></td>
+<td>$000</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>EndCash</code>, <code>Balance</code></td>
+<td>the objective and the balance family</td>
+</tr>
+</tbody>
+</table>
+<p>In AMPL, the terms that refer to earlier months are written with a conditional, so month 1 does not reach for a month 0 or −1 that does not exist:</p>
+<pre><code>subject to Balance {t in MONTHS}:
+    Cash[t] = (if t = 1 then start_cash else (1 + invest_rate) * Cash[t-1])
+            + flow[t] + Line[t] + Note[t]
+            - (if t &gt; 1 then (1 + line_rate) * Line[t-1] else 0)
+            - (if t &gt; 2 then (1 + note_rate) * Note[t-2] else 0);</code></pre>
+<h3 id="the-answer-2">4.3 The answer</h3>
+<p>Hinckley ends June with <strong>$84,712.67</strong>. One optimal schedule, in thousands of dollars:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Jan</th>
+<th>Feb</th>
+<th>Mar</th>
+<th>Apr</th>
+<th>May</th>
+<th>Jun</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Credit line drawn</td>
+<td>0</td>
+<td>48.37</td>
+<td>0</td>
+<td>28.18</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Note taken</td>
+<td>40.00</td>
+<td>31.53</td>
+<td>60.00</td>
+<td>54.04</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Cash at month end</td>
+<td>20.00</td>
+<td>20.00</td>
+<td>20.00</td>
+<td>20.00</td>
+<td>20.00</td>
+<td>84.71</td>
+</tr>
+</tbody>
+</table>
+<p>Two features of the schedule follow from the rates. The balance sits at exactly the $20,000 minimum from January through May: holding idle cash earns 0.5% a month while every borrowed dollar costs at least 1.25% a month, so the model never borrows more than it needs. And the note, which costs 1.25% a month against the line’s 1.5%, carries most of the borrowing.</p>
+<p>The ending cash is unique, but the schedule is not. A dollar borrowed on the line in February and rolled into a note in March costs exactly what a February note rolled onto the line in April costs, because the two orders multiply the same interest factors. The solver reports one of these schedules; the figure to check against another run is the ending cash.</p>
+<h3 id="the-condition-the-timing-is-the-model">4.4 The condition: the timing is the model</h3>
+<p>A cash-flow model is correct only if every dollar enters and leaves in the month the contract says. An off-by-one error in a repayment index still produces a linear model that solves. If the note is written as repaid in month <span class="math inline">\(t-3\)</span> instead of <span class="math inline">\(t-2\)</span>, Hinckley appears to end June with <strong>$147,480.65</strong> — $62,768 more — because the April note is now due in July, outside the horizon, and every earlier note gets a month free. Nothing in the solver’s output flags it. The check is to trace one dollar: take one instrument, borrow one unit in one month, and confirm by reading the balance constraint which month it returns in and how much.</p>
+<hr />
+<h2 id="a-rule-learned-from-data">5 A Rule Learned from Data</h2>
+<h3 id="the-problem-3">5.1 The problem</h3>
+<p>Shabbona Castings inspects cast housings with two automated gauges: a <strong>porosity</strong> reading (percent void volume) and a <strong>wall-thickness deviation</strong> (mm from nominal). Fourteen recent parts were also pressure-tested, which settles whether each was good or defective.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+</colgroup>
+<thead>
+<tr>
+<th>Part</th>
+<th>P01</th>
+<th>P02</th>
+<th>P03</th>
+<th>P04</th>
+<th>P05</th>
+<th>P06</th>
+<th>P07</th>
+<th>P08</th>
+<th>P09</th>
+<th>P10</th>
+<th>P11</th>
+<th>P12</th>
+<th>P13</th>
+<th>P14</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Porosity (%)</td>
+<td>1.0</td>
+<td>1.5</td>
+<td>2.0</td>
+<td>1.2</td>
+<td>2.5</td>
+<td>1.8</td>
+<td>3.0</td>
+<td>3.5</td>
+<td>4.0</td>
+<td>2.8</td>
+<td>4.5</td>
+<td>3.2</td>
+<td>2.2</td>
+<td>2.6</td>
+</tr>
+<tr>
+<td>Wall deviation (mm)</td>
+<td>0.2</td>
+<td>0.4</td>
+<td>0.1</td>
+<td>0.6</td>
+<td>0.3</td>
+<td>0.8</td>
+<td>0.5</td>
+<td>0.9</td>
+<td>0.4</td>
+<td>1.2</td>
+<td>1.0</td>
+<td>1.4</td>
+<td>1.1</td>
+<td>0.6</td>
+</tr>
+<tr>
+<td>Pressure test</td>
+<td>good</td>
+<td>good</td>
+<td>good</td>
+<td>good</td>
+<td>good</td>
+<td>good</td>
+<td>good</td>
+<td>def.</td>
+<td>def.</td>
+<td>def.</td>
+<td>def.</td>
+<td>def.</td>
+<td>def.</td>
+<td>def.</td>
+</tr>
+</tbody>
+</table>
+<p>Pressure testing is slow and destroys the part. Quality engineering wants a rule that uses the two gauge readings alone to flag a part as likely defective: a weighted score, compared against a cutoff.</p>
+<h3 id="the-formulation-3">5.2 The formulation</h3>
+<p>A rule of the form “flag the part if <span class="math inline">\(a_1 p_i + a_2 w_i &gt; c\)</span>” is a straight line in the plane of the two readings. The weights <span class="math inline">\(a_1\)</span>, <span class="math inline">\(a_2\)</span> and the cutoff <span class="math inline">\(c\)</span> are the decisions; the fourteen parts are the data. This inverts the pattern of every earlier model: the data are fixed observations, and the LP chooses the parameters of a rule.</p>
+<p>Let <span class="math inline">\(I\)</span> be the parts, <span class="math inline">\(F \subset I\)</span> those that failed the pressure test and <span class="math inline">\(G = I \setminus F\)</span> those that passed; <span class="math inline">\(p_i\)</span> and <span class="math inline">\(w_i\)</span> are part <span class="math inline">\(i\)</span>’s readings. A perfect rule would put every defective part on one side of the line and every good part on the other. When no line can do that, each part that lands on the wrong side should be charged for how far it lands there. <strong>Add a variable</strong> <span class="math inline">\(e_i \ge 0\)</span> for that error, one per part:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; \sum_{i \in I} e_i \\
+\text{s.t.}\quad &amp; a_1 p_i + a_2 w_i - c \;\ge\; 1 - e_i &amp;&amp; \text{for all } i \in F \quad \text{(defective side)}\\
+&amp; a_1 p_i + a_2 w_i - c \;\le\; -1 + e_i &amp;&amp; \text{for all } i \in G \quad \text{(good side)}\\
+&amp; e_i \ge 0; \quad a_1,\, a_2,\, c \ \text{unrestricted in sign}
+\end{aligned}
+\]</span></p>
+<p>A part on its correct side by at least the margin of 1 needs no error: <span class="math inline">\(e_i = 0\)</span>. A part on the wrong side of the line, or on the correct side but within the margin, can satisfy its constraint only by taking a positive <span class="math inline">\(e_i\)</span>, and the objective makes it take no more than necessary, so at the optimum <span class="math inline">\(e_i\)</span> measures exactly how far the part’s score falls short of the margin. This is the same move as in §2 — a variable held up by a constraint and pushed down by the objective — applied once per data point.</p>
+<p>Two details of the formulation matter. The weights and cutoff are <strong>unrestricted in sign</strong>: a line may tilt either way, and in AMPL this is a <code>var</code> declared with no bound at all. And the right-hand sides are <strong>1 and −1, not 0</strong>. With zeros, the rule <span class="math inline">\(a_1 = a_2 = c = 0\)</span> puts every part exactly on the line, satisfies every constraint with zero error, and is useless. The <span class="math inline">\(\pm 1\)</span> requires every part to clear the line by a margin; because the weights can be scaled freely, the particular value 1 costs nothing and only rules out the empty answer.</p>
+<p><strong>Symbols to AMPL names.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(I\)</span>, <span class="math inline">\(F\)</span>, <span class="math inline">\(G\)</span></td>
+<td><code>PARTS</code>, <code>DEFECTIVE</code>, <code>GOOD</code></td>
+<td><code>GOOD</code> is declared as <code>PARTS diff DEFECTIVE</code></td>
+</tr>
+<tr>
+<td><span class="math inline">\(p_i\)</span>, <span class="math inline">\(w_i\)</span></td>
+<td><code>poro</code>, <code>wall</code></td>
+<td>gauge readings</td>
+</tr>
+<tr>
+<td><span class="math inline">\(a_1\)</span>, <span class="math inline">\(a_2\)</span>, <span class="math inline">\(c\)</span></td>
+<td><code>A1</code>, <code>A2</code>, <code>C</code></td>
+<td>weights and cutoff, free variables</td>
+</tr>
+<tr>
+<td><span class="math inline">\(e_i\)</span></td>
+<td><code>Err</code></td>
+<td>error on part <span class="math inline">\(i\)</span></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>TotalError</code>, <code>DefectSide</code>, <code>GoodSide</code></td>
+<td>the objective and the two constraint families</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-answer-3">5.3 The answer</h3>
+<p>The solver returns <span class="math inline">\(a_1 = 3.333\)</span>, <span class="math inline">\(a_2 = 13.333\)</span>, <span class="math inline">\(c = 17.667\)</span> and a total error of <strong>2</strong>. Dividing through by 3.333 gives a rule a gauge operator can apply:</p>
+<p><span class="math display">\[
+\text{flag the part as likely defective if} \quad p + 4w &gt; 5.3 .
+\]</span></p>
+<p>Thirteen of the fourteen parts fall on the correct side. The exception is <strong>P14</strong>: defective, but with a score of <span class="math inline">\(2.6 + 4(0.6) = 5.0\)</span>, identical to the good part P07. No line of any tilt can separate the fourteen parts, which is why the minimum error is not zero; the two gauges do not see whatever made P14 fail. The rule weights wall deviation four times as heavily as porosity, which is a finding the data supplied, not an assumption the model imposed.</p>
+<p>Like the other models in these notes, this one has alternative optima: other lines reach the same total error of 2, and any cutoff between 5.0 and 5.6 on the score <span class="math inline">\(p + 4w\)</span> misclassifies the same single part. The line the solver reports happens to sit midway between the highest-scoring good parts, P06 and P07 at 5.0, and the lowest-scoring defective part other than P14, P09 at 5.6.</p>
+<h3 id="what-the-model-is-and-is-not">5.4 What the model is, and is not</h3>
+<p>This is a small instance of what statistical learning calls a <em>linear classifier</em>, and the error variables are the same device used in §2. It is fitted to fourteen parts. Whether <span class="math inline">\(p + 4w &gt; 5.3\)</span> is a good rule for next month’s castings is a question the LP cannot answer: that requires testing the rule on parts that were not used to fit it. The model supplies the best line for the data it was given, and nothing more.</p>
+<hr />
+<h2 id="where-these-translations-go-wrong">6 Where These Translations Go Wrong</h2>
+<p>Each section ended with a condition. They share a feature: breaking one does not stop the solver.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>The error</th>
+<th>What the solver does</th>
+<th>The check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Minimax</td>
+<td>Objective in the wrong direction</td>
+<td>Reports <code>unbounded</code></td>
+<td>Minimize a maximum; maximize a minimum</td>
+</tr>
+<tr>
+<td>Ratio</td>
+<td>Wrong or constant denominator</td>
+<td>Solves; wrong plan</td>
+<td>Name the quantity below the fraction bar</td>
+</tr>
+<tr>
+<td>Cash flow</td>
+<td>Repayment one month late</td>
+<td>Solves; inflated cash</td>
+<td>Trace one dollar through the balance</td>
+</tr>
+<tr>
+<td>Classifier</td>
+<td>Right-hand sides 0 instead of ±1</td>
+<td>Solves; all weights zero</td>
+<td>Confirm the rule is not trivial</td>
+</tr>
+</tbody>
+</table>
+<p>Only the first failure announces itself. The other three return <code>solved</code> and a number that is more attractive than the correct one, or — in the ratio case — merely different from it. That is the failure mode that matters when an AI tool writes the translation. A tool asked to “write the blended defect rate as a linear constraint” can rearrange it correctly and still multiply by the requirement instead of by the quantity received. Asked to write a cash balance, it can get the structure right and still place a repayment in the wrong month. In both cases the code looks right. <strong>The audit is the check in the right-hand column, applied to the code the tool produced</strong>, not a re-reading of its explanation.</p>
+<hr />
+<h2 id="summary-the-vocabulary-of-the-supplemental-reading">7 Summary — the Vocabulary of the Supplemental Reading</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Minimax objective</strong></td>
+<td>Minimize the largest of several quantities. Linear with an added variable <span class="math inline">\(u\)</span> and constraints <span class="math inline">\(u \ge\)</span> each quantity.</td>
+</tr>
+<tr>
+<td><strong>Maximin objective</strong></td>
+<td>Maximize the smallest of several quantities; the mirror image, with <span class="math inline">\(v \le\)</span> each quantity.</td>
+</tr>
+<tr>
+<td><strong>Ratio constraint</strong></td>
+<td>A requirement on (sum of variables) / (sum of variables). Linear after multiplying through by a positive denominator.</td>
+</tr>
+<tr>
+<td><strong>Cash balance</strong></td>
+<td>End-of-period balance = previous balance with interest + inflows − outflows, with each instrument entering and leaving in its own period.</td>
+</tr>
+<tr>
+<td><strong>Horizon condition</strong></td>
+<td>A constraint that forbids a decision whose consequence falls after the last period the model can see.</td>
+</tr>
+<tr>
+<td><strong>Error variable</strong></td>
+<td>A nonnegative variable measuring how far one data point falls on the wrong side of a rule.</td>
+</tr>
+<tr>
+<td><strong>Free (unrestricted) variable</strong></td>
+<td>A variable with no sign restriction. AMPL: <code>var A1;</code> with no bound.</td>
+</tr>
+<tr>
+<td><strong>Alternative optima</strong></td>
+<td>Several solutions with the same optimal objective value. The value is unique; the solution reported is one of them.</td>
+</tr>
+</tbody>
+</table>
+<p>The rule that carries most of the weight: <strong>every translation holds under a condition, and a model that breaks the condition usually still solves.</strong> Check the condition, not the status.</p>
+<hr />
+<h2 id="practice-before-the-supplemental-lab">Practice — Before the Supplemental Lab</h2>
+<ol type="1">
+<li><p>In the Cortland model, write the constraint that holds Line 2 at or below the peak utilization, with the data substituted.</p></li>
+<li><p>Cortland adds a fourth product that can be built only on Line 1. State what must change in the data file, and why nothing in the model file changes.</p></li>
+<li><p>A regional distributor must divide 5,000 units among four stores, each with its own demand, and wants the store with the lowest fill rate (units received divided by demand) to be as well served as possible. Write the objective and the constraint family.</p></li>
+<li><p>Malta adds a requirement that no single supplier may provide more than 45% of units received. Write it as a linear constraint, and state its denominator in words.</p></li>
+<li><p>Hinckley’s bank adds a three-month note at 3.6%, available January through March. Write the term it adds to the right-hand side of month <span class="math inline">\(t\)</span>’s balance, and state the horizon condition it needs.</p></li>
+<li><p>In the Shabbona model, a colleague removes the error variables from the constraints but keeps them in the objective. State what the solver reports and why.</p></li>
+</ol>
+<h2 id="further-practice">Further Practice</h2>
+<p>Two longer problems with starter files — a quality ratio with a supply-risk share (Waterman Pump) and a six-month cash plan (Maple Park Machine) — are in <code>ISYE504_Wk04_Supplement_Practice.md</code> and its starter notebook.</p>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and draw on the instructor’s own ISYE 671 (Spring 2026) course materials, re-leveled for this course. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Ratio (blending-type) requirements: Rardin, §4.2.</li>
+<li>Money that moves between periods: Rardin, §4.5 (time-phased models).</li>
+<li>Minimizing the largest of several quantities: Rardin, §4.6 (models with linearizable nonlinear objectives).</li>
+<li>Further linear programming models: Taha, Ch. 7.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>§5 — the classification rule fitted by linear programming, with a margin of 1 and a nonnegative error variable for each observation, is closely related to the robust linear programming discrimination model of Bennett &amp; Mangasarian (1992).</li>
+<li>All companies and data are constructed for teaching.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Rardin, R. L. (2017). <em>Optimization in Operations Research</em> (2nd ed.). Pearson.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+<li>Bennett, K. P., &amp; Mangasarian, O. L. (1992). Robust linear programming discrimination of two linearly inseparable sets. <em>Optimization Methods and Software, 1</em>(1), 23–34.</li>
+<li>Fourer, R., Gay, D. M., &amp; Kernighan, B. W. (2003). <em>AMPL: A Modeling Language for Mathematical Programming</em> (2nd ed.). Duxbury / Brooks–Cole.</li>
+<li>Gurobi Optimization, LLC. <em>Gurobi Optimizer Reference Manual.</em> https://www.gurobi.com</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

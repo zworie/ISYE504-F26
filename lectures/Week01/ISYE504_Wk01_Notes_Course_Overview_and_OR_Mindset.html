@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1: Course overview and the OR mindset – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk01_Notes_Course_Overview_and_OR_Mindset.md" download>Markdown</a> · <a href="ISYE504_Wk01_Notes_Course_Overview_and_OR_Mindset.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-1-course-overview-and-the-operations-research-mindset">Week 1: Course Overview and the Operations Research Mindset</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> August 24, 2026 | <strong>Reading:</strong> none — these notes are the reading.</p>
+<p><strong>Learning objective:</strong> Define operations research, identify the parts of an optimization model in a verbal problem, and know how the course runs.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="what-operations-research-is">1 What Operations Research Is</h2>
+<p>Every operational decision has three parts: something you get to choose, something being maximized or minimized, and something off limits — a budget, a capacity, a contract, a promise. Operations research is writing those three things down precisely enough that a computer can search the possibilities you cannot search by hand.</p>
+<blockquote>
+<p><strong>Definition.</strong> Operations research represents a decision as a mathematical model — decisions, an objective, and constraints — and uses computation to find and defend the best available course of action.</p>
+</blockquote>
+<p>Three words in that definition matter. <strong>Decision:</strong> OR tells you what to <em>do</em>, not what will happen (that is forecasting). <strong>Best available:</strong> the honest claim is always “the best plan my model can see,” not “the best conceivable.” <strong>Defend:</strong> an unexplainable recommendation is worthless in an organization, however optimal.</p>
+<h3 id="what-it-is-not">1.1 What it is not</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>It is not…</th>
+<th>That field answers…</th>
+<th>Where they meet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Forecasting</strong></td>
+<td><em>What will happen?</em></td>
+<td>Forecasts supply the parameters an OR model consumes.</td>
+</tr>
+<tr>
+<td><strong>Data analytics</strong></td>
+<td><em>What is going on in this data?</em></td>
+<td>Analytics ends with a dashboard; OR ends with a decision.</td>
+</tr>
+<tr>
+<td><strong>Simulation</strong></td>
+<td><em>How would this system behave if I ran it?</em></td>
+<td>Simulation evaluates a design you propose; optimization searches for one.</td>
+</tr>
+<tr>
+<td><strong>Statistics</strong></td>
+<td><em>What can I infer from a sample?</em></td>
+<td>Week 10 (Bayesian) sits closest, but the object is still a decision.</td>
+</tr>
+<tr>
+<td><strong>Machine learning</strong></td>
+<td><em>What pattern can I learn from examples?</em></td>
+<td>Learning fits a function to data; optimization chooses an action subject to rules.</td>
+</tr>
+</tbody>
+</table>
+<p>One test decides which field you are in: <strong>is there something I get to choose?</strong> If not, it is a forecasting or estimation problem. If yes, it is an operations research problem.</p>
+<hr />
+<h2 id="six-decisions-six-model-families">2 Six Decisions, Six Model Families</h2>
+<p>Six decisions from six corners of an organization. Each is a standard model with a name, and each is a week of this course. For each, ask: <em>What is being chosen? What is maximized or minimized? What is off limits?</em> The settings below are illustrative — the decisions, not the companies, are the point — and each is worked in full in the week noted, not here.</p>
+<h3 id="what-should-the-plant-make-next-month">2.1 What should the plant make next month?</h3>
+<p>A contract machine shop outside Rockford runs three CNC cells and makes four parts — two steel mounting brackets and two aluminum housings — for automotive and appliance customers. Each part earns a different margin and needs a different mix of cell time, bar stock, and a skilled setup operator whose hours are the real bottleneck in a busy week. The two aluminum housings both draw on one grade of extruded stock the supplier currently has on allocation, so they compete for a shared, limited input. And the plant manager has promised a standing weekly quantity of the lowest-margin bracket to an appliance customer she cannot afford to lose. Every Monday she must decide how many of each part to schedule so the week earns the most without breaking any of those limits.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decisions</td>
+<td>Units of each of the four parts to make</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Maximize total contribution margin</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>Cell hours, bar stock, setup-operator hours, the allocated aluminum stock, the volume promise</td>
+</tr>
+<tr>
+<td>Why it is hard</td>
+<td>The parts compete for the same resources in different proportions, so good plans are not obvious</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model family:</strong> Linear optimization. <strong>Weeks 2–4</strong> build this in full; the two-product Carpenter’s Dilemma in §3.6 is the warm-up.</p>
+<h3 id="which-capital-projects-get-funded">2.2 Which capital projects get funded?</h3>
+<p>A regional hospital’s capital committee meets each fall with more good ideas than money. This year: eleven requests against a budget that will fund perhaps four — a second MRI, an HVAC replacement for an aging wing, a parking structure, a nurse-call system, and more. Two of the requests are competing bids for the same electronic-records module, so at most one can be funded. Another — fitting out the new outpatient wing — makes no sense unless the backup-generator replacement is approved first. Each request promises a different return in patient throughput or avoided cost, and each draws on the budget in a different fiscal year. The committee is not choosing <em>how much</em> of each to buy; every request is simply in or out.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decisions</td>
+<td>For each project, fund it or not — no partial funding</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Maximize total projected value</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>Budget per fiscal year, mutual exclusivity, prerequisites</td>
+</tr>
+<tr>
+<td>Why it is hard</td>
+<td>Decisions are yes-or-no; forbidding fractional answers changes the mathematics substantially</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model family:</strong> Integer optimization. <strong>Weeks 5–6.</strong></p>
+<h3 id="what-ships-from-where">2.3 What ships from where?</h3>
+<p>A beverage distributor supplies forty convenience-store and grocery accounts across northern Illinois from three distribution centers — DeKalb, Joliet, and Rockford. Every center-to-store lane has its own delivery cost that depends on distance and route; each center starts the week with a limited quantity of each product; each store has placed a firm order that must arrive complete. One lane is capped by a third-party carrier contract that limits how many pallets can move on it per week. The dispatcher decides how much of each store’s order to fill from which center so the whole week’s freight bill is as low as possible while every order is still filled.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decisions</td>
+<td>How much to ship on each center-to-store lane</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Minimize total freight cost</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>Supply at each center, each store’s order, the capped lane</td>
+</tr>
+<tr>
+<td>Why it is hard</td>
+<td>Nothing, mathematically — this <em>network</em> structure is unusually easy to solve and unusually common, so it gets its own treatment</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model family:</strong> Network models. <strong>Weeks 7–8.</strong></p>
+<h3 id="the-defect-rate-looks-high-is-the-process-actually-broken">2.4 The defect rate looks high — is the process actually broken?</h3>
+<p>An electronics contract manufacturer receives panels of circuit boards from an overseas supplier. History says about <strong>4%</strong> of incoming lots are genuinely out of spec. The automated optical inspection on the receiving dock catches a truly bad lot <strong>90%</strong> of the time, but it also false-alarms on a good lot about <strong>8%</strong> of the time. This morning a lot is flagged, and the line lead must decide: quarantine it, re-test, or release it to the floor. The instinct in the room is that a flagged lot is almost certainly bad, because the inspection “is 90% accurate.” The actual probability tells a different story:</p>
+<p><span class="math display">\[\frac{(0.04)(0.90)}{(0.04)(0.90) + (0.96)(0.08)} = \frac{0.036}{0.1128} \approx 0.32.\]</span></p>
+<p><strong>About 32%, not 90%.</strong> Two out of three flagged lots are fine. The intuition is off by a factor of three, and it fails predictably — people ignore how rare the condition is to begin with.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decisions</td>
+<td>Quarantine, re-test, or release</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Minimize expected cost</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>What the evidence supports</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model family:</strong> Bayesian modeling. <strong>Week 10.</strong></p>
+<h3 id="replace-the-machine-now-or-run-it-another-month">2.5 Replace the machine now, or run it another month?</h3>
+<p>The spindle on a CNC machining center wears with use. Right now it runs true, but over months it drifts from good, to visibly worn, to the edge of failure — and a failure mid-cut scraps the part and costs a shift to repair. The maintenance lead can replace the spindle during any planned weekend at a known cost, or gamble on a few more weeks of production. The choice comes back every month, and today’s choice changes the condition the machine is in next month. So what the lead really needs is not a single call but a standing <strong>policy</strong>: for each condition the spindle can be in, run it or replace it, chosen so the long-run average cost per month is as low as possible.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decisions</td>
+<td>A policy: for each spindle condition, run or replace</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Minimize long-run average cost per month</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>Which conditions follow which, and with what probability</td>
+</tr>
+<tr>
+<td>Why it is hard</td>
+<td>Today’s action changes tomorrow’s situation, so no single choice can be evaluated in isolation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model family:</strong> Markov chains, then Markov decision processes. <strong>Weeks 11–12.</strong></p>
+<h3 id="how-many-people-belong-at-the-service-desk">2.6 How many people belong at the service desk?</h3>
+<p>A shared-services IT help desk fields walk-ups and tickets for a mid-size company. There is a line at 9 a.m., when everyone logs in, and nobody at 3 p.m. Adding a technician costs a salary; not adding one costs waiting time, paid by everyone in the queue. The counterintuitive part is in the numbers. A single-server desk with arrivals of 9 per hour and service of 10 per hour is busy 90% of the time; the average number in the system is <strong>9</strong> and the average time is <strong>60 minutes</strong>. Drop arrivals to 5 per hour (50% utilization) and those fall to <strong>1</strong> and <strong>12 minutes</strong>. Halving the load cut congestion ninefold — nobody worked faster.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>In this decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decisions</td>
+<td>How many technicians to staff, and when</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Balance staffing cost against waiting cost</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>Budget, available staff, a service-level promise</td>
+</tr>
+<tr>
+<td>Why it is hard</td>
+<td>Congestion is wildly nonlinear in utilization, so “we are at 90%, so 10% from trouble” is catastrophically wrong</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model family:</strong> Queuing systems. <strong>Week 13.</strong></p>
+<h3 id="what-the-six-have-in-common">2.7 What the six have in common</h3>
+<p>Six decisions — production, finance, logistics, quality, maintenance, service — and in every case the same four moves:</p>
+<ol type="1">
+<li><strong>Recognize.</strong> What kind of decision is this?</li>
+<li><strong>Model.</strong> Write down what you choose, what you want, and what you cannot do.</li>
+<li><strong>Solve.</strong> Hand it to a computer.</li>
+<li><strong>Interpret.</strong> Turn the output into a recommendation, with its assumptions attached.</li>
+</ol>
+<p>Step 3 is a commodity — solvers are excellent and free to you here. Steps 1, 2, and 4 are where the value and the danger live, and they are what fifteen weeks are for.</p>
+<hr />
+<h2 id="the-anatomy-of-a-model">3 The Anatomy of a Model</h2>
+<blockquote>
+<p><strong>Before §3.6:</strong> attempt <code>ISYE504_Wk01_Exercise_Carpenters_Dilemma.md</code> first — fifteen minutes, any tool including AI — and, if enrolled, post your answer in the course discussion forum. Section 3.6 solves that exact problem.</p>
+</blockquote>
+<p>Every model in this course is built from four objects and judged by two words.</p>
+<h3 id="decision-variables">3.1 Decision variables</h3>
+<p>The quantities you get to choose — the things the solver may change. Identifying them is the first move in every model, and the one people skip.</p>
+<blockquote>
+<p><strong>Rule.</strong> Every decision variable is defined in words, with units and time period, <em>before</em> it appears in any equation. Not “let <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> be tables and chairs,” but “let <span class="math inline">\(T\)</span> = the number of oak dining tables produced next week.”</p>
+</blockquote>
+<p>This is enforced: on an exam, a model whose variables are not defined in words scores zero. Nearly every serious formulation error traces to a variable whose meaning was never pinned down, so it meant <em>produced</em> in the objective and <em>sold</em> in a constraint.</p>
+<h3 id="the-objective-function">3.2 The objective function</h3>
+<p>The single quantity to maximize or minimize, in terms of the decision variables. Two things go wrong. <strong>Direction:</strong> minimizing cost and maximizing profit are not always the same recommendation, and a flipped objective produces a plausible answer to the wrong question. <strong>Multiplicity:</strong> real decisions have several objectives; part of modeling is deciding which one is <em>the</em> objective and which become constraints.</p>
+<h3 id="constraints">3.3 Constraints</h3>
+<p>Everything you are not allowed to do. Constraints are not only resources. In the carpenter problem of §3.6, four constraints come from four different places:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lumber available</td>
+<td>A physical limit</td>
+</tr>
+<tr>
+<td>Labor hours available</td>
+<td>A workforce limit</td>
+</tr>
+<tr>
+<td>At least four chairs per table</td>
+<td>A <strong>sales policy</strong> — nothing physical</td>
+</tr>
+<tr>
+<td>Whole units only</td>
+<td>Common sense about furniture</td>
+</tr>
+</tbody>
+</table>
+<p>The constraints from policy, contract, or regulation are the ones most often left out, because they appear on no capacity report. When a model returns an answer a manager rejects as impossible, the usual cause is a missing constraint of this kind.</p>
+<h3 id="parameters">3.4 Parameters</h3>
+<p>The numbers you do not choose: margins, hours available, freight rates.</p>
+<blockquote>
+<p><strong>Rule.</strong> If changing a number changes the <em>answer the model gives</em>, it is a parameter. If a number <em>is</em> the answer, it is a variable.</p>
+</blockquote>
+<p>Where a parameter came from is part of your formulation. A model can be flawless and built on a number someone guessed in 2019, so you are expected to state the source. (“The case provided it” is acceptable only because these are teaching problems.)</p>
+<h3 id="feasible-and-optimal">3.5 Feasible and optimal</h3>
+<blockquote>
+<p><strong>Definitions.</strong> A <strong>feasible</strong> solution satisfies every constraint. An <strong>optimal</strong> solution is feasible and beaten by no other feasible solution on the objective.</p>
+</blockquote>
+<p>Feasibility you can check yourself in a minute; optimality you cannot. When anyone hands you a plan — colleague, consultant, chatbot — “is this even legal?” is always answerable without help, and it catches a large share of bad recommendations.</p>
+<h3 id="worked-example-the-carpenters-dilemma">3.6 Worked example: the Carpenter’s Dilemma</h3>
+<p>A workshop makes two products from oak and sets next week’s plan to maximize profit.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Profit/unit</th>
+<th>Oak lumber</th>
+<th>Skilled labor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Table</td>
+<td>$100</td>
+<td>20 board-feet</td>
+<td>5 hours</td>
+</tr>
+<tr>
+<td>Chair</td>
+<td>$30</td>
+<td>5 board-feet</td>
+<td>2 hours</td>
+</tr>
+<tr>
+<td><strong>Available</strong></td>
+<td>—</td>
+<td><strong>200 board-feet</strong></td>
+<td><strong>40 hours</strong></td>
+</tr>
+</tbody>
+</table>
+<p>For every table, at least four chairs must be produced (the shop sells dining sets). Extra chairs are fine; production must be in whole units.</p>
+<p><strong>Variables.</strong> <span class="math inline">\(T\)</span> = tables produced next week; <span class="math inline">\(C\)</span> = chairs produced next week.</p>
+<p><strong>Objective.</strong> <span class="math inline">\(\max \; 100\,T + 30\,C.\)</span></p>
+<p><strong>Constraints</strong> — English first, then mathematics:</p>
+<ul>
+<li>Lumber limited: <span class="math inline">\(20\,T + 5\,C \le 200.\)</span></li>
+<li>Labor limited: <span class="math inline">\(5\,T + 2\,C \le 40.\)</span></li>
+<li>At least four chairs per table (a ratio, cleared of division): <span class="math inline">\(C \ge 4\,T.\)</span></li>
+<li>Whole units, nonnegative: <span class="math inline">\(T,\; C \ge 0\)</span> and integer.</li>
+</ul>
+<p>Five conditions in English, five in the model — that correspondence is a check on the model.</p>
+<p><strong>Solve.</strong> <span class="math inline">\(T = 3,\quad C = 12,\quad \text{profit} = \$660.\)</span></p>
+<h3 id="reading-the-solution">3.7 Reading the solution</h3>
+<p>The plan is the least interesting output. Three facts are worth more.</p>
+<p><strong>The lumber is not the binding limit.</strong> The plan uses 120 of 200 board-feet; 40% goes untouched. Add fifty board-feet and nothing changes. The limit that matters is <strong>labor</strong>. The sales policy is satisfied <em>exactly</em> (twelve chairs for three tables) and makes “make only tables” illegal — but relaxing it to three chairs per table buys nothing, because labor, not the policy, blocks a shift toward tables. A constraint can be tight without being worth loosening; Week 3 tells the two apart.</p>
+<p><strong>Labor is worth $30 an hour at the margin.</strong> Add one hour and the best plan is 3 tables, 13 chairs, $690. That value — what one more unit of a limited resource is worth — is a <strong>shadow price</strong>, and it is the most useful thing an optimization model gives a manager. But it is local: add <em>ten</em> hours and profit rises to $810, which is $15 an hour, not $30. Week 3 finds the range over which the price holds.</p>
+<p><strong>Whole furniture costs about $17.</strong> Allowing fractions, the best plan is <span class="math inline">\(T = 3.08\)</span>, <span class="math inline">\(C = 12.31\)</span>, worth $676.92. Requiring whole units costs $16.92 (2.5%) and changes the mathematics — will be addressed in “Integer programming models”.</p>
+<blockquote>
+<p><strong>Extension.</strong> <strong>(a)</strong> Overtime labor is available at $18/hour, up to 10 hours. Given the shadow-price behavior above, should the shop buy it, and how much? <strong>(b)</strong> A distributor will take <em>dining sets only</em> — one table with exactly four chairs. Write the model. Predict whether profit rises or falls before solving. <strong>(c)</strong> If the policy changed to “at least three chairs per table,” which of the three facts above would change, and how?</p>
+</blockquote>
+<hr />
+<h2 id="the-modeling-cycle">4 The Modeling Cycle</h2>
+<p><span class="math display">\[\text{situation} \rightarrow \text{model} \rightarrow \text{solve} \rightarrow \text{interpret} \rightarrow \text{act}\]</span></p>
+<p>— then usually back to <em>model</em>, because interpreting the first answer shows what it was missing. Expect two or three loops; the second is much shorter than the first. An answer that feels wrong is the cycle working.</p>
+<p>The effort is not distributed as the diagram suggests:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Share of real effort</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Situation → model</td>
+<td>Most</td>
+<td>Deciding what matters, what to leave out, where numbers come from</td>
+</tr>
+<tr>
+<td>Solve</td>
+<td>Almost none</td>
+<td>One line of code, someone else’s algorithm</td>
+</tr>
+<tr>
+<td>Interpret → act</td>
+<td>Large</td>
+<td>Sensitivity, robustness, a recommendation someone acts on</td>
+</tr>
+</tbody>
+</table>
+<p>This is why the course grades formulation and interpretation far more heavily than computation.</p>
+<p><strong>Model and solver are different things.</strong> The <strong>model</strong> is the logic — variables, objective, constraints. The <strong>solver</strong> is the algorithm that searches for the best feasible point. You write models in <strong>AMPL</strong>, a modeling language built to look like the mathematics; you do not write solvers. <strong>Gurobi</strong>, a leading commercial engine provided to the class free through a course license, does the searching. That separation is why a working professional can do real optimization in four hours a week.</p>
+<blockquote>
+<p><strong>The Week 1 failure mode.</strong> A solver returns the optimal solution to <strong>the model you gave it</strong>, not to the problem you have — quickly, confidently, and with no sign the two differ. That is the most common way an OR project fails. Section 7 is the discipline that catches it.</p>
+</blockquote>
+<hr />
+<h2 id="what-the-course-covers-and-what-it-does-not">5 What the Course Covers, and What It Does Not</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Week</th>
+<th>Topic</th>
+<th>The question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Course overview and the OR mindset</td>
+<td>What is this, and what will I do?</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Introduction to linear optimization</td>
+<td>How do I turn a verbal problem into a model?</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Solving linear optimization models</td>
+<td>What is the solver doing, and what is its output worth?</td>
+</tr>
+<tr>
+<td>4</td>
+<td>More linear optimization models</td>
+<td>How do I handle a model too big to type by hand?</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Integer optimization models</td>
+<td>What about yes-or-no decisions?</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Solving integer models</td>
+<td>When is “good enough” the right answer, on purpose?</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Introduction to network models</td>
+<td>What if the problem is a network?</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Solving network models; midterm review</td>
+<td>Flows, paths, and project schedules</td>
+</tr>
+<tr>
+<td>9</td>
+<td><em>Midterm week — no lecture, lab, or homework</em></td>
+<td>—</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Bayesian modeling</td>
+<td>How should evidence change what I believe?</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Markov chains</td>
+<td>How does a system move between conditions over time?</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Markov decision processes</td>
+<td>What is the best <em>policy</em>, not just decision?</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Queuing systems</td>
+<td>Why does waiting explode as utilization rises?</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Miscellaneous topics</td>
+<td><em>To be announced</em></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Course review</td>
+<td>Given a decision, which model applies?</td>
+</tr>
+</tbody>
+</table>
+<table style="width:6%;">
+<colgroup>
+<col style="width: 5%" />
+</colgroup>
+<tbody>
+<tr>
+<td>## 6 Summary — the Vocabulary of Week 1</td>
+</tr>
+<tr>
+<td>| Term | Meaning | In the carpenter model | |—|—|—| | Decision variable | What you choose | <span class="math inline">\(T\)</span>, <span class="math inline">\(C\)</span> | | Objective function | The one quantity to max or min | <span class="math inline">\(100T + 30C\)</span>, maximized | | Constraint | Something you cannot do | Lumber, labor, four-chair policy, integrality | | Parameter | A number you supply | 100, 30, 20, 5, 200, 40, 4 | | Feasible solution | Satisfies every constraint | <span class="math inline">\(T=2\)</span>, <span class="math inline">\(C=8\)</span> — legal, $440 | | Optimal solution | Feasible, unbeaten on the objective | <span class="math inline">\(T=3\)</span>, <span class="math inline">\(C=12\)</span> — $660 | | Tight constraint | Satisfied with no room to spare | The sales policy: <span class="math inline">\(C = 4T\)</span> exactly | | Binding constraint | Tight <em>and</em> worth loosening | Labor — not the sales policy | | Shadow price | What one more unit of a limited resource is worth | $30 per labor hour; $0 per board-foot | | Model | The logic — variables, objective, constraints | Written in AMPL | | Solver | The algorithm that searches | Gurobi, which you do not write |</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice-recognizing-operations-research-problems">Practice: Recognizing Operations Research Problems</h2>
+<p>For each scenario, write: <strong>(a)</strong> what is chosen, <strong>(b)</strong> the objective, <strong>(c)</strong> two constraints including one that is <em>not</em> a physical resource, <strong>(d)</strong> which model family from §2 applies, <strong>(e)</strong> one engineering question the model could answer. Ungraded, no computation — recognition is the skill.</p>
+<p><strong>1.</strong> A regional bakery supplies four grocery chains from one plant. Each line uses oven time, mixer time, and overnight refrigerated storage. One chain’s contract requires a minimum weekly quantity regardless of profitability. Set next week’s schedule.</p>
+<p><strong>2.</strong> A water utility must choose which six of nineteen aging pump stations to rehabilitate this year. Each has a cost and an estimated risk reduction. Two projects are alternatives for the same station; one cannot proceed unless a transmission main is replaced first.</p>
+<p><strong>3.</strong> A hospital’s sterile processing tracks each instrument tray as <em>clean</em>, <em>in use</em>, <em>soiled</em>, or <em>in reprocessing</em>, moving daily between them. How many trays must it own to be confident of never running short in a normal week?</p>
+<p><strong>4.</strong> An automotive supplier learns its steel supplier had a furnace problem. Historically 6% of shipments are out of spec; a rapid test flags an out-of-spec coil 85% of the time and an in-spec coil 12% of the time. This shipment came back flagged.</p>
+<p><strong>5.</strong> A university IT help desk staffs two technicians. During finals, ticket volume doubles and the backlog grows through the day. Add a third technician for two weeks, extend hours, or triage differently?</p>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were written for ISYE 504 and adapt the instructor’s own materials from ISYE 671 (Linear Optimization and Network Flows) and ISYE 371 (Probabilistic Operations Research). No passage is copied from a textbook; the wording is original. What is <em>borrowed</em> is the standard subject matter of operations research — its definition, the model families, and the named results below — which is covered in any of the three reference texts. The company scenarios in §2 and the Practice section are invented to illustrate the ideas and are not drawn from any source.</p>
+<p><strong>Standard material (found in the reference texts).</strong> The definition of operations research and the phases of an OR study (§1, §4); linear programming, feasibility and optimality, sensitivity analysis and shadow prices (§3, §3.7); integer programming (§2.2); network-flow models (§2.3); Markov chains and Markov decision processes (§2.5); and queuing / waiting-line models (§2.6) are all standard, and are treated in the linear-programming, integer-programming, network, Markov-process, and queuing chapters of the reference texts. None is required reading for this course.</p>
+<p><strong>Specific results and tools.</strong></p>
+<ul>
+<li>§2.4 — the posterior probability is a direct application of <strong>Bayes’ theorem</strong> (standard probability). The reasoning error it exposes — judging a flagged lot by the test’s accuracy while ignoring how rare defects are — is the <strong>base-rate fallacy</strong>, documented by Tversky &amp; Kahneman (1974). The figures (4%, 90%, 8%) are illustrative.</li>
+<li>§2.6 — the waiting figures are computed from the standard single-server (M/M/1) results: average number in system <span class="math inline">\(L = \rho/(1-\rho)\)</span> and <strong>Little’s Law</strong> <span class="math inline">\(W = L/\lambda\)</span> (Little, 1961). The example is adapted from the instructor’s ISYE 371 notes.</li>
+<li>§3.6 — the Carpenter’s Dilemma is a product-mix linear program, a textbook staple, adapted from an in-class exercise in the instructor’s ISYE 671 course.</li>
+<li>§4 — <strong>AMPL</strong> is the modeling language of Fourer, Gay &amp; Kernighan (2003); <strong>Gurobi</strong> is a commercial solver from Gurobi Optimization, LLC.</li>
+</ul>
+<p><strong>Reference texts</strong> (optional; all named in the syllabus).</p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+<li>Rardin, R. L. (2017). <em>Optimization in Operations Research</em> (2nd ed.). Pearson.</li>
+</ul>
+<p><strong>Cited sources.</strong></p>
+<ul>
+<li>Little, J. D. C. (1961). A proof for the queuing formula: <span class="math inline">\(L = \lambda W\)</span>. <em>Operations Research, 9</em>(3), 383–387.</li>
+<li>Tversky, A., &amp; Kahneman, D. (1974). Judgment under uncertainty: Heuristics and biases. <em>Science, 185</em>(4157), 1124–1131.</li>
+<li>Fourer, R., Gay, D. M., &amp; Kernighan, B. W. (2003). <em>AMPL: A Modeling Language for Mathematical Programming</em> (2nd ed.). Duxbury / Brooks–Cole.</li>
+<li>Gurobi Optimization, LLC. <em>Gurobi Optimizer Reference Manual.</em> https://www.gurobi.com</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

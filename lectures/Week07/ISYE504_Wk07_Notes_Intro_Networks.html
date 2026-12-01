@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 7: Networks: transshipment and minimum-cost flow – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk07_Notes_Intro_Networks.md" download>Markdown</a> · <a href="ISYE504_Wk07_Notes_Intro_Networks.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-7-network-models-transshipment-and-minimum-cost-flow">Week 7: Network Models — Transshipment and Minimum-Cost Flow</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> October 5, 2026 | <strong>Reading:</strong> these notes, then the lab notebook.</p>
+<p><strong>Learning objective:</strong> Draw a distribution problem as a network of nodes and arcs, write one flow-conservation equation per node and a capacity on any arc that has one, solve the result in AMPL as a linear program, and check a network model by accounting for the flow at every node.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. Every figure below was produced by AMPL with Gurobi 13.0.3. All companies and cost data are constructed for this course.</em></p>
+<hr />
+<h2 id="structure-that-can-be-drawn">1 Structure that can be drawn</h2>
+<p>Many operations problems have the same shape: something moves from where it is to where it is needed, along a limited set of routes, at a cost per unit. Goods move from plants to customers through warehouses, and trucks run on lanes that hold only so much. Problems of this shape can be drawn, and the drawing is the model.</p>
+<p>A <strong>network</strong> consists of two kinds of objects.</p>
+<ul>
+<li>A <strong>node</strong> is a place where flow starts, ends or passes through: a plant, a warehouse, a customer, a town.</li>
+<li>An <strong>arc</strong> is a permitted route from one node to another, drawn as an arrow. The direction matters: an arc from Elgin to Naperville allows flow from Elgin to Naperville and not the reverse.</li>
+</ul>
+<p>Each arc carries a number that the model minimizes over, usually a cost per unit, a distance or a time. An arc may also carry a <strong>capacity</strong>, the most it can carry in the period, such as the trucks a carrier commits on a lane each week; an arc without one is unlimited. Each node carries what it supplies, what it requires, or neither.</p>
+<p>Figure 1 shows these elements on a small network. Each arc is labeled with its cost per unit and its capacity, in that order, so the arc from node 1 to node 2 costs 4 per unit and carries at most 10 units. Node 1 supplies 15 units, nodes 4 and 5 require 5 and 10, and nodes 2 and 3 only pass flow through. The node labels <span class="math inline">\(b_k\)</span> are explained in §2.1, and capacities are put to use in §4.</p>
+<p><img src="ISYE504_Wk07_Fig1_Generic_Network.png" alt="Figure 1. A generic network: nodes, arcs, costs and capacities." /></p>
+<p>The transportation model of Week 2 §5.5 was already a network. Its three plants and four distribution centers are seven nodes; its twelve lanes are twelve arcs, each from a plant to a center. The twelve variables <span class="math inline">\(x_{ij}\)</span> are the flows on the twelve arcs, and the optimal plan ($4,400) is a statement of how much moves along each arrow. Two facts from that model carry over to every model this week:</p>
+<ul>
+<li><strong>one decision variable per arc</strong>: the amount that flows along it;</li>
+<li><strong>one constraint per node</strong>: a statement about what enters and leaves it.</li>
+</ul>
+<p>The Week 2 model wrote two families of constraints, one for plants and one for centers. That was possible because every node there was one or the other. The models of this week contain nodes that both receive and ship, and they need a single rule that covers every kind of node.</p>
+<hr />
+<h2 id="flow-conservation">2 Flow conservation</h2>
+<h3 id="one-equation-per-node">2.1 One equation per node</h3>
+<p>For each node <span class="math inline">\(k\)</span>, let <span class="math inline">\(b_k\)</span> be its <strong>net demand</strong>: the amount the node requires, with the amount it supplies counted as negative. A plant that supplies 600 units has <span class="math inline">\(b_k = -600\)</span>; a customer that requires 250 units has <span class="math inline">\(b_k = 250\)</span>; a node that only passes flow through has <span class="math inline">\(b_k = 0\)</span>. <strong>Flow conservation</strong> at node <span class="math inline">\(k\)</span> states that what enters the node, less what leaves it, equals its net demand:</p>
+<p><span class="math display">\[
+\sum_{(i,k) \in A} x_{ik} \;-\; \sum_{(k,j) \in A} x_{kj} \;=\; b_k \qquad \text{for every node } k
+\]</span></p>
+<p>Here <span class="math inline">\(A\)</span> is the set of arcs. The first sum adds the flow on every arc that <strong>ends</strong> at <span class="math inline">\(k\)</span>, the inflow. The second adds the flow on every arc that <strong>starts</strong> at <span class="math inline">\(k\)</span>, the outflow. In words:</p>
+<blockquote>
+<p><strong>flow in − flow out = net demand</strong>, at every node.</p>
+</blockquote>
+<h3 id="what-the-equation-says-at-each-kind-of-node">2.2 What the equation says at each kind of node</h3>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th><span class="math inline">\(b_k\)</span></th>
+<th>Flow conservation reduces to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply (plant)</td>
+<td><span class="math inline">\(&lt; 0\)</span></td>
+<td>outflow − inflow = supply</td>
+</tr>
+<tr>
+<td>Demand (customer)</td>
+<td><span class="math inline">\(&gt; 0\)</span></td>
+<td>inflow − outflow = demand</td>
+</tr>
+<tr>
+<td>Transshipment (hub)</td>
+<td><span class="math inline">\(0\)</span></td>
+<td>inflow = outflow</td>
+</tr>
+</tbody>
+</table>
+<p>For the Week 2 model, where plants have no inflow and centers no outflow, the first row is <span class="math inline">\(\sum_j x_{ij} = s_i\)</span> and the second is <span class="math inline">\(\sum_i x_{ij} = d_j\)</span>. Week 2 §5.5 wrote these as <span class="math inline">\(\le\)</span> and <span class="math inline">\(\ge\)</span>, and observed that at the optimum every plant shipped its full supply and every center received exactly its requirement. Because total supply equaled total demand (1,200 units), the two inequalities could hold in no other way. Flow conservation states them as equations from the start.</p>
+<p>The third row is the new one. A <strong>transshipment node</strong> neither creates goods nor keeps them: whatever leaves it must have arrived, and whatever arrives must leave.</p>
+<h3 id="the-complete-model-and-total-supply-against-total-demand">2.3 The complete model, and total supply against total demand</h3>
+<p>A network model with costs on its arcs is then:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min \quad &amp; \sum_{(i,j) \in A} c_{ij} \, x_{ij}\\
+\text{subject to} \quad &amp; \sum_{(i,k) \in A} x_{ik} - \sum_{(k,j) \in A} x_{kj} \;=\; b_k &amp;&amp; \text{for all } k \in N\\
+&amp; x_{ij} \ge 0 &amp;&amp; \text{for all } (i,j) \in A
+\end{aligned}
+\]</span></p>
+<p>where <span class="math inline">\(N\)</span> is the set of nodes. The model has one variable for every arc and one conservation equation for every node. That count is also the first audit of any network model (§6).</p>
+<p>Adding the conservation equations of all the nodes gives a condition the data must meet. Every arc ends at one node and starts at another, so its flow is added once and subtracted once, and the left-hand sides sum to zero. Therefore</p>
+<p><span class="math display">\[
+\sum_{k \in N} b_k \;=\; 0 :
+\]</span></p>
+<p>total supply must equal total demand. If it does not, no plan satisfies every equation and the model is <code>infeasible</code>.</p>
+<p>In practice supply usually exceeds demand. The standard device is a <strong>dummy sink</strong>: one more node, here called <code>Unused</code>, whose net demand is the excess, joined to every supply node by an arc that costs nothing. Supply and demand then balance, and the flow from each plant into the dummy sink is that plant’s unused capacity. Nothing physical moves on these arcs; they record what is not shipped.</p>
+<h3 id="the-same-model-in-ampl">2.4 The same model in AMPL</h3>
+<p>AMPL can index a set of arcs directly: <code>set ARCS within {NODES, NODES}</code> declares a set of ordered pairs of nodes, and <code>sum {(i,k) in ARCS}</code> adds over the arcs that end at <code>k</code>. Because <code>k</code> is already fixed by the constraint’s own index, AMPL reads <code>(i,k)</code> as “every arc whose second node is <code>k</code>.”</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(N\)</span></td>
+<td><code>NODES</code></td>
+<td>the set of nodes</td>
+</tr>
+<tr>
+<td><span class="math inline">\(A\)</span></td>
+<td><code>ARCS</code></td>
+<td>the set of arcs, as ordered pairs <code>(i,j)</code></td>
+</tr>
+<tr>
+<td><span class="math inline">\(b_k\)</span></td>
+<td><code>netdemand</code></td>
+<td>net demand of node <span class="math inline">\(k\)</span>: positive for demand, negative for supply; 0 if not listed</td>
+</tr>
+<tr>
+<td><span class="math inline">\(c_{ij}\)</span></td>
+<td><code>cost</code></td>
+<td>cost per unit on arc <span class="math inline">\((i,j)\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(u_{ij}\)</span></td>
+<td><code>capacity</code></td>
+<td>most units arc <span class="math inline">\((i,j)\)</span> can carry; no limit if not listed (§4)</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_{ij}\)</span></td>
+<td><code>Ship</code></td>
+<td>units sent along arc <span class="math inline">\((i,j)\)</span></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>TotalCost</code>, <code>Conserve</code></td>
+<td>the objective and the constraint family</td>
+</tr>
+</tbody>
+</table>
+<pre><code># network.mod - minimum-cost network flow (Week 7)
+
+set NODES;
+set ARCS within {NODES, NODES};     # each arc is an ordered pair (from, to)
+
+param netdemand {NODES} default 0;         # b_k: demand &gt; 0, supply &lt; 0, transshipment 0
+param cost      {ARCS};                    # cost per unit on each arc
+param capacity  {ARCS} default Infinity;   # most units an arc can carry; no limit if not listed
+
+var Ship {(i,j) in ARCS} &gt;= 0, &lt;= capacity[i,j];   # units sent along each arc
+
+minimize TotalCost:
+    sum {(i,j) in ARCS} cost[i,j] * Ship[i,j];
+
+subject to Conserve {k in NODES}:   # flow in - flow out = net demand
+    sum {(i,k) in ARCS} Ship[i,k] - sum {(k,j) in ARCS} Ship[k,j] = netdemand[k];</code></pre>
+<p><code>default 0</code> means a node that does not appear in the <code>netdemand</code> list has net demand zero, so a hub needs no entry. The <code>capacity</code> line is the subject of §4. Until then it has no effect: <code>default Infinity</code> places no limit on an arc that is not listed. This model file is not specific to any one problem. Sections 3 and 4 solve two different problems with it, and Homework 6 solves two more; only the <code>.dat</code> file changes. That is the separation of model and data from Week 3, at its most useful.</p>
+<hr />
+<h2 id="transshipment-goods-that-pass-through">3 Transshipment: goods that pass through</h2>
+<h3 id="the-situation">3.1 The situation</h3>
+<p>Elburn Beverage Company bottles at two plants, Elgin and Joliet, and supplies four regional distributors. Some freight moves directly from a plant to a distributor. Some moves to a cross-dock in Naperville, where pallets are unloaded from inbound trucks and reloaded onto outbound trucks without being stored. The cross-dock is cheap to reach from both plants and close to Aurora, but every unit that passes through it pays two freight legs.</p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Role</th>
+<th>Supply</th>
+<th>Demand</th>
+<th>Net demand <span class="math inline">\(b_k\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elgin</td>
+<td>plant</td>
+<td>600</td>
+<td></td>
+<td>−600</td>
+</tr>
+<tr>
+<td>Joliet</td>
+<td>plant</td>
+<td>500</td>
+<td></td>
+<td>−500</td>
+</tr>
+<tr>
+<td>Naperville</td>
+<td>cross-dock</td>
+<td></td>
+<td></td>
+<td>0</td>
+</tr>
+<tr>
+<td>Rockford</td>
+<td>distributor</td>
+<td></td>
+<td>250</td>
+<td>250</td>
+</tr>
+<tr>
+<td>DeKalb</td>
+<td>distributor</td>
+<td></td>
+<td>200</td>
+<td>200</td>
+</tr>
+<tr>
+<td>Aurora</td>
+<td>distributor</td>
+<td></td>
+<td>300</td>
+<td>300</td>
+</tr>
+<tr>
+<td>Kankakee</td>
+<td>distributor</td>
+<td></td>
+<td>250</td>
+<td>250</td>
+</tr>
+<tr>
+<td>Unused</td>
+<td>dummy sink</td>
+<td></td>
+<td></td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<p>Supply totals 1,100 pallets a week and demand 1,000, so 100 pallets of capacity will go unused somewhere. The dummy sink <code>Unused</code> (§2.3) absorbs them, with an arc of zero cost from each plant.</p>
+<table>
+<thead>
+<tr>
+<th>Arc</th>
+<th>$/pallet</th>
+<th>Arc</th>
+<th>$/pallet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elgin → Naperville</td>
+<td>0.90</td>
+<td>Naperville → Rockford</td>
+<td>2.10</td>
+</tr>
+<tr>
+<td>Joliet → Naperville</td>
+<td>0.70</td>
+<td>Naperville → DeKalb</td>
+<td>1.40</td>
+</tr>
+<tr>
+<td>Elgin → Rockford</td>
+<td>1.90</td>
+<td>Naperville → Aurora</td>
+<td>0.50</td>
+</tr>
+<tr>
+<td>Elgin → DeKalb</td>
+<td>2.00</td>
+<td>Naperville → Kankakee</td>
+<td>1.60</td>
+</tr>
+<tr>
+<td>Joliet → Aurora</td>
+<td>1.50</td>
+<td>Joliet → Kankakee</td>
+<td>1.80</td>
+</tr>
+<tr>
+<td>Elgin → Unused</td>
+<td>0.00</td>
+<td>Joliet → Unused</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+<p>There is no direct arc from Elgin to Aurora or Kankakee, and none from Joliet to Rockford or DeKalb. The question is how many pallets should move on each of the ten real arcs.</p>
+<h3 id="the-model">3.2 The model</h3>
+<p>Eight nodes and twelve arcs, the dummy sink and its two arcs included, give eight conservation equations and twelve variables. Written out for four of the nodes, flow conservation reads:</p>
+<ul>
+<li><strong>Elgin</strong> (plant): <span class="math inline">\(0 - (x_{\text{E,N}} + x_{\text{E,R}} + x_{\text{E,D}} + x_{\text{E,U}}) = -600\)</span>. Elgin’s 600 pallets all leave, either on a real arc or into <code>Unused</code>.</li>
+<li><strong>Naperville</strong> (hub): <span class="math inline">\((x_{\text{E,N}} + x_{\text{J,N}}) - (x_{\text{N,R}} + x_{\text{N,D}} + x_{\text{N,A}} + x_{\text{N,K}}) = 0\)</span>. The cross-dock ships out exactly what it has received.</li>
+<li><strong>Aurora</strong> (distributor): <span class="math inline">\((x_{\text{N,A}} + x_{\text{J,A}}) - 0 = 300\)</span>. Aurora receives exactly what it orders.</li>
+<li><strong>Unused</strong> (dummy sink): <span class="math inline">\(x_{\text{E,U}} + x_{\text{J,U}} = 100\)</span>. The two plants together leave 100 pallets unshipped.</li>
+</ul>
+<p>The other four equations follow the same pattern. None of them has to be typed: <code>network.mod</code> generates all eight from the single <code>Conserve</code> line, and the <code>.dat</code> file supplies the nodes, the arcs and the numbers.</p>
+<h3 id="the-answer">3.3 The answer</h3>
+<p>Solved with <code>network.mod</code> and the Elburn data, the model returns <code>solved</code> at a weekly freight cost of <strong>$1,695</strong>. Figure 2 shows the plan.</p>
+<p><img src="ISYE504_Wk07_Fig2_Elburn_Network.png" alt="Figure 2. Elburn Beverage: arcs, unit costs and the optimal flows." /></p>
+<table>
+<thead>
+<tr>
+<th>Arc</th>
+<th>Pallets</th>
+<th>Arc</th>
+<th>Pallets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elgin → Rockford</td>
+<td>250</td>
+<td>Joliet → Naperville</td>
+<td>250</td>
+</tr>
+<tr>
+<td>Elgin → DeKalb</td>
+<td>200</td>
+<td>Joliet → Kankakee</td>
+<td>250</td>
+</tr>
+<tr>
+<td>Elgin → Naperville</td>
+<td>50</td>
+<td>Naperville → Aurora</td>
+<td>300</td>
+</tr>
+<tr>
+<td>Elgin → Unused</td>
+<td>100</td>
+<td>Joliet → Unused</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Four things can be read from the plan.</p>
+<ol type="1">
+<li><strong>The hub balances.</strong> Naperville receives 50 + 250 = 300 pallets and ships 300, all to Aurora. Flow is conserved at the hub, as its equation requires.</li>
+<li><strong>Joliet is the scarce plant.</strong> It ships its full 500 pallets; Elgin ships 500 of its 600. The dummy sink receives 100 pallets, all from Elgin, so all of the unused capacity is at Elgin. Joliet’s pallets are the more valuable: through the cross-dock they reach Aurora at $1.20, cheaper than any route from Elgin to any distributor.</li>
+<li><strong>The hub wins on one lane only.</strong> Joliet to Aurora through Naperville costs $0.70 + $0.50 = $1.20, against $1.50 direct, so Aurora is served through the cross-dock. Every other distributor is cheaper to serve directly. Kankakee, for instance, costs $1.80 direct from Joliet and $2.30 through Naperville.</li>
+<li><strong>The hub is still essential.</strong> Removing Naperville makes the model <code>infeasible</code>. Joliet alone cannot cover Aurora and Kankakee (550 pallets against 500), and Elgin has no direct arc to either. A node that carries only 300 of 1,000 pallets is the one that makes the plan possible at all.</li>
+</ol>
+<p>The fourth point is a general one. The value of a transshipment node is not measured by how much flow it carries.</p>
+<hr />
+<h2 id="minimum-cost-flow-arcs-with-limits">4 Minimum-cost flow: arcs with limits</h2>
+<h3 id="the-situation-1">4.1 The situation</h3>
+<p>Elburn’s plan in §3.3 assumed that any number of pallets could move on any arc. Its carriers say otherwise. Three lanes have weekly limits:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Arc</th>
+<th>Limit (pallets/week)</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joliet → Naperville</td>
+<td>150</td>
+<td>the carrier commits three trucks a week</td>
+</tr>
+<tr>
+<td>Naperville → Aurora</td>
+<td>250</td>
+<td>Aurora’s receiving dock has a fixed number of appointments</td>
+</tr>
+<tr>
+<td>Elgin → DeKalb</td>
+<td>150</td>
+<td>one contracted carrier, no spot trucks</td>
+</tr>
+</tbody>
+</table>
+<p>The §3.3 plan sends 250 pallets on the first lane, 300 on the second and 200 on the third. It violates all three limits and cannot be carried out.</p>
+<h3 id="the-model-1">4.2 The model</h3>
+<p>A limit on an arc is a <strong>capacity</strong>. Writing <span class="math inline">\(u_{ij}\)</span> for the capacity of arc <span class="math inline">\((i,j)\)</span>, the model of §2.3 gains one condition per limited arc:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min \quad &amp; \sum_{(i,j) \in A} c_{ij} \, x_{ij}\\
+\text{subject to} \quad &amp; \sum_{(i,k) \in A} x_{ik} - \sum_{(k,j) \in A} x_{kj} \;=\; b_k &amp;&amp; \text{for all } k \in N\\
+&amp; 0 \le x_{ij} \le u_{ij} &amp;&amp; \text{for all } (i,j) \in A
+\end{aligned}
+\]</span></p>
+<p>This is the <strong>minimum-cost flow model</strong>, the general form of every network model in this course. Transportation (§1) and transshipment (§3) are the cases in which no arc has a limit, so that <span class="math inline">\(u_{ij}\)</span> is effectively infinite. Week 8 shows that the shortest-path and maximum-flow problems are special cases as well.</p>
+<p>In AMPL the capacity is an upper bound on the variable, declared with it:</p>
+<pre><code>param capacity {ARCS} default Infinity;
+var Ship {(i,j) in ARCS} &gt;= 0, &lt;= capacity[i,j];</code></pre>
+<p>The <code>.dat</code> file lists only the limited arcs:</p>
+<pre><code>param capacity :=
+  Joliet      Naperville   150
+  Naperville  Aurora       250
+  Elgin       DeKalb       150;</code></pre>
+<p>Every other arc takes the default, <code>Infinity</code>, and is unlimited. A capacity is a <strong>bound</strong> on a variable, not a constraint: AMPL still builds eight <code>Conserve</code> constraints for eight nodes, and the count check of §6 is unchanged.</p>
+<h3 id="the-answer-1">4.3 The answer</h3>
+<p>The model returns <code>solved</code> at <strong>$1,735 per week</strong>, $40 more than the unlimited plan.</p>
+<table>
+<thead>
+<tr>
+<th>Arc</th>
+<th>Pallets</th>
+<th>Limit</th>
+<th>Arc</th>
+<th>Pallets</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elgin → Rockford</td>
+<td>250</td>
+<td></td>
+<td>Joliet → Naperville</td>
+<td><strong>150</strong></td>
+<td>150</td>
+</tr>
+<tr>
+<td>Elgin → DeKalb</td>
+<td><strong>150</strong></td>
+<td>150</td>
+<td>Joliet → Kankakee</td>
+<td>250</td>
+<td></td>
+</tr>
+<tr>
+<td>Elgin → Naperville</td>
+<td>150</td>
+<td></td>
+<td>Joliet → Aurora</td>
+<td>50</td>
+<td></td>
+</tr>
+<tr>
+<td>Naperville → Aurora</td>
+<td><strong>250</strong></td>
+<td>250</td>
+<td>Naperville → DeKalb</td>
+<td>50</td>
+<td></td>
+</tr>
+<tr>
+<td>Elgin → Unused</td>
+<td>50</td>
+<td></td>
+<td>Joliet → Unused</td>
+<td>50</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Four things can be read from the plan.</p>
+<ol type="1">
+<li><strong>Every limit is full.</strong> The three limited arcs carry exactly their capacities. A capacity that is full is the arc version of a binding constraint (Week 4).</li>
+<li><strong>Flow moves to the next-cheapest route.</strong> DeKalb’s last 50 pallets go Elgin → Naperville → DeKalb at $0.90 + $1.40 = $2.30 instead of $2.00 direct. Aurora’s last 50 come direct from Joliet at $1.50 instead of $1.20 through the hub. Flow is still conserved at Naperville: 300 in, 300 out.</li>
+<li><strong>Spare capacity moves.</strong> The dummy sink now receives 50 pallets from each plant: Elgin ships 550 and Joliet 450. Joliet had none in §3.3. Its cheapest outlet, the Joliet–Naperville lane, is now limited, and the plant’s own capacity is no longer what constrains it.</li>
+<li><strong>Limits interact.</strong> Removing the limits one at a time and re-solving lowers the cost by $10 (Joliet → Naperville), $5 (Naperville → Aurora) and $15 (Elgin → DeKalb). Removing all three lowers it by $40, not by $30. The cost of a limit depends on which other limits are present, so the value of relaxing one is found by re-solving, not by adding up.</li>
+</ol>
+<p>A capacity can also make a model <code>infeasible</code>. DeKalb can be reached only from Elgin directly and from Naperville. If the Naperville → DeKalb lane were also limited, to 40 pallets, at most 150 + 40 = 190 pallets could reach DeKalb against a demand of 200, and the solver would report <code>infeasible</code>. The check is the same as for a missing hub (§3.3): the total capacity of the arcs into a demand node must be at least its demand.</p>
+<hr />
+<h2 id="why-the-answers-come-out-whole">5 Why the answers come out whole</h2>
+<p>In every model of this week the answer was in whole numbers: whole pallets, with or without limits on the arcs. Nothing in <code>network.mod</code> asked for whole numbers. The variable <code>Ship</code> is declared <code>&gt;= 0</code> and nothing more; it is not <code>integer</code> and not <code>binary</code>.</p>
+<p>The result, stated without proof, is this:</p>
+<blockquote>
+<p><strong>If every constraint of a linear program is a flow-conservation equation of the kind in §2, apart from capacities on single arcs, and every net demand and capacity is a whole number, then the model has a whole-number optimal solution, and solvers such as Gurobi return one.</strong></p>
+</blockquote>
+<p>The arc costs do not need to be whole numbers. Elburn’s costs are in cents, and the flows are still whole pallets. The result is the reason networks occupy a special place in practice. A distribution network with thousands of nodes and hundreds of thousands of arcs is solved as a linear program, without the branch tree of Week 6. Declaring its variables integer would add work and change nothing in the answer.</p>
+<p>The result has a boundary, and it is the important part for modeling.</p>
+<ul>
+<li><strong>It holds</strong> when the only constraints are conservation equations and capacities on single arcs, as in §4, provided the capacities are whole numbers.</li>
+<li><strong>It fails</strong> as soon as a constraint is added that is not about one node’s flow: for example, “the Elgin–Naperville and Joliet–Aurora lanes share one carrier, which can move at most 180 pallets a week on the two together,” or “if Naperville is used at all, it costs $400 a week to open.” Such a model may return fractions, and if whole numbers are required the variables must be declared <code>integer</code> or <code>binary</code> again. Plano’s single-sourcing requirement in Week 5 §6 is of this kind, which is why that model needed binary variables even though it looks like a transportation model.</li>
+</ul>
+<p>A practical rule follows. When a network model returns fractional flows, either a net demand or a capacity is not a whole number, or something in the model is not a network constraint. The second possibility is worth checking first.</p>
+<hr />
+<h2 id="checking-a-network-model">6 Checking a network model</h2>
+<p>The five-minute routine of Week 1 (units, variable definitions, constraint count, a tiny instance, one perturbed input) applies to network models. Two of its checks take a specific and very effective form.</p>
+<p><strong>Check 3, constraint count, becomes a node count.</strong> A network model needs one conservation equation for every node. AMPL reports how many it built:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>m.get_constraint(<span class="st">&quot;Conserve&quot;</span>).num_instances()</span></code></pre></div>
+<p>For Elburn that number must be 8, the dummy sink included. A smaller number means some node has no constraint, and whether that matters depends on the rest of the model. When every other node has a conservation equation and total supply equals total demand, a single missing equation is implied by the others: adding all of the equations gives <span class="math inline">\(0 = 0\)</span> (§2.3), so any one of them follows from the rest, and nothing changes. When the plants are written as inequalities instead, the Week 2 habit, nothing replaces the missing equation, and a node without one can ship goods it never received. The count is therefore checked in every model. The same check applies to variables: <code>m.get_variable("Ship").num_instances()</code> must equal the number of arcs, 12 for Elburn.</p>
+<p><strong>Check 4, a tiny instance, becomes a flow account.</strong> After the solve, add up the inflow and outflow of each transshipment node in the reported plan. Inflow must equal outflow at every hub. A hub that ships more than it receives is creating goods, and the model’s cost is too low by the cost of the freight it did not pay for.</p>
+<p>A missing conservation equation, or one written as an inequality, is the characteristic error in network models, for a specific reason. The habit formed by Week 2 is one constraint family for plants, written as <span class="math inline">\(\le\)</span>, and one for customers. A model written from that habit, by a person or by an AI tool, often gives hubs no constraint at all. The model then solves, returns <code>solved</code>, and reports a cost lower than the true optimum. Nothing about the solver’s output signals the error. The node count and the flow account do. The lab works one such case through from start to finish.</p>
+<hr />
+<h2 id="summary-the-vocabulary-of-week-7">7 Summary — the Vocabulary of Week 7</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Node</strong></td>
+<td>A place where flow starts, ends or passes through.</td>
+</tr>
+<tr>
+<td><strong>Arc</strong></td>
+<td>A permitted, directed route between two nodes. One decision variable per arc.</td>
+</tr>
+<tr>
+<td><strong>Net demand</strong></td>
+<td><span class="math inline">\(b_k\)</span>: what a node requires, with what it supplies counted as negative.</td>
+</tr>
+<tr>
+<td><strong>Supply node</strong></td>
+<td>A node with <span class="math inline">\(b_k &lt; 0\)</span>, such as a plant.</td>
+</tr>
+<tr>
+<td><strong>Demand node</strong></td>
+<td>A node with <span class="math inline">\(b_k &gt; 0\)</span>, such as a customer.</td>
+</tr>
+<tr>
+<td><strong>Transshipment node</strong></td>
+<td>A node with <span class="math inline">\(b_k = 0\)</span>, such as a hub or a town passed through. Inflow equals outflow.</td>
+</tr>
+<tr>
+<td><strong>Flow conservation</strong></td>
+<td>flow in − flow out = net demand, one equation per node.</td>
+</tr>
+<tr>
+<td><strong>Dummy sink</strong></td>
+<td>A node that absorbs excess supply through zero-cost arcs, so that total supply equals total demand.</td>
+</tr>
+<tr>
+<td><strong>Transshipment model</strong></td>
+<td>A network in which some nodes both receive and ship.</td>
+</tr>
+<tr>
+<td><strong>Capacity</strong></td>
+<td>The most an arc can carry, <span class="math inline">\(x_{ij} \le u_{ij}\)</span>; written in AMPL as a bound on the variable.</td>
+</tr>
+<tr>
+<td><strong>Minimum-cost flow model</strong></td>
+<td>The general network model: flow conservation at every node, capacities on arcs, least total cost.</td>
+</tr>
+<tr>
+<td><strong>Integrality</strong></td>
+<td>The property that a network model with whole-number net demands and capacities returns whole-number flows without being told to.</td>
+</tr>
+</tbody>
+</table>
+<p>Three points carry the week.</p>
+<ol type="1">
+<li>A problem that can be drawn as nodes and arcs is modeled by writing one flow-conservation equation per node and one variable per arc. Transportation and transshipment are special cases of one minimum-cost flow model, solved by one model file with different data.</li>
+<li>Integrality is free only while every constraint is a conservation equation or a capacity on a single arc. A side rule that ties two arcs or two nodes together, or a fixed cost, removes it.</li>
+<li>A network model is checked by counting its conservation equations against its nodes and by accounting for the flow at every hub. A missing conservation equation does not stop the solve.</li>
+</ol>
+<hr />
+<h2 id="practice-drawing-and-checking-networks">Practice — Drawing and Checking Networks</h2>
+<p>Ungraded, and intended before Homework 6. Each item can be answered from these notes without a computer.</p>
+<ol type="1">
+<li>In the Elburn model, write out the conservation equations for Joliet and for Kankakee in full, using the arc names of §3.1. Then state what the solver would report if the dummy sink were removed and the plants’ net demands left at −600 and −500, and why.</li>
+<li>Elburn adds a direct arc from Elgin to Aurora at $1.30 per pallet. Without solving, predict which flows in §3.3 change, by how many pallets, and by how much the weekly cost falls. Does the cross-dock still carry flow?</li>
+<li>The Joliet–Naperville carrier of §4.1 offers a fourth truck, raising that lane’s limit from 150 to 200 pallets. Using §4.3, state the most the extra truck can save Elburn per week, and explain why the saving cannot exceed that figure even though the cross-dock route is $0.30 a pallet cheaper than Joliet’s direct lane to Aurora.</li>
+<li>Elburn’s Naperville cross-dock closes, and every arc into or out of it is removed. Using the net demands of §3.1, explain without solving why the model becomes <code>infeasible</code>, and name one new arc that, at any cost, would make it feasible again.</li>
+<li>In the capacitated Elburn model, a planner adds the rule that the Elgin–Naperville and Joliet–Aurora lanes together carry at most a stated number of pallets. Is this a capacity of the kind in §4? Using §5, state what may happen to the solution of the linear program, and what the declaration of <code>Ship</code> must become if whole pallets are required.</li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and draw on the instructor’s own ISYE 671 (Spring 2026) course materials, re-leveled for this course. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Network terminology and minimum-cost flow: Hillier &amp; Lieberman, §§10.2 and 10.6; Rardin, §10.1; Taha, Ch. 6.</li>
+<li>Transshipment: Hillier &amp; Lieberman, §23.1.</li>
+<li>Why network models return whole-number answers (§5): Rardin, §10.5.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>All companies and cost data are constructed for teaching.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Rardin, R. L. (2017). <em>Optimization in Operations Research</em> (2nd ed.). Pearson.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+<li>Fourer, R., Gay, D. M., &amp; Kernighan, B. W. (2003). <em>AMPL: A Modeling Language for Mathematical Programming</em> (2nd ed.). Duxbury / Brooks–Cole.</li>
+<li>Gurobi Optimization, LLC. <em>Gurobi Optimizer Reference Manual.</em> https://www.gurobi.com</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

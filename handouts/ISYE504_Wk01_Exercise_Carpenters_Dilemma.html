@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercise: the Carpenter’s Dilemma – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html">Homework</a><a href="../resources.html" class="on">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../resources.html">← Resources</a><span>Download: <a href="ISYE504_Wk01_Exercise_Carpenters_Dilemma.md" download>Markdown</a> · <a href="ISYE504_Wk01_Exercise_Carpenters_Dilemma.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="week-1-exercise-the-carpenters-dilemma">Week 1 Exercise — The Carpenter’s Dilemma</h1>
+<p><em>This exercise was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<blockquote>
+<p><strong>Learning objective.</strong> See for yourself why a small resource-allocation decision resists intuition — and what an AI tool does and does not get right when handed one.</p>
+</blockquote>
+<p><strong>Any tool:</strong> paper, calculator, Excel, Python, ChatGPT, Claude, Gemini, guessing.</p>
+<p>You are <strong>not</strong> graded for this exercise.</p>
+<h2 id="the-situation">The situation</h2>
+<p>You are the production manager of a small furniture workshop making two products from oak — <strong>dining tables</strong> and <strong>dining chairs</strong> — and you want next week’s most profitable plan.</p>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Profit per unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Table</td>
+<td>$100</td>
+</tr>
+<tr>
+<td>Chair</td>
+<td>$30</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Available</th>
+<th>Per table</th>
+<th>Per chair</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oak lumber</td>
+<td>200 board-feet</td>
+<td>20 board-feet</td>
+<td>5 board-feet</td>
+</tr>
+<tr>
+<td>Skilled labor</td>
+<td>40 hours</td>
+<td>5 hours</td>
+<td>2 hours</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sales policy — read carefully.</strong> Customers buy dining <em>sets</em>, so for every table you produce, you must produce <strong>at least four chairs</strong>. Extra chairs are fine; fewer than four per table is not.</p>
+<p><strong>Whole units.</strong> You cannot sell part of a table or chair — every quantity must be a whole number, and none can be negative.</p>
+<h2 id="your-task">Your task</h2>
+<ol type="1">
+<li><strong>The plan.</strong> How many tables and chairs next week?</li>
+<li><strong>The result.</strong> What total profit does it earn?</li>
+<li><strong>The method.</strong> How did you get your answer, and how do you know it’s any good? If you used a tool, which one, and did you check its answer? If you guessed, how did you confirm it’s even <em>allowed</em> under the rules?</li>
+</ol>
+<h2 id="what-to-post">What to post</h2>
+<p>Four lines: your tables and chairs; your profit; one sentence on method; one sentence on how confident you are and why. If you used AI, add: did you check its answer, and how?</p>
+<hr />
+<p><em>Adapted from <code>ISYE 671 / In-Class Exercise: The Carpenter's Dilemma</code>, re-leveled for asynchronous delivery. Numbers unchanged.</em></p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

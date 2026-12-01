@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4: Sensitivity analysis – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk04_Notes_Sensitivity_Analysis.md" download>Markdown</a> · <a href="ISYE504_Wk04_Notes_Sensitivity_Analysis.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-4-sensitivity-analysis-of-linear-programs">Week 4: Sensitivity Analysis of Linear Programs</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> September 14, 2026 | <strong>Reading:</strong> these notes, then the lab notebook.</p>
+<p><strong>Learning objective:</strong> Read the shadow prices, right-hand-side ranges and objective-coefficient ranges that a solver reports for a linear program, state what each one licenses a manager to conclude, and re-solve the model when the report is not enough.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. Every figure below was produced by AMPL with Gurobi and cross-checked with an independent solver.</em></p>
+<hr />
+<h2 id="the-answer-is-not-the-end">1 The Answer Is Not the End</h2>
+<p>Week 3 closed with a solved model: Kishwaukee Fabrication should make 200 brackets, 150 housings and 60 drive frames next week, for a contribution margin of $15,700. That plan is correct for the numbers in <code>allocation.dat</code>. None of those numbers is certain. The margins rest on cost allocations, the capacities on attendance and machine availability, and every one of them will be different next week.</p>
+<p>A plan that is optimal for one set of estimates is therefore only half an answer. The other half is a statement of how the answer depends on the estimates, and it is what a plant manager actually asks for:</p>
+<ol type="1">
+<li><strong>Which resource is worth more of, and how much more?</strong> Overtime, a second shift and a rented machine all have a price. The model can say what an additional hour is worth.</li>
+<li><strong>How far can a number move before that answer stops holding?</strong></li>
+<li><strong>How wrong can a margin be before the plan itself should change?</strong></li>
+</ol>
+<p><em>Sensitivity analysis</em> is the name for answering these questions from a solved model. For a linear program the solver computes most of what is needed at no additional cost, as a by-product of finding the optimum, and reports it on request. This week covers two families of that output: what happens when a <strong>right-hand side</strong> changes — a capacity, a demand, a contract quantity — and what happens when an <strong>objective coefficient</strong> changes — a margin or a cost.</p>
+<p>The model is the Week 2 §5.1 formulation, unchanged:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max\quad &amp; 20x_1 + 42x_2 + 90x_3 &amp;&amp; \text{(\$ per week)}\\
+\text{s.t.}\quad &amp; 0.5x_1 + 0.8x_2 + 2.0x_3 \le 340 &amp;&amp; \text{(machining, hours)}\\
+&amp; 0.2x_1 + 0.6x_2 + 1.0x_3 \le 190 &amp;&amp; \text{(welding, hours)}\\
+&amp; 0.1x_1 + 0.2x_2 + 0.5x_3 \le 80 &amp;&amp; \text{(inspection, hours)}\\
+&amp; x_1 \ge 120 &amp;&amp; \text{(contract, brackets)}\\
+&amp; x_1,\, x_2,\, x_3 \ge 0
+\end{aligned}
+\]</span></p>
+<p>with <span class="math inline">\(x_1\)</span>, <span class="math inline">\(x_2\)</span>, <span class="math inline">\(x_3\)</span> the brackets, housings and frames produced next week. In the general form of Week 2, <span class="math inline">\(c_j\)</span> is the margin on product <span class="math inline">\(j\)</span>, <span class="math inline">\(a_{rj}\)</span> the use of resource <span class="math inline">\(r\)</span> per unit of product <span class="math inline">\(j\)</span>, and <span class="math inline">\(b_r\)</span> the amount of resource <span class="math inline">\(r\)</span> available.</p>
+<hr />
+<h2 id="binding-constraints-and-slack">2 Binding Constraints and Slack</h2>
+<p>The first question to put to any solution is which constraints it presses against.</p>
+<table>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Right-hand side</th>
+<th>Used by the plan</th>
+<th>Slack</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machining (h)</td>
+<td>340</td>
+<td>340</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Welding (h)</td>
+<td>190</td>
+<td>190</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Inspection (h)</td>
+<td>80</td>
+<td>80</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Contract (brackets)</td>
+<td>120</td>
+<td>200</td>
+<td>80</td>
+</tr>
+</tbody>
+</table>
+<p>A constraint is <strong>binding</strong> when the plan uses all of it: its slack is zero. All three departments are binding. The contract is not; the plan makes 80 more brackets than the customer requires. For a <span class="math inline">\(\le\)</span> constraint the unused amount is called <em>slack</em>; for a <span class="math inline">\(\ge\)</span> constraint the excess over the requirement is called <em>surplus</em>. AMPL reports both under the single name <code>slack</code>.</p>
+<p>The distinction matters because only a binding constraint is holding the objective back. Loosening a non-binding constraint changes nothing: the contract could be cut from 120 brackets to zero and the plan would stay at 200 brackets and $15,700. Every question about what additional resource is worth is therefore a question about the binding constraints.</p>
+<hr />
+<h2 id="shadow-prices">3 Shadow Prices</h2>
+<p><strong>The shadow price of a constraint is the change in the optimal objective value per unit increase in its right-hand side, all other data held fixed.</strong> Solvers also call it the <em>dual value</em> or <em>dual</em>; the three terms mean the same number. This course writes it <span class="math inline">\(\pi_r\)</span> for constraint <span class="math inline">\(r\)</span>.</p>
+<p>For Kishwaukee:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Shadow price <span class="math inline">\(\pi_r\)</span></th>
+<th>Reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machining</td>
+<td>$20 per hour</td>
+<td>One more machining hour raises weekly margin by $20</td>
+</tr>
+<tr>
+<td>Welding</td>
+<td>$30 per hour</td>
+<td>One more welding hour raises weekly margin by $30</td>
+</tr>
+<tr>
+<td>Inspection</td>
+<td>$40 per hour</td>
+<td>One more inspection hour raises weekly margin by $40</td>
+</tr>
+<tr>
+<td>Contract</td>
+<td>$0 per bracket</td>
+<td>Changing the contract quantity by one bracket changes nothing</td>
+</tr>
+</tbody>
+</table>
+<p>Three properties follow from the definition.</p>
+<p><strong>A shadow price has units, and they are the objective’s units divided by the constraint’s units.</strong> Machining is worth $20 <em>per hour</em>, not $20. The distinction is not pedantic: a rate reported as if it were a total is the form in which shadow prices are most often misused.</p>
+<p><strong>A non-binding constraint has a shadow price of zero.</strong> The contract has 80 brackets of surplus, so a small change in it cannot affect the plan. The converse does not hold, and it is a common error: a binding constraint <em>can</em> report a zero shadow price, which then says nothing about what happens if that constraint is tightened.</p>
+<p><strong>The sign is set by the direction in which the objective moves.</strong> In a maximization, more of a scarce resource can only help, so a binding capacity constraint has a positive shadow price. In a minimization, raising a requirement — a demand that must be met, a specification that must be achieved — raises cost, and the shadow price is positive; raising an amount available — a supply, a budget — lowers cost, and the shadow price is negative. The reading rule never changes: the shadow price is the rate of change of the objective as the right-hand side increases.</p>
+<p><strong>What a shadow price is for.</strong> It is the most that should be paid for one more unit of the resource. Overtime in the welding department is worth buying at any price below $30 an hour, and not at any price above it. A shadow price is a price ceiling for a purchase decision, stated in the objective’s own currency.</p>
+<hr />
+<h2 id="how-far-a-shadow-price-holds-right-hand-side-ranging">4 How Far a Shadow Price Holds: Right-Hand-Side Ranging</h2>
+<p>A shadow price is a rate, and like any rate it holds only over an interval. The solver reports that interval as a <strong>right-hand-side range</strong>: the lowest and highest values of <span class="math inline">\(b_r\)</span> over which <span class="math inline">\(\pi_r\)</span> stays constant.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Current <span class="math inline">\(b_r\)</span></th>
+<th>Shadow price</th>
+<th>RHS range</th>
+<th>Allowable decrease</th>
+<th>Allowable increase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machining (h)</td>
+<td>340</td>
+<td>$20</td>
+<td>332 to 370</td>
+<td>8</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Welding (h)</td>
+<td>190</td>
+<td>$30</td>
+<td>160 to 220</td>
+<td>30</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Inspection (h)</td>
+<td>80</td>
+<td>$40</td>
+<td>75.71 to 82</td>
+<td>4.29</td>
+<td><strong>2</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Inspection is the most valuable resource per hour, and also the one whose value runs out fastest.</p>
+<h3 id="the-rate-expires-an-inspection-sweep">4.1 The rate expires: an inspection sweep</h3>
+<p>The meaning of the range is clearest when the model is re-solved for a sequence of inspection capacities, one hour apart, with everything else fixed.</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr>
+<th>Inspection hours</th>
+<th>76</th>
+<th>77</th>
+<th>78</th>
+<th>79</th>
+<th><strong>80</strong></th>
+<th>81</th>
+<th>82</th>
+<th>83</th>
+<th>84</th>
+<th>86</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimal margin ($)</td>
+<td>15,540</td>
+<td>15,580</td>
+<td>15,620</td>
+<td>15,660</td>
+<td><strong>15,700</strong></td>
+<td>15,740</td>
+<td>15,780</td>
+<td>15,780</td>
+<td>15,780</td>
+<td>15,780</td>
+</tr>
+<tr>
+<td>Gain from the previous hour ($)</td>
+<td>—</td>
+<td>40</td>
+<td>40</td>
+<td>40</td>
+<td>40</td>
+<td>40</td>
+<td>40</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The margin climbs a straight line at $40 an hour and then goes flat at exactly 82 hours, the upper end of the reported range. The reason is visible in the plan. To use additional inspection time with machining and welding still full, the plan shifts production away from brackets and housings and toward frames: at 82 hours it makes 120 brackets, 130 housings and 88 frames. Brackets have then reached the contract floor of 120, and the shift can go no further. Beyond that point additional inspection hours cannot be used and are worth nothing.</p>
+<p>The general statement: <strong>the endpoints of a right-hand-side range are the values at which the set of binding constraints changes.</strong> Inside the range the same constraints bind and the same rate applies. At the endpoint something new binds, or something stops binding, and the rate changes.</p>
+<h3 id="why-the-range-matters-twenty-extra-hours">4.2 Why the range matters: twenty extra hours</h3>
+<p>Kishwaukee is offered 20 additional hours in one department of its choosing. The shadow prices rank inspection first. Multiplying through and then checking by re-solving:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Department</th>
+<th>Shadow price</th>
+<th>Prediction (20 h × price)</th>
+<th>Allowable increase</th>
+<th>Actual gain (re-solved)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machining</td>
+<td>$20</td>
+<td>$400</td>
+<td>30</td>
+<td>$400</td>
+</tr>
+<tr>
+<td>Welding</td>
+<td>$30</td>
+<td>$600</td>
+<td>30</td>
+<td><strong>$600</strong></td>
+</tr>
+<tr>
+<td>Inspection</td>
+<td>$40</td>
+<td>$800</td>
+<td>2</td>
+<td><strong>$80</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Where the offer lies inside the range, the prediction is exact. Where it does not, the prediction is wrong by a factor of ten, and the ranking inverts: welding, not inspection, is the right place for the hours. <strong>A shadow price multiplied by a quantity is valid only if the quantity lies within the allowable range.</strong> Checking the range is the step that makes the multiplication legitimate.</p>
+<h3 id="the-range-is-not-symmetric">4.3 The range is not symmetric</h3>
+<p>The allowable decrease on inspection is 4.29 hours, not 2. Below 75.71 hours the loss per hour rises to $180: losing six inspection hours, from 80 to 74, costs $480, not the $240 that six times $40 suggests. Outside its range a shadow price <strong>overstates the gain</strong> from adding a resource and <strong>understates the loss</strong> from removing one. Both errors point in the same direction — toward optimism — which is why they survive review.</p>
+<hr />
+<h2 id="objective-coefficient-ranging">5 Objective-Coefficient Ranging</h2>
+<p>The second question concerns the margins. For each variable the solver reports an <strong>objective-coefficient range</strong>: the interval over which <span class="math inline">\(c_j\)</span> can move, all other data held fixed, without changing the optimal plan.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Product</th>
+<th>Current margin <span class="math inline">\(c_j\)</span></th>
+<th>Units in plan</th>
+<th>Objective-coefficient range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bracket</td>
+<td>$20</td>
+<td>200</td>
+<td>$18.00 to $21.00</td>
+</tr>
+<tr>
+<td>Housing</td>
+<td>$42</td>
+<td>150</td>
+<td>$36.00 to $46.00</td>
+</tr>
+<tr>
+<td>Frame</td>
+<td>$90</td>
+<td>60</td>
+<td>$87.14 to $100.00</td>
+</tr>
+</tbody>
+</table>
+<p>Two things change when a margin moves, and the range governs only one of them.</p>
+<p><strong>Inside the range, the plan does not change, but the objective value does.</strong> A housing margin of $44 instead of $42 leaves the plan at 200, 150 and 60 and raises the weekly margin by <span class="math inline">\(2 \times 150 = \$300\)</span>, to $16,000. Within the range the objective changes at a rate equal to the variable’s value in the plan.</p>
+<p><strong>Outside the range, the plan changes.</strong> A sweep of the housing margin makes the boundaries concrete:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>Housing margin ($)</th>
+<th>34</th>
+<th>36</th>
+<th>37</th>
+<th>40</th>
+<th><strong>42</strong></th>
+<th>44</th>
+<th>46</th>
+<th>47</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brackets</td>
+<td>200</td>
+<td>200</td>
+<td>200</td>
+<td>200</td>
+<td><strong>200</strong></td>
+<td>200</td>
+<td>‡</td>
+<td>371.4</td>
+</tr>
+<tr>
+<td>Housings</td>
+<td>0</td>
+<td>‡</td>
+<td>150</td>
+<td>150</td>
+<td><strong>150</strong></td>
+<td>150</td>
+<td>‡</td>
+<td>192.9</td>
+</tr>
+<tr>
+<td>Frames</td>
+<td>120</td>
+<td>‡</td>
+<td>60</td>
+<td>60</td>
+<td><strong>60</strong></td>
+<td>60</td>
+<td>‡</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Weekly margin ($)</td>
+<td>14,800</td>
+<td>14,800</td>
+<td>14,950</td>
+<td>15,400</td>
+<td><strong>15,700</strong></td>
+<td>16,000</td>
+<td>16,300</td>
+<td>16,492.86</td>
+</tr>
+</tbody>
+</table>
+<p><em>‡ At exactly $36 and $46 two plans earn the same margin, and the solver may report either.</em></p>
+<p>Below $36 housings are not worth making at all and frames take their place; above $46 frames drop out. The width of the range is a statement of how much confidence the plan requires in the margin estimate. Brackets are the delicate case here: their range is $18 to $21, so an overhead allocation that is uncertain by more than a dollar upward is enough to change the recommended schedule.</p>
+<p><strong>Reduced cost.</strong> Every product in Kishwaukee’s plan is made, so the question of a product that is <em>not</em> made does not arise here; it does in the exercise and in Homework 3. For a variable at zero, the solver reports a <strong>reduced cost</strong>: the amount by which its objective coefficient must improve before the variable would enter the plan. A product with a margin of $300 and a reduced cost of −$32 enters the plan at a margin of $332, and the same figure appears as the upper end of that product’s objective-coefficient range. The two are one fact reported twice. For a variable already in the plan the reduced cost is zero.</p>
+<hr />
+<h2 id="sensitivity-output-in-ampl">6 Sensitivity Output in AMPL</h2>
+<p>The model files do not change. One option line, added before the solve, asks Gurobi to compute the sensitivity information:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>m.option[<span class="st">&quot;gurobi_options&quot;</span>] <span class="op">=</span> <span class="st">&quot;sensitivity=1&quot;</span></span></code></pre></div>
+<p>Each quantity is then read by name, with a suffix attached to the constraint or variable:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Symbol</th>
+<th>AMPL</th>
+<th>Applies to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shadow price</td>
+<td><span class="math inline">\(\pi_r\)</span></td>
+<td><code>Capacity.dual</code></td>
+<td>constraints</td>
+</tr>
+<tr>
+<td>Slack or surplus</td>
+<td>—</td>
+<td><code>Capacity.slack</code></td>
+<td>constraints</td>
+</tr>
+<tr>
+<td>RHS range, lower and upper ends</td>
+<td>—</td>
+<td><code>Capacity.down</code>, <code>Capacity.up</code></td>
+<td>constraints</td>
+</tr>
+<tr>
+<td>Optimal value</td>
+<td><span class="math inline">\(x_j\)</span></td>
+<td><code>Make.val</code> (or <code>Make</code>)</td>
+<td>variables</td>
+</tr>
+<tr>
+<td>Reduced cost</td>
+<td>—</td>
+<td><code>Make.rc</code></td>
+<td>variables</td>
+</tr>
+<tr>
+<td>Objective-coefficient range</td>
+<td>—</td>
+<td><code>Make.down</code>, <code>Make.up</code></td>
+<td>variables</td>
+</tr>
+<tr>
+<td>Margin, capacity</td>
+<td><span class="math inline">\(c_j\)</span>, <span class="math inline">\(b_r\)</span></td>
+<td><code>margin</code>, <code>capacity</code></td>
+<td>parameters in the <code>.dat</code> file</td>
+</tr>
+</tbody>
+</table>
+<p>The same suffixes <code>.down</code> and <code>.up</code> mean different things on the two kinds of entity: on a constraint they bracket the right-hand side, on a variable they bracket the objective coefficient. A whole family is read in one call:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(m.get_data(<span class="st">&quot;Capacity.dual, Capacity.slack, Capacity.down, Capacity.up&quot;</span>).to_pandas().astype(<span class="bu">float</span>).<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(m.get_data(<span class="st">&quot;Make.val, Make.rc, Make.down, Make.up&quot;</span>).to_pandas().astype(<span class="bu">float</span>).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+<p>The <code>.astype(float)</code> is a display matter only: <code>amplpy</code> returns whole-number results as integers, and without the conversion a no-limit value prints as a 101-digit integer rather than as <code>1e+100</code>.</p>
+<p>Three features of the output are worth knowing before reading it.</p>
+<ul>
+<li><strong>A block of lines beginning <code>suffix ... OUT;</code></strong> appears when the solve runs. It is AMPL declaring the additional outputs Gurobi is about to return, and it is not an error.</li>
+<li><strong><code>1e+100</code> means no limit</strong> in that direction. Paper at Batavia Print &amp; Bindery, in the exercise, has an RHS range whose upper end is <code>1e+100</code>: more paper is never worth anything to a plan that already has 120 thousand sheets unused.</li>
+<li><strong>A constraint on a single variable</strong> — Kishwaukee’s contract, <span class="math inline">\(x_1 \ge 120\)</span> — may report a range of <code>0</code> to <code>0</code>. The solver has treated it as a bound on <span class="math inline">\(x_1\)</span> rather than as a constraint and computed no range for it. Its dual and its slack are still correct; the range must be found from the slack, or by re-solving.</li>
+</ul>
+<hr />
+<h2 id="when-the-report-is-not-enough-re-solve">7 When the Report Is Not Enough: Re-Solve</h2>
+<p>Every question in §§4–5 whose answer lay outside a reported range was answered the same way: change one number, solve again, compare. Because the model and the data are in separate files, this requires no change to the model. The number can be edited in the <code>.dat</code> file, or overridden in Python after the data are read:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m.get_parameter(<span class="st">&quot;capacity&quot;</span>).<span class="bu">set</span>(<span class="st">&quot;inspection&quot;</span>, <span class="dv">100</span>)</span></code></pre></div>
+<p>A re-solve is always correct and takes a second. The sensitivity report is a shortcut that avoids it, valid inside its ranges and silent outside them. The discipline is to know which situation applies before multiplying: <strong>inside the range, the report answers the question; outside it, only a re-solve does.</strong> A sweep — the same re-solve repeated over a sequence of values, as in §4.1 — is the general tool when the question is where the answer changes.</p>
+<hr />
+<h2 id="sensitivity-output-and-ai-tools">8 Sensitivity Output and AI Tools</h2>
+<p>Two failures are characteristic, and both produce confident, well-formatted answers.</p>
+<p><strong>Multiplication past the range.</strong> Asked what 40 additional welding hours are worth to Kishwaukee, a tool given the report will commonly answer <span class="math inline">\(40 \times \$30 = \$1{,}200\)</span>. The shadow price is correct and the arithmetic is correct. The allowable increase on welding is 30 hours; re-solving at 230 hours gives a gain of $980. The error is always in the optimistic direction (§4.3).</p>
+<p><strong>A zero read as free in both directions.</strong> A tool told that a constraint has a shadow price of $0 will often conclude that the constraint can be changed at no cost. That is true only within its range, or for a non-binding constraint, only up to its slack. Kishwaukee’s contract is free to raise from 120 to 200 brackets; it is not free to raise to 250.</p>
+<p>The audit in both cases is the same: locate the range, or the slack, and compare the quantity in the question against it.</p>
+<hr />
+<h2 id="summary-the-vocabulary-of-week-4">9 Summary — the Vocabulary of Week 4</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sensitivity analysis</strong></td>
+<td>How the optimal solution and objective depend on the data.</td>
+</tr>
+<tr>
+<td><strong>Binding constraint</strong></td>
+<td>A constraint with zero slack at the optimum.</td>
+</tr>
+<tr>
+<td><strong>Slack / surplus</strong></td>
+<td>Unused amount of a <span class="math inline">\(\le\)</span> constraint / excess over a <span class="math inline">\(\ge\)</span> requirement. AMPL: <code>.slack</code>.</td>
+</tr>
+<tr>
+<td><strong>Shadow price (dual value)</strong></td>
+<td>Change in the optimal objective per unit increase in a right-hand side. Carries units. AMPL: <code>.dual</code>.</td>
+</tr>
+<tr>
+<td><strong>Right-hand-side range</strong></td>
+<td>Interval of <span class="math inline">\(b_r\)</span> over which the shadow price is constant. AMPL: constraint <code>.down</code>, <code>.up</code>.</td>
+</tr>
+<tr>
+<td><strong>Allowable increase / decrease</strong></td>
+<td>Distance from the current <span class="math inline">\(b_r\)</span> to the upper / lower end of that range.</td>
+</tr>
+<tr>
+<td><strong>Objective-coefficient range</strong></td>
+<td>Interval of <span class="math inline">\(c_j\)</span> over which the optimal plan is unchanged. AMPL: variable <code>.down</code>, <code>.up</code>.</td>
+</tr>
+<tr>
+<td><strong>Reduced cost</strong></td>
+<td>For a variable at zero, the improvement in <span class="math inline">\(c_j\)</span> needed before it enters the plan. AMPL: <code>.rc</code>.</td>
+</tr>
+<tr>
+<td><strong>Re-solve / sweep</strong></td>
+<td>Changing a parameter and solving again; the answer when the question lies outside a range.</td>
+</tr>
+</tbody>
+</table>
+<p>The two rules that carry most of the weight: <strong>check the range before multiplying a shadow price by a quantity</strong>, and <strong>inside an objective-coefficient range the plan holds but the objective value still moves.</strong></p>
+<hr />
+<h2 id="practice-before-the-lab">Practice — Before the Lab</h2>
+<ol type="1">
+<li><p>State the shadow price of Kishwaukee’s welding constraint with its units, and give the most the plant should pay for one additional welding hour.</p></li>
+<li><p>Machining capacity will fall from 340 to 335 hours next week because of scheduled maintenance. Using the report alone, state the effect on weekly margin, and say how the allowable decrease justifies using the report.</p></li>
+<li><p>The same maintenance is extended and machining falls to 320 hours. Say what the report can and cannot conclude, and in which direction the true loss differs from 20 × $20.</p></li>
+<li><p>The bracket margin is revised from $20 to $20.50. State whether the plan changes and what the new weekly margin is.</p></li>
+<li><p>The frame margin is revised from $90 to $85. State whether the plan changes, and what must be done to find the new plan.</p></li>
+<li><p>A colleague argues that because the contract has a shadow price of $0, Kishwaukee could accept a contract for 300 brackets at no cost. Identify the number that refutes this.</p></li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and draw on the instructor’s own ISYE 671 (Spring 2026) course materials, re-leveled for this course. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Sensitivity analysis, shadow prices and ranging: Hillier &amp; Lieberman, §§7.1–7.2; Rardin, §§6.2–6.6; Taha, Ch. 3.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>Sensitivity output is read from AMPL with the Gurobi solver (Fourer, Gay &amp; Kernighan, 2003).</li>
+<li>All companies and data are constructed for teaching.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Rardin, R. L. (2017). <em>Optimization in Operations Research</em> (2nd ed.). Pearson.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+<li>Fourer, R., Gay, D. M., &amp; Kernighan, B. W. (2003). <em>AMPL: A Modeling Language for Mathematical Programming</em> (2nd ed.). Duxbury / Brooks–Cole.</li>
+<li>Gurobi Optimization, LLC. <em>Gurobi Optimizer Reference Manual.</em> https://www.gurobi.com</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

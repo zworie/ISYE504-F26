@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Started with Google Colab – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html">Homework</a><a href="../resources.html" class="on">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../resources.html">← Resources</a><span>Download: <a href="ISYE504_Handout_Getting_Started_with_Google_Colab.md" download>Markdown</a> · <a href="ISYE504_Handout_Getting_Started_with_Google_Colab.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="getting-started-with-google-colab">Getting Started with Google Colab</h1>
+<p><em>This handout was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<blockquote>
+<p><strong>Learning objective.</strong> Open Google Colab, save your own copy of a notebook, run code, and write formatted text — starting from zero. No prior Python and no prior coding assumed.</p>
+<p><strong>AI use.</strong> Permitted and encouraged for learning the tool — ask an AI assistant to explain any error message or button. You are still responsible for understanding what your notebook does.</p>
+<p><strong>Expected time on task.</strong> About 25 minutes, with the example notebook open beside you.</p>
+</blockquote>
+<hr />
+<h2 id="the-one-paragraph-version">The one-paragraph version</h2>
+<p><strong>Python</strong> is a language for telling a computer what to do. A <strong>notebook</strong> is a document that mixes short blocks of Python (<strong>code cells</strong>) with blocks of formatted writing (<strong>text cells</strong>), so you can run a calculation and explain it in the same place. <strong>Google Colab</strong> runs these notebooks in your web browser — nothing to install, nothing to set up, and the same on a Mac, a PC, or a locked-down work laptop. If you can open a web page and sign in with a Google account, you can run everything in this course.</p>
+<hr />
+<h2 id="open-colab-and-sign-in">1. Open Colab and sign in</h2>
+<ol type="1">
+<li>Go to <strong><a href="https://colab.research.google.com">colab.research.google.com</a></strong>.</li>
+<li>Sign in with a <strong>Google account</strong> (your personal Gmail is fine).</li>
+<li>You’ll open the course notebooks from links in the course LMS (or from this repository). Clicking a link opens the notebook in Colab in <strong>read-only</strong> mode — which is why the very first thing you do is save your own copy.</li>
+<li><strong>To reopen a notebook you’ve already saved</strong>, you don’t need the original link again — go to <strong><a href="https://drive.google.com">drive.google.com</a></strong>, find the <code>.ipynb</code> file (your saved copies land in a <em>Colab Notebooks</em> folder), and <strong>double-click it</strong>. It opens right back in Colab. If double-clicking ever offers a different app, choose <strong>Open with → Google Colaboratory</strong>.</li>
+</ol>
+<hr />
+<h2 id="save-your-own-copy-do-this-first">2. Save your own copy — do this first</h2>
+<p>When you open a course notebook, you are looking at the instructor’s copy and cannot save changes to it. Make your own editable copy right away: <strong>File → Save a copy in Drive</strong>. Colab creates a copy in <em>your</em> Google Drive and switches you to it. From then on, your work saves automatically.</p>
+<p><img src="Colab_images/save_copy.png" alt="Saving a copy in Drive" /></p>
+<p><em>If you skip this step, your typing may seem to vanish when you reload — that just means you were editing a read-only copy. Save a copy and try again.</em></p>
+<hr />
+<h2 id="the-notebook-at-a-glance">3. The notebook at a glance</h2>
+<p>Here is what you’re looking at. A notebook is just a stack of <strong>cells</strong> running top to bottom.</p>
+<p><img src="Colab_images/colab_overview.png" alt="The Colab notebook interface, labeled" /></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Menu bar</strong> (File, Edit, …)</td>
+<td>File → <em>Save a copy in Drive</em>; Runtime → <em>Run all</em> / <em>Restart</em></td>
+</tr>
+<tr>
+<td><strong>+ Code / + Text</strong></td>
+<td>Add a new code cell or a new text cell</td>
+</tr>
+<tr>
+<td><strong>▶ play button</strong> (left of a code cell)</td>
+<td>Runs that one cell</td>
+</tr>
+<tr>
+<td><strong>Output area</strong> (under a code cell)</td>
+<td>Where results appear after you run it</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="colab-words-in-plain-english">4. Colab words, in plain English</h2>
+<p>A handful of terms show up in menus and error messages. Here is all of them, plainly:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>What it really means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Notebook</strong> (<code>.ipynb</code>)</td>
+<td>The document itself — the stack of cells. This is the file you save and submit.</td>
+</tr>
+<tr>
+<td><strong>Cell</strong></td>
+<td>One block in the notebook. Every cell is either a <em>code</em> cell or a <em>text</em> cell.</td>
+</tr>
+<tr>
+<td><strong>Code cell</strong></td>
+<td>A block of Python you can run; results appear beneath it.</td>
+</tr>
+<tr>
+<td><strong>Text cell</strong></td>
+<td>A block of formatted writing (Markdown); it has no output.</td>
+</tr>
+<tr>
+<td><strong>Output</strong></td>
+<td>Whatever a code cell produced the last time it ran — a number, text, or a chart — shown under the cell.</td>
+</tr>
+<tr>
+<td><strong>Runtime</strong> <em>(also called the</em> <strong><em>session</em></strong><em>)</em></td>
+<td>The temporary computer in Google’s cloud that actually runs your code. Two names, same thing.</td>
+</tr>
+<tr>
+<td><strong>Kernel</strong></td>
+<td>The part of the runtime that runs Python and remembers your variables. You’ll see it in menu items like <em>Restart</em>.</td>
+</tr>
+<tr>
+<td><strong>Connect</strong></td>
+<td>Getting a runtime assigned to your notebook. Colab does this automatically the first time you run a cell — nothing to click.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>So what is a “runtime”?</strong> When you run your first cell, Google hands you a temporary computer in the cloud — the runtime. It holds your variables and does the actual calculating. Two things are worth knowing. First, it <strong>resets if you leave it idle</strong> too long or close the tab for a while. Second, when it resets it <strong>forgets every variable</strong> — but your notebook file and all its text are safe in Google Drive; only the in-memory values are lost. The fix is always the same: reconnect and <strong>run your cells again from the top</strong>. Nothing is broken; the computer just started fresh.</p>
+<hr />
+<h2 id="running-code">5. Running code</h2>
+<p>A <strong>code cell</strong> is a box with a <strong>▶ play button</strong> on its left. Type Python in it, then run it one of two ways:</p>
+<ul>
+<li>Click the <strong>▶ play button</strong> on its left, <strong>or</strong></li>
+<li>Press <strong>Shift + Enter</strong> (runs the cell and moves to the next one).</li>
+</ul>
+<p>The result prints directly underneath.</p>
+<p><img src="Colab_images/code_cell.png" alt="A code cell with its run button and output" /></p>
+<p><strong>Three things that trip up everyone at first:</strong></p>
+<ul>
+<li><strong>Order matters.</strong> Cells share their results downward. If a later cell uses something an earlier cell created, run the earlier one first. When in doubt, <strong>Runtime → Run all</strong> runs the whole notebook top to bottom.</li>
+<li><strong>A cell that’s still running</strong> shows a spinning circle instead of the play button. Let it finish.</li>
+<li><strong>If things get tangled up</strong>, <strong>Runtime → Restart session</strong> gives you a clean slate; then run the cells again from the top. This fixes the large majority of “it stopped working” moments.</li>
+</ul>
+<hr />
+<h2 id="writing-text-like-editing-markdown">6. Writing text (like editing Markdown)</h2>
+<p>A <strong>text cell</strong> holds formatted writing — headings, bold, lists, even math. You use these to label your work and write up your answers. <strong>Double-click</strong> a text cell to edit it; you’ll see the plain text with a few formatting marks. Press <strong>Shift + Enter</strong> to render it back to clean text.</p>
+<p><img src="Colab_images/text_cell.png" alt="A text cell: the marks you type on the left, the formatted result on the right" /></p>
+<p>The marks you’ll actually use:</p>
+<table>
+<thead>
+<tr>
+<th>You type</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code># Title</code> and <code>## Section</code></td>
+<td>A large heading and a smaller one</td>
+</tr>
+<tr>
+<td><code>**bold**</code></td>
+<td><strong>bold</strong></td>
+</tr>
+<tr>
+<td><code>*italic*</code></td>
+<td><em>italic</em></td>
+</tr>
+<tr>
+<td><code>- item</code> (dash, then a space)</td>
+<td>A bullet point</td>
+</tr>
+<tr>
+<td><code>$100T + 30C$</code></td>
+<td>Math, rendered as <span class="math inline">\(100T + 30C\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>That last one is the same math notation used throughout the course notes. One <code>$</code> on each side puts math inside a sentence; two <code>$$</code> puts an equation on its own line. Anything fancier, just ask an AI assistant for “the LaTeX for ___” — it always knows.</p>
+<hr />
+<h2 id="handy-actions-youll-use-all-the-time">7. Handy actions you’ll use all the time</h2>
+<p>None of these are essential on day one, but you’ll reach for them constantly once you get going.</p>
+<p><strong>Running cells</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Action</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run one cell</td>
+<td><strong>▶</strong> button, or <strong>Shift + Enter</strong></td>
+</tr>
+<tr>
+<td>Run a cell but stay on it</td>
+<td><strong>Ctrl + Enter</strong></td>
+</tr>
+<tr>
+<td>Run the whole notebook top to bottom</td>
+<td><strong>Runtime → Run all</strong></td>
+</tr>
+<tr>
+<td>Run everything <em>above</em> the current cell</td>
+<td><strong>Runtime → Run before</strong></td>
+</tr>
+<tr>
+<td>Stop a cell that’s taking too long</td>
+<td><strong>Runtime → Interrupt execution</strong> (or click the <strong>■</strong> stop square where the play button was)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Clearing output</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Action</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clear one cell’s output</td>
+<td>The <strong>⋮</strong> menu on that cell → <em>Clear output</em> (or right-click the output)</td>
+</tr>
+<tr>
+<td>Clear <em>every</em> output in the notebook</td>
+<td><strong>Edit → Clear all outputs</strong> — do this before submitting, so the file is clean and small</td>
+</tr>
+</tbody>
+</table>
+<p>Clearing output only hides results; it does <strong>not</strong> forget your variables. To also forget variables, restart the runtime (below).</p>
+<p><strong>Managing the runtime (session)</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Action</th>
+<th>How</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Restart</td>
+<td><strong>Runtime → Restart session</strong></td>
+<td>Forgets all variables, keeps your code. The single most useful fix when things act up.</td>
+</tr>
+<tr>
+<td>Restart and re-run everything</td>
+<td><strong>Runtime → Restart session and run all</strong></td>
+<td>A clean run from a blank slate in one click.</td>
+</tr>
+<tr>
+<td>Shut it down completely</td>
+<td><strong>Runtime → Disconnect and delete runtime</strong></td>
+<td>Frees the computer; you’ll reconnect automatically next time you run a cell.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Working with cells</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Action</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add a cell</td>
+<td><strong>+ Code</strong> / <strong>+ Text</strong>, or hover between two cells and click</td>
+</tr>
+<tr>
+<td>Delete a cell</td>
+<td>The <strong>trash</strong> icon on the cell’s toolbar</td>
+</tr>
+<tr>
+<td>Move a cell up or down</td>
+<td>The <strong>↑ / ↓</strong> icons on the cell’s toolbar</td>
+</tr>
+<tr>
+<td>Fold (collapse) a code cell</td>
+<td>Click the little <strong>triangle ▾</strong> in the margin at the cell’s top-left — hides long code out of the way</td>
+</tr>
+<tr>
+<td>Fold a whole section</td>
+<td>A heading text cell (<code>#</code>, <code>##</code>) has a <strong>triangle ▾</strong> beside it; click it to collapse everything under that heading. Great for long notebooks.</td>
+</tr>
+<tr>
+<td>Comment out / uncomment code</td>
+<td>Select the lines, press <strong>Ctrl + /</strong> (adds or removes the <code>#</code>)</td>
+</tr>
+<tr>
+<td>Jump between sections</td>
+<td>Open the <strong>Table of contents</strong> (the list icon in the left sidebar) and click a heading</td>
+</tr>
+<tr>
+<td>See every shortcut</td>
+<td><strong>Tools → Keyboard shortcuts</strong>, or press <strong>Ctrl + M</strong> then <strong>H</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>(On a Mac, use <strong>⌘ Cmd</strong> wherever this says <strong>Ctrl</strong>.)</em></p>
+<hr />
+<h2 id="a-few-python-basics-youll-actually-use">8. A few Python basics you’ll actually use</h2>
+<p>You do not need to <em>learn Python</em>. You need to recognize five things when you see them.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Looks like</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Variable</strong></td>
+<td><code>tables = 8</code></td>
+<td>Give the name <code>tables</code> the value <code>8</code></td>
+</tr>
+<tr>
+<td><strong>Arithmetic</strong></td>
+<td><code>+  -  *  /</code></td>
+<td>add, subtract, multiply, divide</td>
+</tr>
+<tr>
+<td><strong>Show a result</strong></td>
+<td><code>print(profit)</code></td>
+<td>Display a value in the output area</td>
+</tr>
+<tr>
+<td><strong>Comment</strong></td>
+<td><code># uses all the wood</code></td>
+<td>A note for humans; Python ignores it</td>
+</tr>
+<tr>
+<td><strong>Text vs. number</strong></td>
+<td><code>"chairs"</code> vs <code>8</code></td>
+<td>Anything in quotes is text; no quotes is a number</td>
+</tr>
+</tbody>
+</table>
+<p>That’s genuinely enough to read and run everything in Week 1.</p>
+<hr />
+<h2 id="walk-through-the-example-notebook">9. Walk through the example notebook</h2>
+<p>Open the companion file <strong><code>ISYE504_Colab_Intro.ipynb</code></strong> in Colab (open it from the course LMS or this repository, or from your Google Drive once you’ve saved a copy — see Section 1), <strong>save a copy in Drive</strong>, and run it top to bottom. In about five minutes it has you:</p>
+<ol type="1">
+<li>Run your first cell (<code>print("Hello, ISYE 504!")</code>),</li>
+<li>Make variables for a carpenter’s <code>tables</code> and <code>chairs</code>,</li>
+<li>Compute profit as <span class="math inline">\(100T + 30C\)</span> and check that the plan fits in 200 board-feet of wood,</li>
+<li>Change a number, re-run, and watch the answer change,</li>
+<li>Double-click a text cell to see how the formatting works.</li>
+</ol>
+<p>It uses the same product-mix example that runs through the first weeks of the course, so the numbers will already look familiar when they come back.</p>
+<hr />
+<h2 id="when-something-goes-wrong">10. When something goes wrong</h2>
+<p>Almost every early problem is one of these three:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What it means</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your edits don’t stick after reload</td>
+<td>You’re in a read-only copy</td>
+<td><strong>File → Save a copy in Drive</strong>, then work in that copy</td>
+</tr>
+<tr>
+<td><code>NameError: '…' is not defined</code></td>
+<td>You ran a cell before the one that creates that name</td>
+<td>Run the earlier cell first, or <strong>Runtime → Run all</strong></td>
+</tr>
+<tr>
+<td>A cell hangs, or results look wrong</td>
+<td>The session got into a tangled state</td>
+<td><strong>Runtime → Restart session</strong>, then run from the top</td>
+</tr>
+<tr>
+<td>“Your runtime was disconnected” / variables suddenly gone</td>
+<td>The runtime reset after being idle (see Section 4)</td>
+<td>Reconnect and <strong>Runtime → Run all</strong> to rebuild everything</td>
+</tr>
+</tbody>
+</table>
+<p>Anything else: copy the red error message, paste it to an AI assistant with “what does this mean and how do I fix it,” and — if it’s still stuck — email the instructor with a link to your notebook.</p>
+<hr />
+<h2 id="quick-reference">Quick reference</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Action</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run one cell</td>
+<td><strong>Shift + Enter</strong>, or the <strong>▶</strong> button</td>
+</tr>
+<tr>
+<td>Run the whole notebook</td>
+<td><strong>Runtime → Run all</strong></td>
+</tr>
+<tr>
+<td>Stop a running cell</td>
+<td><strong>Runtime → Interrupt execution</strong>, or the <strong>■</strong> stop square</td>
+</tr>
+<tr>
+<td>Start fresh (forget variables)</td>
+<td><strong>Runtime → Restart session</strong></td>
+</tr>
+<tr>
+<td>Clear one cell’s output</td>
+<td>The cell’s <strong>⋮</strong> menu → <em>Clear output</em></td>
+</tr>
+<tr>
+<td>Clear all outputs</td>
+<td><strong>Edit → Clear all outputs</strong></td>
+</tr>
+<tr>
+<td>Add a cell</td>
+<td><strong>+ Code</strong> or <strong>+ Text</strong></td>
+</tr>
+<tr>
+<td>Delete a cell</td>
+<td>The <strong>trash</strong> icon on the cell</td>
+</tr>
+<tr>
+<td>Fold a cell or section</td>
+<td>The <strong>triangle ▾</strong> in the cell’s margin, or beside a heading</td>
+</tr>
+<tr>
+<td>Edit a text cell</td>
+<td><strong>Double-click</strong> it</td>
+</tr>
+<tr>
+<td>Comment out lines</td>
+<td>Select them, <strong>Ctrl + /</strong></td>
+</tr>
+<tr>
+<td>All keyboard shortcuts</td>
+<td><strong>Ctrl + M</strong>, then <strong>H</strong></td>
+</tr>
+<tr>
+<td>Save your own copy</td>
+<td><strong>File → Save a copy in Drive</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>ISYE 504, Fall 2026 · Northern Illinois University · Dr. Ziteng Wang</em></p>
+<hr />
+<h2 id="sources">Sources</h2>
+<p>Google Colaboratory (Colab), Google Drive and Chrome are products of Google LLC. The screenshots in <code>Colab_images/</code> show the Colab interface and are included for instructional purposes; the interface may have changed since Fall 2026.</p>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

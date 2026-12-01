@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 12: Markov decision processes – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk12_Notes_MDP.md" download>Markdown</a> · <a href="ISYE504_Wk12_Notes_MDP.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-12-markov-decision-processes">Week 12: Markov Decision Processes</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> November 9, 2026 | <strong>Reading:</strong> these notes, then the lab notebook.</p>
+<p><strong>Learning objective:</strong> Describe a Markov decision process by its states, actions, transition probabilities and rewards; state a policy as a rule that assigns an action to each state; evaluate a policy by the long-run average reward of the Markov chain it induces; and find the best policy of a small problem by evaluating every policy.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors. It is re-leveled from the ISYE 371 (Spring 2026) lecture note “MDP Session 1: Introduction to Markov Decision Processes,” whose 3D printer example, data and policy evaluations it keeps; the enumeration of §5 is taken from the companion notebook of that session. The ride-share, help-desk and inventory examples of the ISYE 371 note are not used, and the solution methods of ISYE 371 Sessions 2–4 (dynamic programming, value iteration, policy iteration) are not part of ISYE 504. The print farm and its figures are constructed for teaching.</em></p>
+<hr />
+<h2 id="from-markov-chains-to-decisions">1 From Markov chains to decisions</h2>
+<p>Week 10 compared two actions for a single decision, using probabilities revised by evidence. Week 11 modeled a system that moves between states over time, without any decision: the chain was observed, not steered.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Week</th>
+<th>Topic</th>
+<th>What it does</th>
+<th>What it lacks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>Bayesian modeling</td>
+<td>Chooses the better action under uncertainty</td>
+<td>One decision; no system evolving over time</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Markov chains</td>
+<td>Models how a system evolves over time</td>
+<td>No decisions; the chain is only observed</td>
+</tr>
+</tbody>
+</table>
+<p>Many operating problems combine the two: the system evolves over time, and at each step a decision changes how it evolves. A model of this kind is a <strong>Markov decision process (MDP)</strong>.</p>
+<h3 id="the-markov-chain-version">1.1 The Markov chain version</h3>
+<p>The Week 11 print farm classifies a 3D printer after every job as <strong>Optimal (O)</strong>, <strong>Degraded (D)</strong> or <strong>Down (X)</strong>, with transition matrix</p>
+<p><span class="math display">\[P = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.5 &amp; 0.2 \\ 0.2 &amp; 0.3 &amp; 0.5 \end{pmatrix}.\]</span></p>
+<p>That analysis contained an assumption that was never stated: nobody intervenes. The printer moves from state to state on its own, and its condition is only recorded.</p>
+<h3 id="adding-decisions">1.2 Adding decisions</h3>
+<p>Suppose instead that, after each job, the farm manager observes the printer’s condition and chooses one of three <strong>actions</strong>.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Action</th>
+<th>Description</th>
+<th>Cost per job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Do Nothing (DN)</strong></td>
+<td>Continue printing; no maintenance</td>
+<td>$0</td>
+</tr>
+<tr>
+<td><strong>Preventive Maintenance (PM)</strong></td>
+<td>Clean the nozzle, recalibrate, tighten belts</td>
+<td>$50</td>
+</tr>
+<tr>
+<td><strong>Major Repair (MR)</strong></td>
+<td>Replace the hot-end; full rebuild</td>
+<td>$200</td>
+</tr>
+</tbody>
+</table>
+<p>Each action leads to a different set of transition probabilities.</p>
+<p><span class="math display">\[P^{DN} = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.5 &amp; 0.2 \\ 0.2 &amp; 0.3 &amp; 0.5 \end{pmatrix}, \quad
+P^{PM} = \begin{pmatrix} 0.9 &amp; 0.1 &amp; 0.0 \\ 0.6 &amp; 0.3 &amp; 0.1 \\ 0.4 &amp; 0.4 &amp; 0.2 \end{pmatrix}, \quad
+P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05 \\ 0.70 &amp; 0.20 &amp; 0.10 \end{pmatrix}.\]</span></p>
+<p><span class="math inline">\(P^{DN}\)</span> is the Week 11 matrix: doing nothing leaves the printer to behave as before. Preventive maintenance improves the chance of staying in or returning to Optimal; major repair improves it further, at four times the cost.</p>
+<p>Each job also earns a revenue that depends on print quality.</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Revenue per job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimal</td>
+<td>$100</td>
+</tr>
+<tr>
+<td>Degraded</td>
+<td>$60</td>
+</tr>
+<tr>
+<td>Down</td>
+<td>$0 (no production)</td>
+</tr>
+</tbody>
+</table>
+<p>The question is: <strong>in each state, which action should the manager choose to maximize the long-run net profit per job?</strong></p>
+<h3 id="why-this-is-harder-than-either-earlier-topic">1.3 Why this is harder than either earlier topic</h3>
+<p>The problem does not end after one decision, as the Week 10 problems did. Today’s action changes the probabilities of tomorrow’s state, which changes the next decision, and so on. And the transition probabilities are no longer fixed, as in Week 11: they depend on the actions chosen. The answer is therefore not a single action but a <strong>rule</strong> that states what to do in every state.</p>
+<hr />
+<h2 id="the-components-of-an-mdp">2 The components of an MDP</h2>
+<p>Every MDP has four components.</p>
+<p><strong>States.</strong> The possible conditions of the system, as in a Markov chain. For the printer, <span class="math inline">\(S = \{O, D, X\}\)</span>.</p>
+<p><strong>Actions.</strong> The choices available after the state is observed. For the printer, the three actions DN, PM and MR are available in every state. In some problems the available actions depend on the state; a printer that is Down could not be “kept printing,” for example.</p>
+<p><strong>Transition probabilities.</strong> For each action <span class="math inline">\(a\)</span>, the probability <span class="math inline">\(p_{ij}(a)\)</span> of moving from state <span class="math inline">\(i\)</span> to state <span class="math inline">\(j\)</span> in one step when action <span class="math inline">\(a\)</span> is taken. There is one transition matrix per action: <span class="math inline">\(P^{DN}\)</span>, <span class="math inline">\(P^{PM}\)</span> and <span class="math inline">\(P^{MR}\)</span>. The Markov property of Week 11 still holds, with the action added: the next state depends on the current state and the action taken in it, and on nothing earlier.</p>
+<p><strong>Rewards.</strong> The immediate payoff <span class="math inline">\(r(i, a)\)</span> of taking action <span class="math inline">\(a\)</span> in state <span class="math inline">\(i\)</span>. For the printer, the reward is the net profit of the next job, revenue less action cost.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>State</th>
+<th>DN</th>
+<th>PM</th>
+<th>MR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimal</td>
+<td><span class="math inline">\(100 - 0 = \$100\)</span></td>
+<td><span class="math inline">\(100 - 50 = \$50\)</span></td>
+<td><span class="math inline">\(100 - 200 = -\$100\)</span></td>
+</tr>
+<tr>
+<td>Degraded</td>
+<td><span class="math inline">\(60 - 0 = \$60\)</span></td>
+<td><span class="math inline">\(60 - 50 = \$10\)</span></td>
+<td><span class="math inline">\(60 - 200 = -\$140\)</span></td>
+</tr>
+<tr>
+<td>Down</td>
+<td><span class="math inline">\(0 - 0 = \$0\)</span></td>
+<td><span class="math inline">\(0 - 50 = -\$50\)</span></td>
+<td><span class="math inline">\(0 - 200 = -\$200\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Where a problem is stated in costs, as the Week 11 printer was, the rewards are negative costs, and the best rule is the one with the lowest long-run cost. Nothing else changes.</p>
+<p>Decisions are made after every job, and the farm runs indefinitely. Throughout this course, rules are therefore compared by their <strong>long-run average reward per step</strong>.</p>
+<hr />
+<h2 id="policies">3 Policies</h2>
+<h3 id="a-policy-is-a-rule">3.1 A policy is a rule</h3>
+<p>In Week 10, the answer to a decision problem was a single action. In an MDP the answer is a <strong>policy</strong>: a rule that assigns one action to each state. A policy is written <span class="math inline">\(\delta\)</span>, with <span class="math inline">\(\delta(i)\)</span> the action taken in state <span class="math inline">\(i\)</span>. Four policies for the printer:</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th><span class="math inline">\(\delta(O)\)</span></th>
+<th><span class="math inline">\(\delta(D)\)</span></th>
+<th><span class="math inline">\(\delta(X)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Never maintain</td>
+<td>DN</td>
+<td>DN</td>
+<td>DN</td>
+</tr>
+<tr>
+<td>Always repair</td>
+<td>MR</td>
+<td>MR</td>
+<td>MR</td>
+</tr>
+<tr>
+<td>Fix only when broken</td>
+<td>DN</td>
+<td>DN</td>
+<td>MR</td>
+</tr>
+<tr>
+<td>Proactive maintenance</td>
+<td>DN</td>
+<td>PM</td>
+<td>MR</td>
+</tr>
+</tbody>
+</table>
+<p>The action depends only on the current state, not on the job number or on the printer’s history.</p>
+<h3 id="how-many-policies-there-are">3.2 How many policies there are</h3>
+<p>A policy makes one choice in each state. With three states and three actions available in each, the printer has</p>
+<p><span class="math display">\[3 \times 3 \times 3 = 3^3 = 27 \text{ policies}.\]</span></p>
+<p>In general, the number of policies is the product of the number of actions available in each state. If an action is unavailable in some state, that state contributes fewer choices. The number grows very fast: a system with 100 states and 5 actions in each has <span class="math inline">\(5^{100} \approx 10^{70}\)</span> policies. Section 5 returns to what this means.</p>
+<hr />
+<h2 id="evaluating-a-policy">4 Evaluating a policy</h2>
+<h3 id="a-policy-reduces-an-mdp-to-a-markov-chain">4.1 A policy reduces an MDP to a Markov chain</h3>
+<p>Once a policy is fixed, the action in every state is fixed, and so is every row of transition probabilities. <strong>Row <span class="math inline">\(i\)</span> of the policy’s transition matrix <span class="math inline">\(P^\delta\)</span> is row <span class="math inline">\(i\)</span> of the matrix of the action <span class="math inline">\(\delta(i)\)</span>.</strong> The result is an ordinary Markov chain, and every Week 11 tool applies to it.</p>
+<p>For the Proactive maintenance policy, <span class="math inline">\(\delta = (DN, PM, MR)\)</span>:</p>
+<p><span class="math display">\[P^{\delta} = \begin{pmatrix} p_{OO}(DN) &amp; p_{OD}(DN) &amp; p_{OX}(DN) \\ p_{DO}(PM) &amp; p_{DD}(PM) &amp; p_{DX}(PM) \\ p_{XO}(MR) &amp; p_{XD}(MR) &amp; p_{XX}(MR) \end{pmatrix} = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.6 &amp; 0.3 &amp; 0.1 \\ 0.7 &amp; 0.2 &amp; 0.1 \end{pmatrix}.\]</span></p>
+<p>The first row comes from <span class="math inline">\(P^{DN}\)</span>, the second from <span class="math inline">\(P^{PM}\)</span> and the third from <span class="math inline">\(P^{MR}\)</span>.</p>
+<h3 id="long-run-average-reward">4.2 Long-run average reward</h3>
+<p>The policy is evaluated in two steps, both from Week 11.</p>
+<ol type="1">
+<li>Find the steady-state distribution <span class="math inline">\(\pi\)</span> of <span class="math inline">\(P^\delta\)</span> by solving <span class="math inline">\(\pi P^\delta = \pi\)</span> with <span class="math inline">\(\sum_i \pi_i = 1\)</span>.</li>
+<li>Weight each state’s reward under the policy by the long-run fraction of steps spent in that state:</li>
+</ol>
+<p><span class="math display">\[g(\delta) = \sum_i \pi_i \, r(i, \delta(i)).\]</span></p>
+<p><span class="math inline">\(g(\delta)\)</span> is the <strong>long-run average reward per step</strong> of the policy. It does not depend on the printer’s starting condition, for the reason given in Week 11: after enough steps the chain forgets where it began.</p>
+<h3 id="policy-a-never-maintain-dn-dn-dn">4.3 Policy A: Never maintain, <span class="math inline">\((DN, DN, DN)\)</span></h3>
+<p>Every row comes from <span class="math inline">\(P^{DN}\)</span>, so the chain is the Week 11 chain, with steady state</p>
+<p><span class="math display">\[\pi_A = (0.4634,\ 0.3171,\ 0.2195).\]</span></p>
+<p><span class="math display">\[g_A = 0.4634(100) + 0.3171(60) + 0.2195(0) = 46.34 + 19.02 + 0 \approx \$65.37 \text{ per job}.\]</span></p>
+<h3 id="policy-b-proactive-maintenance-dn-pm-mr">4.4 Policy B: Proactive maintenance, <span class="math inline">\((DN, PM, MR)\)</span></h3>
+<p>With the induced chain of §4.1, the steady state is</p>
+<p><span class="math display">\[\pi_B = (0.6778,\ 0.2222,\ 0.1000).\]</span></p>
+<p><span class="math display">\[g_B = 0.6778(100) + 0.2222(10) + 0.1000(-200) = 67.78 + 2.22 - 20.00 = \$50.00 \text{ per job}.\]</span></p>
+<h3 id="comparing-the-two">4.5 Comparing the two</h3>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th><span class="math inline">\(\pi_O\)</span></th>
+<th><span class="math inline">\(\pi_D\)</span></th>
+<th><span class="math inline">\(\pi_X\)</span></th>
+<th>Average reward per job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A: Never maintain</td>
+<td>0.4634</td>
+<td>0.3171</td>
+<td>0.2195</td>
+<td><strong>$65.37</strong></td>
+</tr>
+<tr>
+<td>B: Proactive maintenance</td>
+<td>0.6778</td>
+<td>0.2222</td>
+<td>0.1000</td>
+<td>$50.00</td>
+</tr>
+</tbody>
+</table>
+<p>Policy B keeps the printer Optimal far more often (67.8% of jobs against 46.3%) and cuts the share of Down jobs by more than half, yet it earns less, because the maintenance it pays for costs more than the extra output it buys. <strong>More maintenance is not always better.</strong> The best policy balances the cost of intervening against the value of the better states that intervention produces.</p>
+<hr />
+<h2 id="finding-the-best-policy-by-enumeration">5 Finding the best policy by enumeration</h2>
+<h3 id="evaluate-all-27-policies">5.1 Evaluate all 27 policies</h3>
+<p>For a problem this small, the best policy is found by evaluating every policy as in §4 and choosing the one with the largest <span class="math inline">\(g\)</span>. The lab notebook does this in a few lines. The results, best first:</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Rank</th>
+<th><span class="math inline">\(\delta(O)\)</span></th>
+<th><span class="math inline">\(\delta(D)\)</span></th>
+<th><span class="math inline">\(\delta(X)\)</span></th>
+<th><span class="math inline">\(\pi_O\)</span></th>
+<th><span class="math inline">\(\pi_D\)</span></th>
+<th><span class="math inline">\(\pi_X\)</span></th>
+<th>Average reward per job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>DN</strong></td>
+<td><strong>DN</strong></td>
+<td><strong>DN</strong></td>
+<td>0.4634</td>
+<td>0.3171</td>
+<td>0.2195</td>
+<td><strong>$65.37</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>DN</td>
+<td>DN</td>
+<td>PM</td>
+<td>0.5246</td>
+<td>0.3279</td>
+<td>0.1475</td>
+<td>$64.75</td>
+</tr>
+<tr>
+<td>3</td>
+<td>DN</td>
+<td>PM</td>
+<td>DN</td>
+<td>0.5926</td>
+<td>0.2407</td>
+<td>0.1667</td>
+<td>$61.67</td>
+</tr>
+<tr>
+<td>4</td>
+<td>DN</td>
+<td>PM</td>
+<td>PM</td>
+<td>0.6420</td>
+<td>0.2469</td>
+<td>0.1111</td>
+<td>$61.11</td>
+</tr>
+<tr>
+<td>5</td>
+<td>DN</td>
+<td>DN</td>
+<td>MR</td>
+<td>0.5857</td>
+<td>0.2857</td>
+<td>0.1286</td>
+<td>$50.00</td>
+</tr>
+<tr>
+<td>6</td>
+<td>DN</td>
+<td>PM</td>
+<td>MR</td>
+<td>0.6778</td>
+<td>0.2222</td>
+<td>0.1000</td>
+<td>$50.00</td>
+</tr>
+<tr>
+<td>⋮</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>18</td>
+<td>DN</td>
+<td>MR</td>
+<td>MR</td>
+<td>0.7273</td>
+<td>0.1818</td>
+<td>0.0909</td>
+<td>$29.09</td>
+</tr>
+<tr>
+<td>19</td>
+<td>MR</td>
+<td>DN</td>
+<td>DN</td>
+<td>0.8444</td>
+<td>0.1111</td>
+<td>0.0444</td>
+<td>−$77.78</td>
+</tr>
+<tr>
+<td>⋮</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>27</td>
+<td>MR</td>
+<td>MR</td>
+<td>MR</td>
+<td>0.9440</td>
+<td>0.0531</td>
+<td>0.0029</td>
+<td>−$102.42</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reading-the-result">5.2 Reading the result</h3>
+<ol type="1">
+<li><strong>At these costs, the best policy is to never maintain</strong>, at $65.37 per job. Preventive maintenance in the Down state comes close ($64.75), but no form of maintenance pays for itself.</li>
+<li><strong>Every policy that repairs an Optimal printer loses money.</strong> The nine policies with <span class="math inline">\(\delta(O) = MR\)</span> occupy ranks 19 to 27. Because the printer is Optimal most of the time under those policies, a $200 repair is paid on most jobs.</li>
+<li><strong>“Always repair” keeps the printer in the best condition and is the worst policy.</strong> It is Optimal after 94% of jobs and loses $102.42 per job.</li>
+<li><strong>The answer depends on the costs.</strong> Preventive maintenance at $50 costs half the revenue of an Optimal job. At a lower price it would pay, and a different policy would be best; the lab examines one such case.</li>
+</ol>
+<h3 id="what-enumeration-cannot-do">5.3 What enumeration cannot do</h3>
+<p>Enumeration works here because there are only 27 policies, each needing one small linear system. The number of policies multiplies with every state added (§3.2), and a realistic model has far more policies than any computer could list. <strong>Enumeration is not how large MDPs are solved in practice.</strong> Larger problems are solved by methods that improve a policy step by step without listing all the others, such as dynamic programming; those methods are beyond the scope of this course. What carries over to a problem of any size is §4: any recommended policy, however it was found, induces a Markov chain whose long-run average reward can be computed and compared with the alternatives.</p>
+<hr />
+<h2 id="where-mdps-appear">6 Where MDPs appear</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Domain</th>
+<th>States</th>
+<th>Actions</th>
+<th>Objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Manufacturing</td>
+<td>Machine condition</td>
+<td>Maintain, replace, do nothing</td>
+<td>Minimize downtime and cost</td>
+</tr>
+<tr>
+<td>Service systems</td>
+<td>Queue length</td>
+<td>Staffing level, routing</td>
+<td>Minimize waiting and staffing cost</td>
+</tr>
+<tr>
+<td>Healthcare</td>
+<td>Patient health status</td>
+<td>Treatment options</td>
+<td>Maximize health outcomes</td>
+</tr>
+<tr>
+<td>Supply chain</td>
+<td>Inventory level</td>
+<td>Order quantity</td>
+<td>Minimize holding and shortage cost</td>
+</tr>
+<tr>
+<td>Energy</td>
+<td>Battery charge level</td>
+<td>Charge, discharge, idle</td>
+<td>Maximize market revenue</td>
+</tr>
+<tr>
+<td>Finance</td>
+<td>Portfolio allocation</td>
+<td>Buy, sell, hold</td>
+<td>Maximize risk-adjusted return</td>
+</tr>
+</tbody>
+</table>
+<p>Reinforcement learning, the technique behind game-playing programs and the fine-tuning of large language models, solves MDPs whose transition probabilities are unknown and must be learned from experience.</p>
+<hr />
+<h2 id="summary">Summary</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Markov decision process</strong></td>
+<td>A Markov chain with a decision at each step</td>
+</tr>
+<tr>
+<td><strong>Action</strong></td>
+<td>A choice available to the decision maker after the state is observed</td>
+</tr>
+<tr>
+<td><strong>Transition probabilities <span class="math inline">\(p_{ij}(a)\)</span></strong></td>
+<td>How the action taken in state <span class="math inline">\(i\)</span> changes the probabilities of the next state; one matrix per action</td>
+</tr>
+<tr>
+<td><strong>Reward <span class="math inline">\(r(i, a)\)</span></strong></td>
+<td>The immediate payoff of taking action <span class="math inline">\(a\)</span> in state <span class="math inline">\(i\)</span></td>
+</tr>
+<tr>
+<td><strong>Policy <span class="math inline">\(\delta\)</span></strong></td>
+<td>A rule that assigns an action to every state</td>
+</tr>
+<tr>
+<td><strong>Policy evaluation</strong></td>
+<td>Fix a policy → build its Markov chain → find the steady state → compute the long-run average reward</td>
+</tr>
+<tr>
+<td><strong>Enumeration</strong></td>
+<td>Evaluate every policy and choose the best; possible only for small problems</td>
+</tr>
+</tbody>
+</table>
+<p>Three points carry the week.</p>
+<ol type="1">
+<li>An MDP adds decisions to a Markov chain: one transition matrix and one reward for each action.</li>
+<li>A policy reduces the MDP to an ordinary Markov chain, and its long-run average reward is a Week 11 calculation.</li>
+<li>For a small problem, the best policy is found by evaluating every policy. The best policy balances the cost of acting against the value of the states it produces, and more intervention is not always better.</li>
+</ol>
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and re-level the instructor’s own ISYE 371 (Spring 2026) course materials, as stated at the top of the notes. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Markov decision processes: Hillier &amp; Lieberman, §§19.1–19.2; Taha, Ch. 17.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>A deteriorating machine that can be left alone, maintained or repaired is a classic MDP setting; Hillier &amp; Lieberman (§19.1) use a machine-maintenance prototype. The 3D-printer states, actions, transition probabilities and revenues used here come from the instructor’s ISYE 371 notes and are not taken from that example.</li>
+<li>Evaluating a policy by the long-run average reward of the Markov chain it induces follows the policy-evaluation idea of Howard (1960).</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+<li>Howard, R. A. (1960). <em>Dynamic Programming and Markov Processes.</em> MIT Press.</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>

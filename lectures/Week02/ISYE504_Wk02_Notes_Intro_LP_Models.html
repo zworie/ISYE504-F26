@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2: Introduction to linear optimization models – ISYE 504</title>
+<meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
+    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk02_Notes_Intro_LP_Models.md" download>Markdown</a> · <a href="ISYE504_Wk02_Notes_Intro_LP_Models.pdf" download>PDF</a></span></p>
+<article class="prose">
+<h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
+<h2 id="week-2-introduction-to-linear-optimization-models">Week 2: Introduction to Linear Optimization Models</h2>
+<p><strong>Northern Illinois University — Department of Industrial &amp; Systems Engineering</strong> | Fall 2026</p>
+<p><strong>Instructor:</strong> Dr. Ziteng Wang | <strong>Week of:</strong> August 31, 2026 | <strong>Reading:</strong> none — these notes are the reading.</p>
+<p><strong>Learning objective:</strong> Translate a verbal decision problem into a linear optimization model, and recognize which of five standard model families a new problem belongs to.</p>
+<p><em>This lecture note was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
+<hr />
+<h2 id="why-linear-optimization-comes-first">1 Why Linear Optimization Comes First</h2>
+<p>Week 1 established a vocabulary: decision variables, objective function, constraints, parameters. This week applies that vocabulary to the most widely used model class in operations research.</p>
+<p>A model is a <strong>linear optimization model</strong> — a <em>linear program</em>, or LP — when three conditions hold:</p>
+<ol type="1">
+<li>The objective function is a weighted sum of the decision variables.</li>
+<li>Every constraint is a weighted sum of the decision variables compared to a number by <span class="math inline">\(\le\)</span>, <span class="math inline">\(=\)</span>, or <span class="math inline">\(\ge\)</span>.</li>
+<li>The decision variables can take any value in a continuous range.</li>
+</ol>
+<p>That is a narrow definition, and four properties justify beginning there.</p>
+<p><strong>Linearity is often close enough.</strong> Real cost curves bend and real yields taper, but over the range a decision actually moves — this month’s production, next quarter’s staffing — a straight line usually falls within the noise of the available data. A model built on estimates good to <span class="math inline">\(\pm 10\%\)</span> does not deserve a cost curve accurate to three decimals.</p>
+<p><strong>Linear models scale.</strong> A modern solver handles a linear program with hundreds of thousands of variables in seconds, reliably, without tuning. No other model class in this course has that property. Leaving linearity behind, of which Week 5’s integer variables are the first step, costs solve time and costs confidence in the answer.</p>
+<p><strong>Linear models report more than the answer.</strong> Week 3 covers the sensitivity report: what one more machine-hour is worth, which constraint is holding the plan back, how far a cost can drift before the plan changes. That report is a by-product of the linear structure, and to a manager it is often worth more than the plan itself.</p>
+<p><strong>Linearity is the vocabulary the rest of the course is built on.</strong> Integer models (Weeks 5–6) are linear models with some variables restricted to whole numbers. Network models (Weeks 7–8) are linear models with a particular structure. Even Week 12’s Markov decision processes have a linear-programming formulation.</p>
+<hr />
+<h2 id="the-translation-problem">2 The Translation Problem</h2>
+<p>The mathematics this week is arithmetic. The difficulty is the translation, going from a paragraph a plant manager wrote to a formulation a solver can read, and it yields to practice rather than to cleverness.</p>
+<p>Three questions, asked in this order, on every problem for the rest of the term:</p>
+<blockquote>
+<p><strong>1. What do I get to choose?</strong> → decision variables <strong>2. What am I trying to make large or small?</strong> → objective function <strong>3. What is off limits?</strong> → constraints</p>
+</blockquote>
+<p>The order matters. A formulation that begins with the objective tends to produce variables that cannot express the constraints.</p>
+<h3 id="variables-are-defined-in-words-before-they-appear-in-mathematics">2.1 Variables are defined in words before they appear in mathematics</h3>
+<p>Week 1 stated this rule; this week enforces it. A complete definition has three parts:</p>
+<blockquote>
+<p><span class="math inline">\(x_1\)</span> = the number of <strong>mounting brackets</strong> produced <strong>next week</strong>, in <strong>units</strong></p>
+</blockquote>
+<p>The thing, the time period, the unit of measure. A missing part corrupts the constraints in a way that is nearly impossible to locate later. A model whose variables are undefined earns a zero on the midterm and the final regardless of whether the arithmetic is correct, because an undefined variable is not a model.</p>
+<p>Undefined variables are also the most reliable place to catch an AI-generated formulation. Asked to model a staffing problem, an AI tool will produce <span class="math inline">\(x_i\)</span> without ever saying whether <span class="math inline">\(x_i\)</span> counts <em>people working shift <span class="math inline">\(i\)</span></em> or <em>shifts worked by person <span class="math inline">\(i\)</span></em>. Those are different models with different answers.</p>
+<h3 id="units-constrain-the-constraints">2.2 Units constrain the constraints</h3>
+<p>Every term inside one constraint carries the same unit. If the left side accumulates hours, the right side is hours. Dollars cannot be added to pounds, and a constraint that does so is wrong even though the solver returns a number for it. Checking units takes thirty seconds and catches a large fraction of all formulation errors, which is why it is step one of the Five-Minute Verification Routine.</p>
+<hr />
+<h2 id="notation-indices-sets-and-summation">3 Notation: Indices, Sets, and Summation</h2>
+<p>Two products can be called <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>. Forty cannot. The notation below is assumed nowhere else in this course and is developed here from the beginning.</p>
+<h3 id="subscripts-are-labels-not-multiplication">3.1 Subscripts are labels, not multiplication</h3>
+<p>Write <span class="math inline">\(x_1, x_2, x_3\)</span> instead of <span class="math inline">\(x, y, z\)</span>. The subscript is a <strong>label</strong> identifying which item the quantity refers to. <span class="math inline">\(x_3\)</span> is not “<span class="math inline">\(x\)</span> times 3”; it is the third member of a list of quantities that all mean the same kind of thing.</p>
+<p>The subscript is called an <strong>index</strong>. The list of values it runs over is an <strong>index set</strong>:</p>
+<p><span class="math display">\[x_j \text{ for } j = 1, 2, 3 \qquad \text{or} \qquad x_j \text{ for } j \in P\]</span></p>
+<p>read as “<span class="math inline">\(x\)</span> sub <span class="math inline">\(j\)</span>, for <span class="math inline">\(j\)</span> in <span class="math inline">\(P\)</span>,” where <span class="math inline">\(P\)</span> is the set of products. Written with names instead of numbers, <span class="math inline">\(P = \{\text{bracket}, \text{housing}, \text{frame}\}\)</span> and <span class="math inline">\(x_{\text{bracket}}\)</span> is the quantity of brackets. Solvers accept either; names are easier to debug.</p>
+<h3 id="summation-notation">3.2 Summation notation</h3>
+<p>Summation notation is shorthand for addition over a list.</p>
+<p><span class="math display">\[\sum_{j=1}^{3} x_j \quad = \quad x_1 + x_2 + x_3\]</span></p>
+<p>Read it left to right as an instruction: <em>start <span class="math inline">\(j\)</span> at 1, stop at 3, and for each value of <span class="math inline">\(j\)</span>, write down <span class="math inline">\(x_j\)</span> and add it to the running total.</em> The <span class="math inline">\(\Sigma\)</span> is a capital Greek sigma, for “sum.”</p>
+<p>A weighted sum puts a coefficient inside:</p>
+<p><span class="math display">\[\sum_{j=1}^{3} c_j x_j \quad = \quad c_1 x_1 + c_2 x_2 + c_3 x_3\]</span></p>
+<p>If <span class="math inline">\(c_j\)</span> is the margin per unit of product <span class="math inline">\(j\)</span> and <span class="math inline">\(x_j\)</span> is the number produced, then <span class="math inline">\(c_j x_j\)</span> is the margin from product <span class="math inline">\(j\)</span> and the sum is total margin. Every objective function in this course is a weighted sum written this way.</p>
+<p>When the index set has a name, the limits move under the sigma:</p>
+<p><span class="math display">\[\sum_{j \in P} c_j x_j\]</span></p>
+<p>read “sum over <span class="math inline">\(j\)</span> in <span class="math inline">\(P\)</span>.” This is the form to prefer, because <span class="math inline">\(P\)</span> can grow from three products to three hundred without touching the formula.</p>
+<h3 id="two-indices">3.3 Two indices</h3>
+<p>Some quantities need two labels. If <span class="math inline">\(x_{ij}\)</span> is the number of units shipped <strong>from plant <span class="math inline">\(i\)</span> to warehouse <span class="math inline">\(j\)</span></strong>, it takes both subscripts to identify the shipment. A double sum adds over both:</p>
+<p><span class="math display">\[\sum_{i \in I} \sum_{j \in J} c_{ij} x_{ij}\]</span></p>
+<p>For every plant <span class="math inline">\(i\)</span> and every warehouse <span class="math inline">\(j\)</span>, multiply the unit cost <span class="math inline">\(c_{ij}\)</span> by the shipment <span class="math inline">\(x_{ij}\)</span>, and add all of those products together. With 3 plants and 4 warehouses that is 12 terms. The notation is the same whether there are 12 terms or 12,000.</p>
+<p>A single sum with one index left free is a different object:</p>
+<p><span class="math display">\[\sum_{j \in J} x_{ij} \le s_i \qquad \text{for all } i \in I\]</span></p>
+<p>Here <span class="math inline">\(j\)</span> is summed away but <span class="math inline">\(i\)</span> is not. This is not one constraint but <strong>one constraint for each plant <span class="math inline">\(i\)</span></strong>, three constraints if there are three plants. “For all <span class="math inline">\(i \in I\)</span>” is the instruction to make copies. Most constraints in the remainder of this course are written this way, and reading them correctly is most of what “reading a formulation” means.</p>
+<h3 id="a-vocabulary-to-check-yourself-against">3.4 A vocabulary to check yourself against</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Name</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(j\)</span>, <span class="math inline">\(i\)</span>, <span class="math inline">\(t\)</span></td>
+<td>index</td>
+<td>A label. Conventionally <span class="math inline">\(j\)</span> for products, <span class="math inline">\(i\)</span> for sources, <span class="math inline">\(t\)</span> for time periods.</td>
+</tr>
+<tr>
+<td><span class="math inline">\(P\)</span>, <span class="math inline">\(R\)</span>, <span class="math inline">\(T\)</span></td>
+<td>index set</td>
+<td>The list of values an index runs over.</td>
+</tr>
+<tr>
+<td><span class="math inline">\(x_j\)</span></td>
+<td>decision variable</td>
+<td>Something you choose. Unknown until the solver runs.</td>
+</tr>
+<tr>
+<td><span class="math inline">\(c_j\)</span>, <span class="math inline">\(a_{ij}\)</span>, <span class="math inline">\(b_i\)</span></td>
+<td>parameter</td>
+<td>A number you supply. Known before the solver runs.</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\sum_{j \in P}\)</span></td>
+<td>summation</td>
+<td>“Add the following over every <span class="math inline">\(j\)</span> in <span class="math inline">\(P\)</span>.”</td>
+</tr>
+<tr>
+<td>“for all <span class="math inline">\(i \in I\)</span>”</td>
+<td>replication</td>
+<td>Make one copy of this constraint per <span class="math inline">\(i\)</span>.</td>
+</tr>
+</tbody>
+</table>
+<p>The distinction between a <strong>decision variable</strong> and a <strong>parameter</strong> causes the most trouble under time pressure. One test: a quantity that can be looked up, requested from someone, or found in a spreadsheet is a parameter. A quantity that exists only after somebody decides is a variable.</p>
+<hr />
+<h2 id="what-linear-assumes">4 What “Linear” Assumes</h2>
+<p>A linear program makes four assumptions about the world. Each of them fails somewhere, and identifying which one broke is how a model that produced an unacceptable plan gets diagnosed.</p>
+<p><strong>Proportionality.</strong> Doubling a decision doubles its contribution. Making 200 brackets earns twice what 100 earn and uses twice the machine time. This fails wherever there are quantity discounts, learning curves, or a setup cost incurred once regardless of volume. Fixed setup costs are the most common break, and Week 5 handles them with binary variables.</p>
+<p><strong>Additivity.</strong> Contributions add up with no interaction. Total machine time is the sum of each product’s machine time, with no extra changeover penalty for running two products in the same week. This fails in sequence-dependent setups.</p>
+<p><strong>Divisibility.</strong> Fractional answers are meaningful. Producing 673.3 pounds of an alloy is fine; opening 2.4 warehouses is not, and hiring 22.33 people is not. When the answer must be whole, an LP will still return a fraction, and rounding it is not the same as solving the integer problem. Week 5 addresses this.</p>
+<p><strong>Certainty.</strong> Every parameter is known. It is not: margins, yields, and demands are all estimates. Week 3’s sensitivity analysis is the practical answer, replacing the pretense of exactness with a measurement of how far the numbers can move before the recommendation changes.</p>
+<p>A failed assumption is not a reason to abandon the LP. It is a reason to state the assumption, solve the model, and say in which direction reality bends the answer. Stating what a model assumes and how it is therefore wrong is a required part of every recommendation in this course.</p>
+<hr />
+<h2 id="five-model-families">5 Five Model Families</h2>
+<p>The rest of this week is five worked models. They are five recurring <em>shapes</em>, and once the shapes are familiar most real problems declare which one they are within a paragraph.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>Family</th>
+<th>The decision</th>
+<th>The signature constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Resource allocation / product mix</td>
+<td>How much of each thing to make</td>
+<td><span class="math inline">\(\le\)</span> on a shared resource</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Blending</td>
+<td>What proportions to combine inputs in</td>
+<td>Composition specification, plus a batch total</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Covering</td>
+<td>How many of a resource to schedule</td>
+<td><span class="math inline">\(\ge\)</span> on a requirement, with overlap</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Multi-period planning</td>
+<td>How much to do in each period</td>
+<td>An <span class="math inline">\(=\)</span> balance linking period to period</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Transportation</td>
+<td>How much to move between locations</td>
+<td>Supply out, demand in, on two indices</td>
+</tr>
+</tbody>
+</table>
+<p>Each is built below with data, and every figure reported was computed.</p>
+<hr />
+<h3 id="model-1-resource-allocation-what-should-the-plant-make">5.1 Model 1 — Resource Allocation: What Should the Plant Make?</h3>
+<p><strong>The situation.</strong> Kishwaukee Fabrication is a contract metal shop with three products: a <strong>mounting bracket</strong>, a <strong>pump housing</strong>, and a <strong>drive frame</strong>. Each passes through machining, welding, and inspection, and each consumes those three departments in different proportions. Capacity is fixed for the coming week; the shop cannot hire a welder by Tuesday. One customer holds a standing agreement for at least 120 brackets a week. The plant manager wants next week’s most profitable schedule.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Product</th>
+<th>Contribution margin</th>
+<th>Machining (h/unit)</th>
+<th>Welding (h/unit)</th>
+<th>Inspection (h/unit)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mounting bracket</td>
+<td>$20</td>
+<td>0.5</td>
+<td>0.2</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td>Pump housing</td>
+<td>$42</td>
+<td>0.8</td>
+<td>0.6</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>Drive frame</td>
+<td>$90</td>
+<td>2.0</td>
+<td>1.0</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td><strong>Available this week</strong></td>
+<td></td>
+<td><strong>340 h</strong></td>
+<td><strong>190 h</strong></td>
+<td><strong>80 h</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 1 — decisions.</strong> The manager chooses quantities.</p>
+<blockquote>
+<p><span class="math inline">\(x_1\)</span> = mounting brackets produced next week (units) <span class="math inline">\(x_2\)</span> = pump housings produced next week (units) <span class="math inline">\(x_3\)</span> = drive frames produced next week (units)</p>
+</blockquote>
+<p><strong>Step 2 — objective.</strong> Total contribution margin, in dollars per week:</p>
+<p><span class="math display">\[\max\; 20x_1 + 42x_2 + 90x_3\]</span></p>
+<p><strong>Step 3 — constraints.</strong> One per department. Each says <em>hours consumed cannot exceed hours available</em>, and every term is in hours:</p>
+<p><span class="math display">\[
+\begin{aligned}
+0.5x_1 + 0.8x_2 + 2.0x_3 &amp;\le 340 &amp;&amp;\text{(machining, hours)}\\
+0.2x_1 + 0.6x_2 + 1.0x_3 &amp;\le 190 &amp;&amp;\text{(welding, hours)}\\
+0.1x_1 + 0.2x_2 + 0.5x_3 &amp;\le 80 &amp;&amp;\text{(inspection, hours)}\\
+x_1 &amp;\ge 120 &amp;&amp;\text{(contract, units)}\\
+x_1,\, x_2,\, x_3 &amp;\ge 0
+\end{aligned}
+\]</span></p>
+<p><strong>The general form.</strong> With a set of products <span class="math inline">\(P\)</span> and a set of resources <span class="math inline">\(R\)</span>, let <span class="math inline">\(c_j\)</span> be the margin on product <span class="math inline">\(j\)</span>, <span class="math inline">\(a_{rj}\)</span> the amount of resource <span class="math inline">\(r\)</span> consumed per unit of product <span class="math inline">\(j\)</span>, and <span class="math inline">\(b_r\)</span> the amount of resource <span class="math inline">\(r\)</span> available:</p>
+<p><span class="math display">\[\max \sum_{j \in P} c_j x_j \qquad \text{subject to} \qquad \sum_{j \in P} a_{rj} x_j \le b_r \;\; \text{for all } r \in R, \qquad x_j \ge 0 \;\; \text{for all } j \in P\]</span></p>
+<p>Three products and three resources, or three hundred and thirty: the formulation does not change. That is what the notation bought.</p>
+<p><strong>The answer</strong> (computed; margins in dollars per week):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Brackets</th>
+<th>Housings</th>
+<th>Frames</th>
+<th>Total margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimal plan</td>
+<td><strong>200</strong></td>
+<td><strong>150</strong></td>
+<td><strong>60</strong></td>
+<td><strong>$15,700</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Margin per unit is the wrong ranking.</strong> The optimal plan is not “make the highest-margin product.” Drive frames earn $90 each, four and a half times a bracket, and the model makes only 60 of them. A frame consumes 0.5 inspection hours and a bracket 0.1, so per <em>inspection hour</em>, the scarcest resource in the shop, a frame returns $180 and a bracket $200. No amount of experience makes the correct ranking obvious when three resources compete at once, which is the argument for the method.</p>
+<hr />
+<h3 id="model-2-blending-what-proportions-meet-the-spec-at-least-cost">5.2 Model 2 — Blending: What Proportions Meet the Spec at Least Cost?</h3>
+<p><strong>The situation.</strong> Prairie Alloy Works pours a 1,000-pound batch of bearing bronze. It can charge the furnace from four inputs: two grades of purchased scrap, and pure copper and pure tin ingot to trim the chemistry. The finished batch must analyze between 86% and 89% copper and at least 9% tin. Scrap is cheap and variable; ingot is expensive and exact. The metallurgist wants the cheapest charge that passes the spec.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Cost ($/lb)</th>
+<th>Copper</th>
+<th>Tin</th>
+<th>Available (lb)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copper scrap</td>
+<td>2.90</td>
+<td>92%</td>
+<td>5%</td>
+<td>600</td>
+</tr>
+<tr>
+<td>Bronze scrap</td>
+<td>2.40</td>
+<td>84%</td>
+<td>10%</td>
+<td>700</td>
+</tr>
+<tr>
+<td>Pure copper</td>
+<td>4.10</td>
+<td>100%</td>
+<td>0%</td>
+<td>unlimited</td>
+</tr>
+<tr>
+<td>Pure tin</td>
+<td>9.50</td>
+<td>0%</td>
+<td>100%</td>
+<td>unlimited</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decisions.</strong> <span class="math inline">\(x_j\)</span> = pounds of input <span class="math inline">\(j\)</span> charged into this batch, for <span class="math inline">\(j \in \{\text{Cu scrap}, \text{bronze scrap}, \text{pure Cu}, \text{pure Sn}\}\)</span>.</p>
+<p><strong>Objective.</strong> Total charge cost, in dollars:</p>
+<p><span class="math display">\[\min\; 2.90x_1 + 2.40x_2 + 4.10x_3 + 9.50x_4\]</span></p>
+<p><strong>Constraints.</strong> Blending problems always carry a <strong>batch-size</strong> constraint, and it is an equality, since the batch is 1,000 pounds rather than “at most” 1,000:</p>
+<p><span class="math display">\[x_1 + x_2 + x_3 + x_4 = 1000 \qquad \text{(pounds)}\]</span></p>
+<p>Then the <strong>composition</strong> constraints. Copper content in pounds is <span class="math inline">\(0.92x_1 + 0.84x_2 + 1.00x_3\)</span>, and 86% of a 1,000-pound batch is 860 pounds:</p>
+<p><span class="math display">\[
+\begin{aligned}
+0.92x_1 + 0.84x_2 + 1.00x_3 &amp;\ge 860 &amp;&amp;\text{(copper at least 86\%, lb)}\\
+0.92x_1 + 0.84x_2 + 1.00x_3 &amp;\le 890 &amp;&amp;\text{(copper at most 89\%, lb)}\\
+0.05x_1 + 0.10x_2 + 1.00x_4 &amp;\ge 90 &amp;&amp;\text{(tin at least 9\%, lb)}\\
+x_1 \le 600, \quad x_2 &amp;\le 700 &amp;&amp;\text{(scrap availability, lb)}\\
+x_1,\, x_2,\, x_3,\, x_4 &amp;\ge 0
+\end{aligned}
+\]</span></p>
+<p><strong>Ratios must be cleared.</strong> A specification is naturally a <em>ratio</em>. “Copper is at least 86% of the batch” is</p>
+<p><span class="math display">\[\frac{0.92x_1 + 0.84x_2 + 1.00x_3}{x_1+x_2+x_3+x_4} \ge 0.86\]</span></p>
+<p>and a ratio of variables is <strong>not linear</strong>. Multiplying both sides by the denominator, which is positive, makes it linear:</p>
+<p><span class="math display">\[0.92x_1 + 0.84x_2 + 1.00x_3 \ge 0.86\,(x_1+x_2+x_3+x_4)\]</span></p>
+<p>Here the batch size is fixed at 1,000, so the right side is simply 860 and the step is invisible. When the batch size is itself a decision, meaning the pour quantity is unknown, the denominator must be cleared and every term moved to the left. <strong>Write the ratio first, then clear it.</strong> Formulations that go straight to the linear form are where the sign errors live, and AI-drafted blending models fail here more often than anywhere else: the prose states the ratio correctly and the constraint then compares a pound count to a percentage.</p>
+<p><strong>The answer</strong> (computed; pounds to one decimal):</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Copper scrap</th>
+<th>Bronze scrap</th>
+<th>Pure copper</th>
+<th>Pure tin</th>
+<th>Total cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>320.0 lb</strong></td>
+<td><strong>673.3 lb</strong></td>
+<td><strong>0.0 lb</strong></td>
+<td><strong>6.7 lb</strong></td>
+<td><strong>$2,607.33</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="model-3-covering-how-many-people-starting-when">5.3 Model 3 — Covering: How Many People, Starting When?</h3>
+<p><strong>The situation.</strong> A distribution center’s inbound dock runs around the clock. Staffing requirements vary sharply by time of day, and dock associates work eight-hour shifts, two consecutive four-hour blocks, starting at one of six times. Because the day wraps around, the crew starting at 2:00 a.m. covers the 2:00–6:00 a.m. block and the 6:00–10:00 a.m. block. Night shifts carry a pay differential. The operations manager wants the cheapest weekly staffing plan that never leaves the dock short.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Block</th>
+<th>Hours</th>
+<th>Associates required</th>
+<th>Weekly cost of an associate starting here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>6 a.m. – 10 a.m.</td>
+<td>8</td>
+<td>$160</td>
+</tr>
+<tr>
+<td>2</td>
+<td>10 a.m. – 2 p.m.</td>
+<td>12</td>
+<td>$160</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2 p.m. – 6 p.m.</td>
+<td>15</td>
+<td>$170</td>
+</tr>
+<tr>
+<td>4</td>
+<td>6 p.m. – 10 p.m.</td>
+<td>10</td>
+<td>$185</td>
+</tr>
+<tr>
+<td>5</td>
+<td>10 p.m. – 2 a.m.</td>
+<td>6</td>
+<td>$200</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2 a.m. – 6 a.m.</td>
+<td>4</td>
+<td>$200</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decisions.</strong> This is the step most often gotten wrong. The natural choice of variable is “how many people are on the dock during block <span class="math inline">\(j\)</span>,” which is a consequence rather than a choice: the manager does not schedule presence, she schedules <strong>shift starts</strong>, and presence follows. So:</p>
+<blockquote>
+<p><span class="math inline">\(s_k\)</span> = number of associates whose shift <strong>starts</strong> at block <span class="math inline">\(k\)</span>, for <span class="math inline">\(k = 1, \dots, 6\)</span></p>
+</blockquote>
+<p><strong>Objective.</strong> Weekly labor cost, in dollars:</p>
+<p><span class="math display">\[\min \sum_{k=1}^{6} w_k s_k \qquad \text{where } w = (160, 160, 170, 185, 200, 200)\]</span></p>
+<p><strong>Constraints.</strong> Block <span class="math inline">\(j\)</span> is staffed by the crew that started at block <span class="math inline">\(j\)</span> and the crew that started at block <span class="math inline">\(j-1\)</span> and is still there. The requirement is a floor, so the sense is <span class="math inline">\(\ge\)</span>:</p>
+<p><span class="math display">\[s_{j-1} + s_j \ge r_j \qquad \text{for } j = 1, \dots, 6, \text{ with } s_0 \equiv s_6\]</span></p>
+<p>That last clause makes it a cycle: block 1 is covered by the crews starting at blocks 6 and 1. Written out, the first constraint is <span class="math inline">\(s_6 + s_1 \ge 8\)</span>.</p>
+<p><strong>The signature of this family</strong> is the overlap. In an allocation model each constraint owns a distinct resource. In a covering model the same decision appears in several constraints, because one hire covers more than one time period, which is why the answer is not obvious. Hiring for the 2 p.m. peak also staffs the 6 p.m. block, so the peak requirement and the evening requirement are not two separate hiring decisions.</p>
+<p><strong>The answer</strong> (computed):</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Shift start</th>
+<th>Blk 1 (6a)</th>
+<th>Blk 2 (10a)</th>
+<th>Blk 3 (2p)</th>
+<th>Blk 4 (6p)</th>
+<th>Blk 5 (10p)</th>
+<th>Blk 6 (2a)</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Associates</td>
+<td><strong>8</strong></td>
+<td><strong>7</strong></td>
+<td><strong>8</strong></td>
+<td><strong>2</strong></td>
+<td><strong>4</strong></td>
+<td><strong>0</strong></td>
+<td><strong>29</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Weekly cost <strong>$4,930</strong>. Five of the six blocks are covered exactly; block 2 is staffed 15 against a requirement of 12, three more than needed. That overcoverage is unavoidable rather than an oversight, because the eight associates needed at 6 a.m. are still on the clock at 10 a.m. Nobody starts a shift at 2 a.m. at all, and the four people required there are supplied by the 10 p.m. crew.</p>
+<p><strong>Divisibility, and the honest caveat.</strong> Here the answer came out whole, which is luck. Change the requirements and the same model could report 22.33 associates, and a third of a person cannot be hired. Rounding each number up is always <em>feasible</em> for a covering model, since more people never uncovers a block, but it is frequently <em>not optimal</em>, sometimes by several hires.</p>
+<hr />
+<h3 id="model-4-multi-period-planning-how-much-and-when">5.4 Model 4 — Multi-Period Planning: How Much, and When?</h3>
+<p><strong>The situation.</strong> A plant builds one product against a seasonal demand forecast for the next four months. Regular-time capacity is 600 units a month at $20 a unit; overtime adds up to 200 more at $28. Anything produced early and not shipped sits in inventory at $3 per unit per month. There are 100 units on hand today, and the plant has agreed to finish the four months with at least 50 units in stock. Demand is 400, 700, 900, and 500 units.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Month 1</th>
+<th>Month 2</th>
+<th>Month 3</th>
+<th>Month 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demand (units)</td>
+<td>400</td>
+<td>700</td>
+<td>900</td>
+<td>500</td>
+</tr>
+<tr>
+<td>Regular capacity</td>
+<td>600</td>
+<td>600</td>
+<td>600</td>
+<td>600</td>
+</tr>
+<tr>
+<td>Overtime capacity</td>
+<td>200</td>
+<td>200</td>
+<td>200</td>
+<td>200</td>
+</tr>
+</tbody>
+</table>
+<p>Month 3 demands 900 against a regular capacity of 600. The plant can cover the gap with overtime in month 3, or by building ahead in months 1 and 2 and carrying the units. Overtime costs $8 a unit extra; carrying costs $3 a unit per month. That trade-off is the problem, and it cannot be settled by looking at one month at a time.</p>
+<p><strong>Decisions.</strong> Three variables per period, indexed by <span class="math inline">\(t \in T = \{1,2,3,4\}\)</span>:</p>
+<blockquote>
+<p><span class="math inline">\(R_t\)</span> = units produced on regular time in month <span class="math inline">\(t\)</span> <span class="math inline">\(O_t\)</span> = units produced on overtime in month <span class="math inline">\(t\)</span> <span class="math inline">\(I_t\)</span> = units in inventory at the <strong>end</strong> of month <span class="math inline">\(t\)</span></p>
+</blockquote>
+<p><span class="math inline">\(I_t\)</span> is the new element. It is a decision variable even though nobody sets it directly, since inventory is whatever production and demand leave behind. Declaring it a variable is what links one month to the next.</p>
+<p><strong>Objective.</strong> Total cost over the horizon, in dollars:</p>
+<p><span class="math display">\[\min \sum_{t \in T} \bigl( 20 R_t + 28 O_t + 3 I_t \bigr)\]</span></p>
+<p><strong>Constraints.</strong> The <strong>inventory balance</strong> equation is the signature of this family, and it reads as a sentence: <em>what you had, plus what you made, minus what you shipped, is what you have left.</em></p>
+<p><span class="math display">\[I_{t-1} + R_t + O_t - D_t = I_t \qquad \text{for all } t \in T\]</span></p>
+<p>with <span class="math inline">\(I_0 = 100\)</span> given. It is an <strong>equality</strong>, and the two inequalities fail in different ways. Written <span class="math inline">\(I_{t-1} + R_t + O_t - D_t \le I_t\)</span>, the month may end holding more than it started with and made, so the model manufactures units from nothing. Written with <span class="math inline">\(\ge\)</span>, the surplus may instead be discarded, which changes nothing here only because holding costs make surplus unattractive in the first place. The first is a silent error: the model solves, returns a number, and the plan is fiction. On the data below it returns a total cost of $150 against a plan that produces nothing at all. Then:</p>
+<p><span class="math display">\[R_t \le 600, \qquad O_t \le 200, \qquad I_4 \ge 50, \qquad R_t,\, O_t,\, I_t \ge 0 \quad \text{for all } t \in T\]</span></p>
+<p>The non-negativity on <span class="math inline">\(I_t\)</span> is doing real work, since it is what forbids backorders. A business that does allow backlog needs a different model, splitting <span class="math inline">\(I_t\)</span> into a positive stock variable and a positive shortage variable, each with its own cost.</p>
+<p><strong>The answer</strong> (computed; total cost <strong>$51,450</strong>):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Month 1</th>
+<th>Month 2</th>
+<th>Month 3</th>
+<th>Month 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regular production</td>
+<td>600</td>
+<td>600</td>
+<td>600</td>
+<td>550</td>
+</tr>
+<tr>
+<td>Overtime production</td>
+<td>0</td>
+<td>0</td>
+<td><strong>100</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td>Ending inventory</td>
+<td>300</td>
+<td>200</td>
+<td>0</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<p>Months 1 and 2 run regular time at capacity even though demand does not require it, building 300 units of stock by the end of month 1. That stock is drawn down through month 3, which still needs 100 units of overtime, because building ahead was not enough by itself against a capped regular capacity. Month 4 throttles back to 550, exactly enough to leave the promised 50 units.</p>
+<p>The model did not run 200 units of overtime in month 3 and skip the inventory, and it did not build a mountain of stock in month 1. It located the crossover, and the crossover depends on four numbers — the overtime premium, the holding rate, the capacity, and the demand shape — that no manager holds in mind simultaneously.</p>
+<p><strong>Where this generalizes.</strong> Add a product index and the model becomes multi-product planning: <span class="math inline">\(R_{jt}\)</span>, <span class="math inline">\(I_{jt}\)</span>, one balance constraint per product per month. Add a plant index and it becomes a supply-chain plan. The balance constraint is the same sentence every time.</p>
+<hr />
+<h3 id="model-5-transportation-what-moves-from-where">5.5 Model 5 — Transportation: What Moves From Where?</h3>
+<p><strong>The situation.</strong> A manufacturer ships a single commodity from three plants to four distribution centers. Plant capacities and center requirements are known for the month, and the freight cost per unit depends on the lane. Total supply equals total demand. What is the cheapest shipping plan?</p>
+<table>
+<thead>
+<tr>
+<th>Cost ($/unit)</th>
+<th>DC 1</th>
+<th>DC 2</th>
+<th>DC 3</th>
+<th>DC 4</th>
+<th><strong>Supply</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Plant 1</strong></td>
+<td>4</td>
+<td>6</td>
+<td>9</td>
+<td>5</td>
+<td><strong>300</strong></td>
+</tr>
+<tr>
+<td><strong>Plant 2</strong></td>
+<td>7</td>
+<td>3</td>
+<td>5</td>
+<td>8</td>
+<td><strong>500</strong></td>
+</tr>
+<tr>
+<td><strong>Plant 3</strong></td>
+<td>6</td>
+<td>8</td>
+<td>4</td>
+<td>3</td>
+<td><strong>400</strong></td>
+</tr>
+<tr>
+<td><strong>Demand</strong></td>
+<td><strong>250</strong></td>
+<td><strong>350</strong></td>
+<td><strong>300</strong></td>
+<td><strong>300</strong></td>
+<td>1,200</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decisions.</strong> One quantity for every lane, which is what the second index is for. With <span class="math inline">\(I\)</span> the set of plants and <span class="math inline">\(J\)</span> the set of distribution centers:</p>
+<blockquote>
+<p><span class="math inline">\(x_{ij}\)</span> = units shipped from plant <span class="math inline">\(i\)</span> to distribution center <span class="math inline">\(j\)</span> this month</p>
+</blockquote>
+<p>Three plants times four centers is twelve variables. Indexing them <span class="math inline">\(x_{11}\)</span> through <span class="math inline">\(x_{34}\)</span> is what makes the model writable at all.</p>
+<p><strong>Objective.</strong> Total freight cost, in dollars:</p>
+<p><span class="math display">\[\min \sum_{i \in I} \sum_{j \in J} c_{ij} x_{ij}\]</span></p>
+<p><strong>Constraints.</strong> Two families, and the free index tells you how many constraints each produces:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\sum_{j \in J} x_{ij} &amp;\le s_i &amp;&amp; \text{for all } i \in I \qquad \text{(3 constraints: don&#39;t ship more than a plant has)}\\
+\sum_{i \in I} x_{ij} &amp;\ge d_j &amp;&amp; \text{for all } j \in J \qquad \text{(4 constraints: every center gets what it needs)}\\
+x_{ij} &amp;\ge 0 &amp;&amp; \text{for all } i \in I,\, j \in J
+\end{aligned}
+\]</span></p>
+<p>In the first, the sum is over <span class="math inline">\(j\)</span>, so it adds everything <em>leaving plant <span class="math inline">\(i\)</span></em>, and the index <span class="math inline">\(i\)</span> is free, so there is one such constraint per plant. The second sums over <span class="math inline">\(i\)</span>, everything <em>arriving at center <span class="math inline">\(j\)</span></em>, with one constraint per center. Reversing the two is the most common error in this family, and the check is mechanical: the summed index is the one being added across, and the free index is the one copies are made for.</p>
+<p><strong>The answer</strong> (computed; total cost <strong>$4,400</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Units shipped</th>
+<th>DC 1</th>
+<th>DC 2</th>
+<th>DC 3</th>
+<th>DC 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plant 1</td>
+<td><strong>250</strong></td>
+<td>0</td>
+<td>0</td>
+<td><strong>50</strong></td>
+</tr>
+<tr>
+<td>Plant 2</td>
+<td>0</td>
+<td><strong>350</strong></td>
+<td><strong>150</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td>Plant 3</td>
+<td>0</td>
+<td>0</td>
+<td><strong>150</strong></td>
+<td><strong>250</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Every plant ships out its full supply and every center receives exactly its requirement. Plant 2 has the cheapest lane into DC 3 at $5, yet DC 3’s requirement is split with plant 3 at $4, because plant 3’s capacity is also wanted at DC 4, where it holds the cheapest lane in the table. Cheapest-lane-first is not the optimal plan, for the same reason highest-margin-first was not in §5.1.</p>
+<p><strong>Integrality comes free here.</strong> Every shipment came out a whole number, and nothing in the formulation asked for that. Transportation models, and network models generally, have a structure that returns integer solutions automatically whenever the supplies and demands are integers.</p>
+<hr />
+<h2 id="recognizing-the-family">6 Recognizing the Family</h2>
+<p>Read a new problem and ask, in order:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Question</th>
+<th>Family</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How much of each of several things to produce or sell, competing for shared capacity?</td>
+<td>Allocation / product mix (§5.1)</td>
+</tr>
+<tr>
+<td>In what proportions to combine inputs so the result meets a content or quality spec?</td>
+<td>Blending (§5.2)</td>
+</tr>
+<tr>
+<td>How many units of a resource to schedule, where one unit satisfies several requirements at once?</td>
+<td>Covering (§5.3)</td>
+</tr>
+<tr>
+<td>How much to do in each period, when one period’s decision changes what the next has available?</td>
+<td>Multi-period planning (§5.4)</td>
+</tr>
+<tr>
+<td>How much to move between pairs of places?</td>
+<td>Transportation (§5.5)</td>
+</tr>
+</tbody>
+</table>
+<p>Real problems combine them. A multi-period transportation model with blending at each plant is one model containing all three structures, and it is written by writing each structure down in turn. Composition of this kind is the practical payoff of learning shapes rather than memorizing examples.</p>
+<hr />
+<h2 id="where-formulations-go-wrong">7 Where Formulations Go Wrong</h2>
+<p>The errors below produce a model that runs and is wrong, which is the only kind worth worrying about, since a model that fails to run announces its own failure. They specialize the Five-Minute Verification Routine.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Error</th>
+<th>The check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Undefined variables (§2.1)</td>
+<td>State the thing, the period, and the unit. If you cannot, stop.</td>
+</tr>
+<tr>
+<td>Mixed units inside one constraint (§2.2)</td>
+<td>Add up the units on the left; they must match each other and the right side.</td>
+</tr>
+<tr>
+<td>A ratio left as a ratio (§5.2)</td>
+<td>A variable in a denominator is not linear. Clear it.</td>
+</tr>
+<tr>
+<td>A balance written as an inequality (§5.4)</td>
+<td>Conservation is an equality. An inequality lets the model manufacture material.</td>
+</tr>
+<tr>
+<td>Summing over the wrong index (§5.5)</td>
+<td>Name the constraint out loud: “for each plant, total shipped out is at most supply.”</td>
+</tr>
+<tr>
+<td>A constraint count that does not match the English list</td>
+<td>Write the constraints in English first, then count them in the model. A dropped constraint never announces itself; it returns a better objective value than the truth.</td>
+</tr>
+<tr>
+<td>Missing non-negativity</td>
+<td>Most solvers assume it, some do not. State it.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Where AI helps and where it does not.</strong> AI tools are reliable on AMPL syntax, on converting a formulation you have already written into working code, and on explaining an error message. They could be unreliable at the translation step: they may read “at least four chairs per table” as “exactly four,” they may drop a constraint that appeared only in the last sentence of a paragraph, and they return a well-formatted model of a problem adjacent to the one asked. Draft with them and verify against your own English constraint list before running anything.</p>
+<hr />
+<h2 id="summary-the-vocabulary-of-week-2">8 Summary — the Vocabulary of Week 2</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear program (LP)</td>
+<td>Linear objective, linear constraints, continuous variables</td>
+</tr>
+<tr>
+<td>Index</td>
+<td>A label identifying which member of a list a quantity refers to</td>
+</tr>
+<tr>
+<td>Index set</td>
+<td>The collection an index runs over, e.g. <span class="math inline">\(j \in P\)</span></td>
+</tr>
+<tr>
+<td>Summation notation</td>
+<td><span class="math inline">\(\sum_{j \in P} c_j x_j\)</span> — “add <span class="math inline">\(c_j x_j\)</span> over every <span class="math inline">\(j\)</span> in <span class="math inline">\(P\)</span>”</td>
+</tr>
+<tr>
+<td>Free index</td>
+<td>An index not summed away; it replicates the constraint, one copy per value</td>
+</tr>
+<tr>
+<td>Proportionality</td>
+<td>Doubling a decision doubles its contribution</td>
+</tr>
+<tr>
+<td>Additivity</td>
+<td>Contributions add with no interaction terms</td>
+</tr>
+<tr>
+<td>Divisibility</td>
+<td>Fractional values of a variable are meaningful</td>
+</tr>
+<tr>
+<td>Certainty</td>
+<td>Every parameter is known exactly</td>
+</tr>
+<tr>
+<td>Binding constraint</td>
+<td>Satisfied with no room left; it is what is holding the plan back</td>
+</tr>
+<tr>
+<td>Batch constraint</td>
+<td>The equality fixing total quantity in a blending model</td>
+</tr>
+<tr>
+<td>Composition constraint</td>
+<td>A content or quality specification, written after clearing the ratio</td>
+</tr>
+<tr>
+<td>Inventory balance</td>
+<td><span class="math inline">\(I_{t-1} + \text{production}_t - \text{demand}_t = I_t\)</span></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="practice-recognizing-and-formulating">Practice — Recognizing and Formulating</h2>
+<p>Ungraded, and worth twenty minutes before starting Homework 1. For each, name the family from §6, then define the decision variables in words. Do not solve them.</p>
+<ol type="1">
+<li>A regional bakery has four ovens and six product lines and wants next week’s most profitable production schedule.</li>
+<li>A municipal fleet manager must decide how many drivers to bring on for each of three overlapping daily shifts so that every route is covered.</li>
+<li>A coatings plant must combine five resins so the finished batch has at least 40% solids and at most 0.5% volatile content, at minimum cost.</li>
+<li>A hospital laundry serves eight units from two central facilities and wants to minimize delivery mileage.</li>
+<li>An HVAC manufacturer faces a summer demand spike and must decide how much to build in each of the six months leading up to it.</li>
+</ol>
+<hr />
+<hr />
+<h2 id="sources-and-references">Sources and References</h2>
+<p>These notes were prepared with the assistance of Claude (Anthropic) and draw on the instructor’s own ISYE 671 (Spring 2026) course materials, re-leveled for this course. No passage is copied from a textbook; the wording is original. The subject matter is standard operations research, and the optional reference texts treat it at the locations listed below. None is required reading.</p>
+<p><strong>Where the reference texts treat this material.</strong></p>
+<ul>
+<li>Linear programming formulation: Hillier &amp; Lieberman, Ch. 3; Rardin, Ch. 4; Taha, Ch. 2.</li>
+<li>Indexing and summation in large models: Rardin, §2.3.</li>
+<li>The model families of §5: allocation (Rardin, §4.1), blending (§4.2), shift scheduling and staff planning (§4.4), time-phased models (§4.5).</li>
+<li>Transportation models: Hillier &amp; Lieberman, Ch. 9; Rardin, §10.6; Taha, Ch. 5.</li>
+</ul>
+<p><strong>Specific results, methods, data and tools.</strong></p>
+<ul>
+<li>All companies and data are constructed for teaching.</li>
+</ul>
+<p><strong>References.</strong></p>
+<ul>
+<li>Hillier, F. S., &amp; Lieberman, G. J. (2021). <em>Introduction to Operations Research</em> (11th ed.). McGraw-Hill Education.</li>
+<li>Rardin, R. L. (2017). <em>Optimization in Operations Research</em> (2nd ed.). Pearson.</li>
+<li>Taha, H. A. (2023). <em>Operations Research: An Introduction</em> (11th ed.). Pearson.</li>
+</ul>
+
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+  </div>
+</footer>
+</body>
+</html>
