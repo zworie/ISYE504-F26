@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Build the ISYE 504 course website.
+"""Build a course website from course.yml and the Markdown files in the repository.
 
-Converts every Markdown file in the course folders into a styled HTML page beside it,
-and generates the hub pages (index, weeks, homework, resources) from the tables below.
-Re-run after adding or editing material:
+The engine (this file, assets/style.css, assets/fonts/) is shared across courses;
+everything course-specific lives in course.yml at the repository root.
+Template and instructions: https://github.com/zworie/course-site-template
 
-    pip install pypandoc_binary   # once; provides pandoc
+    pip install pypandoc_binary pyyaml   # once; provides pandoc and a YAML reader
     python3 tools/build.py
 
-The script refuses to build if a file that looks like a solution, key or exam is
-present in the repository (see FORBIDDEN).
+Converts every Markdown file listed under docs: in course.yml into a styled HTML page
+beside it, and generates the hub pages (index, weeks, homework, resources).
+Refuses to build if a file that looks like a solution, key or exam is present (FORBIDDEN).
 """
 
 import html
@@ -20,148 +21,47 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    import yaml
+except ImportError:
+    sys.exit("PyYAML not found. Run: pip install pyyaml")
+
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "zworie/ISYE504-F26"
-BRANCH = "main"
+C = yaml.safe_load((ROOT / "course.yml").read_text(encoding="utf-8"))
+
+REPO = C["repo"]
+BRANCH = C.get("branch", "main")
 REPO_URL = f"https://github.com/{REPO}"
 COLAB_URL = f"https://colab.research.google.com/github/{REPO}/blob/{BRANCH}/"
-DOC_DIRS = ["syllabus", "lectures", "homework", "handouts", "exam-prep", "project"]
-ROOT_DOCS = ["REFERENCES.md", "LICENSE-CONTENT.md"]
+SITE = C["site"]
+SHORT = SITE["short"]
 
 # Anything whose file name matches this must never be published.
 # (Prep guides are allowed: "Midterm_Prep_Guide", "Final_Prep_Guide".)
 FORBIDDEN = re.compile(
     r"solution|answer|instructor|[_-]key([_.-]|$)|(midterm|final)(?![_-]prep)", re.I)
 
-COURSE_TITLE = "A Gentle Introduction to Operations Research Models"
-SITE_TITLE = COURSE_TITLE
-CONTACT = "zwang3@niu.edu"
-SHORT = "ISYE 504"
-SYLLABUS = "syllabus/ISYE504_Syllabus_Fall2026.html"
-COLAB_GUIDE = "handouts/ISYE504_Handout_Getting_Started_with_Google_Colab.html"
+WEEKS = C.get("weeks") or []
+HOMEWORK = {str(h["n"]): h for h in (C.get("homework") or [])}
+RESOURCES = C.get("resources") or []
+HUBS = {"index.html": True, "weeks.html": bool(WEEKS),
+        "homework.html": bool(HOMEWORK), "resources.html": bool(RESOURCES)}
 
-# --------------------------------------------------------------------------
-# Course content. Paths are relative to the repository root.
-# Item kinds: notes, slides, lab, data, reading, exercise, extra, prep.
-# "part" colors the week: opt (optimization), unc (uncertainty), exam, off.
-# --------------------------------------------------------------------------
-L = "lectures/"
-WEEKS = [
-    {"n": "1", "part": "opt", "title": "The OR mindset",
-     "summary": "What operations research is and how an optimization model is built.",
-     "items": [("notes", "Notes", L + "Week01/ISYE504_Wk01_Notes_Course_Overview_and_OR_Mindset.md"),
-               ("slides", "Slides", L + "Week01/ISYE504_Wk01_Slides_Course_Overview.pdf"),
-               ("exercise", "Exercise", "handouts/ISYE504_Wk01_Exercise_Carpenters_Dilemma.md"),
-               ("lab", "Optional lab", L + "Week01/ISYE504_Wk01_Lab_Setup_and_First_Model.ipynb")],
-     "hw": []},
-    {"n": "2", "part": "opt", "title": "Linear optimization models",
-     "summary": "From a verbal problem to an LP, and five standard model families.",
-     "items": [("notes", "Notes", L + "Week02/ISYE504_Wk02_Notes_Intro_LP_Models.md")],
-     "hw": ["1"]},
-    {"n": "3", "part": "opt", "title": "Models in AMPL",
-     "summary": "Write a .mod and a .dat file, solve in Colab, read the answer.",
-     "items": [("notes", "Notes", L + "Week03/ISYE504_Wk03_Notes_AMPL_and_Colab.md"),
-               ("lab", "Lab", L + "Week03/ISYE504_Wk03_Lab_AMPL_Intro.ipynb"),
-               ("lab", "Week 2 models in AMPL", L + "Week03/ISYE504_Wk03_Supplement_Wk02_Models_in_AMPL.ipynb")],
-     "hw": ["2"]},
-    {"n": "4", "part": "opt", "title": "Sensitivity analysis",
-     "summary": "Shadow prices and ranges: what they let a manager conclude.",
-     "items": [("notes", "Notes", L + "Week04/ISYE504_Wk04_Notes_Sensitivity_Analysis.md"),
-               ("lab", "Lab", L + "Week04/ISYE504_Wk04_Lab_Sensitivity_StepByStep.ipynb"),
-               ("exercise", "Exercise", "handouts/ISYE504_Wk04_Exercise_Reading_a_Sensitivity_Report.md"),
-               ("extra", "Supplement", L + "Week04/supplement/ISYE504_Wk04_Supplement_Advanced_LP_Models.md"),
-               ("lab", "Supplement lab", L + "Week04/supplement/ISYE504_Wk04_Supplement_Lab_Advanced_LP_StepByStep.ipynb"),
-               ("extra", "Practice", L + "Week04/supplement/ISYE504_Wk04_Supplement_Practice.md"),
-               ("lab", "Practice starter", L + "Week04/supplement/ISYE504_Wk04_Supplement_Practice_Starter.ipynb")],
-     "hw": ["3"]},
-    {"n": "5", "part": "opt", "title": "Integer models",
-     "summary": "Yes-or-no decisions and five standard integer model families.",
-     "items": [("notes", "Notes", L + "Week05/ISYE504_Wk05_Notes_Integer_Models.md")],
-     "hw": ["4"]},
-    {"n": "6", "part": "opt", "title": "Solving integer models",
-     "summary": "Incumbent, bound and gap; auditing a model before acting on it.",
-     "items": [("notes", "Notes", L + "Week06/ISYE504_Wk06_Notes_Solving_Integer_Models.md"),
-               ("lab", "Lab", L + "Week06/ISYE504_Wk06_Lab_Gap_Experiment_and_AI_Audit.ipynb")],
-     "hw": ["5"]},
-    {"n": "7", "part": "opt", "title": "Transshipment and min-cost flow",
-     "summary": "Distribution as a network of nodes and arcs, solved in AMPL.",
-     "items": [("notes", "Notes", L + "Week07/ISYE504_Wk07_Notes_Intro_Networks.md"),
-               ("lab", "Lab", L + "Week07/ISYE504_Wk07_Lab_Transshipment_and_MinCost_Flow.ipynb")],
-     "hw": ["6"]},
-    {"n": "8", "part": "opt", "title": "Shortest path and max flow",
-     "summary": "Routing and throughput with networkx; finding the bottleneck.",
-     "items": [("notes", "Notes", L + "Week08/ISYE504_Wk08_Notes_Shortest_Path_and_Max_Flow.md"),
-               ("lab", "Lab", L + "Week08/ISYE504_Wk08_Lab_Shortest_Path_and_Max_Flow.ipynb")],
-     "hw": ["6"]},
-    {"n": "9", "part": "exam", "title": "Midterm",
-     "summary": "Covers Weeks 2–5. No new material.",
-     "items": [("prep", "Prep guide", "exam-prep/ISYE504_Midterm_Prep_Guide.md")],
-     "hw": []},
-    {"n": "10", "part": "unc", "title": "Bayesian modeling",
-     "summary": "Priors, likelihoods and posteriors; base rates; updating with evidence.",
-     "items": [("notes", "Notes", L + "Week10/ISYE504_Wk10_Notes_Bayesian_Modeling.md"),
-               ("lab", "Lab", L + "Week10/ISYE504_Wk10_Lab_Posterior_and_Sequential_Update.ipynb")],
-     "hw": ["7"]},
-    {"n": "11", "part": "unc", "title": "Markov chains",
-     "summary": "Transition matrices, steady state, long-run cost, absorbing chains.",
-     "items": [("notes", "Notes", L + "Week11/ISYE504_Wk11_Notes_Markov_Chains.md"),
-               ("lab", "Lab", L + "Week11/ISYE504_Wk11_Lab_Machine_Condition_Chain.ipynb")],
-     "hw": ["8"]},
-    {"n": "12", "part": "unc", "title": "Markov decision processes",
-     "summary": "Policies, and choosing the best one by long-run average reward.",
-     "items": [("notes", "Notes", L + "Week12/ISYE504_Wk12_Notes_MDP.md"),
-               ("lab", "Lab", L + "Week12/ISYE504_Wk12_Lab_Printer_MDP.ipynb")],
-     "hw": ["9"]},
-    {"n": "13", "part": "unc", "title": "Queuing systems",
-     "summary": "Little’s Law, utilization and the M/M/1 queue.",
-     "items": [("notes", "Notes", L + "Week13/ISYE504_Wk13_Notes_Queuing.md"),
-               ("slides", "Slides", L + "Week13/ISYE504_Wk13_Slides_Waiting_Curve.pdf"),
-               ("lab", "Lab", L + "Week13/ISYE504_Wk13_Lab_LittlesLaw_and_MM1.ipynb"),
-               ("data", "Lab data", L + "Week13/ISYE504_Wk13_Lab_QC_Log.csv"),
-               ("reading", "TSA case", L + "Week13/ISYE504_Wk13_Reading_TSA_Case.md")],
-     "hw": ["10"]},
-]
+DOC_TITLES = {}  # filled in collect_titles(); used for page <title>s
 
-FINAL = ("Final", "Covers Weeks 7, 8, 10 and 11.", "exam-prep/ISYE504_Final_Prep_Guide.md")
+esc = html.escape
 
-HOMEWORK = {  # number: (topic, week label, starter notebook or None)
-    "1": ("Formulating LP models", "Week 2", None),
-    "2": ("Solving LP models in AMPL", "Week 3", "homework/ISYE504_HW2_Starter.ipynb"),
-    "3": ("Sensitivity analysis", "Week 4", "homework/ISYE504_HW3_Starter.ipynb"),
-    "4": ("Integer formulation", "Week 5", None),
-    "5": ("Solving integer models", "Week 6", "homework/ISYE504_HW5_Starter.ipynb"),
-    "6": ("Network models", "Weeks 7–8", "homework/ISYE504_HW6_Starter.ipynb"),
-    "7": ("Bayesian updating", "Week 10", "homework/ISYE504_HW7_Starter.ipynb"),
-    "8": ("Markov chains", "Week 11", "homework/ISYE504_HW8_Starter.ipynb"),
-    "9": ("Markov decision processes", "Week 12", "homework/ISYE504_HW9_Starter.ipynb"),
-    "10": ("Queuing", "Week 13", "homework/ISYE504_HW10_Starter.ipynb"),
-}
-HW_PART = {n: ("unc" if int(n) >= 7 else "opt") for n in HOMEWORK}
 
-RESOURCES = [
-    ("Get set up", "Nothing to install.", [
-        ("Getting started with Google Colab", "handouts/ISYE504_Handout_Getting_Started_with_Google_Colab.md"),
-        ("Your first Colab notebook", "handouts/ISYE504_Colab_Intro.ipynb"),
-        ("Reading the course notes (.md)", "handouts/ISYE504_Handout_Reading_Course_Notes_Markdown.md"),
-        ("AMPL quick reference", "handouts/ISYE504_Handout_AMPL_Quick_Reference_Guide.md"),
-    ]),
-    ("Check your work", "Audit any model, including one an AI wrote.", [
-        ("The Five-Minute Verification Routine", "handouts/ISYE504_Handout_Five_Minute_Verification_Routine.md"),
-    ]),
-    ("Practice", "Ungraded warm-ups.", [
-        ("Week 1: the Carpenter’s Dilemma", "handouts/ISYE504_Wk01_Exercise_Carpenters_Dilemma.md"),
-        ("Week 4: reading a sensitivity report", "handouts/ISYE504_Wk04_Exercise_Reading_a_Sensitivity_Report.md"),
-    ]),
-    ("Exam prep", "Scope and strategy. Exams are not published.", [
-        ("Midterm prep guide", "exam-prep/ISYE504_Midterm_Prep_Guide.md"),
-        ("Final prep guide", "exam-prep/ISYE504_Final_Prep_Guide.md"),
-    ]),
-    ("References", "Every source cited in the materials.", [
-        ("Consolidated references", "REFERENCES.md"),
-    ]),
-]
+def as_html(path: str) -> str:
+    """Site page for a path: .md becomes .html, anything else unchanged."""
+    return path[:-3] + ".html" if path.endswith(".md") else path
 
-DOC_TITLES = {}  # filled from the tables above; used for page <title>s
+
+def fill(text: str) -> str:
+    return text.replace("{repo_url}", REPO_URL).replace("{branch}", BRANCH)
+
+
+NAV = [(label, as_html(path)) for label, path in C["nav"] if HUBS.get(path, True)]
 
 
 # --------------------------------------------------------------------------
@@ -187,12 +87,6 @@ def check_forbidden():
 def rel(from_page: str, target: str) -> str:
     return os.path.relpath(ROOT / target, (ROOT / from_page).parent).replace(os.sep, "/")
 
-
-esc = html.escape
-
-NAV = [("Home", "index.html"), ("Weeks", "weeks.html"), ("Homework", "homework.html"),
-       ("Resources", "resources.html"), ("Project", "project/ISYE504_Project_Requirements.html"),
-       ("Syllabus", SYLLABUS)]
 
 MENU_ICON = ('<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" '
              'stroke="currentColor" stroke-width="2" stroke-linecap="round">'
@@ -242,6 +136,13 @@ def page(title, body, page_path, description="", active="", hero="", doc=False):
     r = lambda p: rel(page_path, p)
     cur = ' aria-current="page"'
     items = "".join(f'<li><a href="{r(h)}"{cur if n == active else ""}>{n}</a></li>' for n, h in NAV)
+    cl, code = SITE.get("content_license"), SITE.get("code_license")
+    licenses = ""
+    if cl:
+        licenses += f' · <a href="{r(as_html(cl["page"]))}">{esc(cl["label"])}</a>'
+    if code:
+        licenses += f' · <a href="{REPO_URL}/blob/{BRANCH}/{code["file"]}">{esc(code["label"])}</a>'
+    tagline = f'<small>{esc(SITE["tagline"])}</small>' if SITE.get("tagline") else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -249,7 +150,7 @@ def page(title, body, page_path, description="", active="", hero="", doc=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>{esc(title)}</title>
-<meta name="description" content="{esc(description or SITE_TITLE)}">
+<meta name="description" content="{esc(description or SITE["title"])}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
@@ -262,7 +163,7 @@ def page(title, body, page_path, description="", active="", hero="", doc=False):
 {'<div class="progress" aria-hidden="true"></div>' if doc else ''}
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="{r('index.html')}"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>A Gentle Introduction to OR Models</small></span></a>
+    <a class="brand" href="{r('index.html')}"><span class="logo" aria-hidden="true">{esc(SITE["logo"])}</span><span class="brand-text"><b>{esc(SHORT)}</b>{tagline}</span></a>
     <nav class="site-nav" aria-label="Primary">
       <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">{MENU_ICON}<span>Menu</span></button>
       <ul id="site-menu" class="site-menu" popover="auto">{items}</ul>
@@ -275,8 +176,8 @@ def page(title, body, page_path, description="", active="", hero="", doc=False):
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="{REPO_URL}">GitHub</a> · <a href="{r('LICENSE-CONTENT.html')}">CC BY-NC-SA 4.0</a> · <a href="{REPO_URL}/blob/{BRANCH}/LICENSE">MIT (code)</a></span>
+    <span>{esc(SITE["footer"])}</span>
+    <span><a href="{REPO_URL}">GitHub</a>{licenses}</span>
   </div>
 </footer>
 {NAV_SCRIPT}
@@ -286,10 +187,7 @@ def page(title, body, page_path, description="", active="", hero="", doc=False):
 
 
 def section_of(md_rel: str):
-    top = md_rel.split("/")[0]
-    return {"lectures": "Weeks", "homework": "Homework", "handouts": "Resources",
-            "exam-prep": "Resources", "REFERENCES.md": "Resources", "project": "Project",
-            "syllabus": "Syllabus"}.get(top, "Home")
+    return C["docs"].get("sections", {}).get(md_rel.split("/")[0], "Home")
 
 
 def render_doc(pandoc, md_path: Path):
@@ -314,10 +212,12 @@ def render_doc(pandoc, md_path: Path):
     h1 = re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else md_path.stem
     title = DOC_TITLES.get(md_rel, h1)
     section = section_of(md_rel)
-    if section in ("Project", "Syllabus", "Home"):
-        back, back_label = "index.html", "Home"
+    nav = dict(NAV)
+    # Back link: to the section's hub page; documents that are themselves nav pages go Home.
+    if section in nav and nav[section] in HUBS and section != "Home":
+        back, back_label = nav[section], section
     else:
-        back, back_label = dict(NAV)[section], section
+        back, back_label = "index.html", "Home"
     dl = [f'<a class="pill" href="{md_path.name}" download>Markdown</a>']
     pdf = md_path.with_suffix(".pdf")
     if pdf.exists():
@@ -332,12 +232,20 @@ def href(path: str, page_path: str):
     """Where a material links: HTML page for Markdown, Colab for notebooks, else the file."""
     q = ROOT / path
     if not q.exists():
-        sys.exit(f"Missing file referenced in build.py: {path}")
+        sys.exit(f"Missing file referenced in course.yml: {path}")
     if q.suffix == ".md":
         return rel(page_path, path[:-3] + ".html"), False
     if q.suffix == ".ipynb":
         return COLAB_URL + path, True
     return rel(page_path, path), False
+
+
+def link(target: str):
+    """Link from the site root for course.yml 'link' fields (files are checked; page#anchor is not)."""
+    if target.endswith((".md", ".ipynb", ".pdf", ".csv")):
+        h, ext = href(target, "index.html")
+        return h, ext
+    return target, False
 
 
 def ext_attr(external):
@@ -353,23 +261,24 @@ def band(title, intro):
 
 
 def anchor(w):
-    return "w" + w["n"].split("–")[0]
+    return "w" + str(w["n"]).split("–")[0]
 
 
 def build_index():
+    H = C["home"]
+    btns = "".join(f'<a class="btn {b.get("style", "primary")}" href="{link(b["link"])[0]}">{esc(b["label"])}</a>'
+                   for b in H.get("buttons", []))
+    steps = "".join(f'<li><a href="{link(s["link"])[0]}"><b>{esc(s["title"])}</b><span>{esc(s["text"])}</span></a></li>'
+                    for s in H.get("start", []))
+    start = f'\n  <ol class="start" aria-label="Start here">\n    ' + steps.replace("</li><li>", "</li>\n    <li>") + "\n  </ol>" if steps else ""
     hero = f"""<div class="wrap hero-grid">
   <div>
-    <p class="kicker">Open course materials · Fall 2026</p>
-    <h1>A Gentle Introduction to <span class="ac">Operations Research Models</span></h1>
-    <p class="basis">Based on NIU course ISYE 504: Operations Research Models for ISYE Applications, an online course for first-year graduate students, especially those without prior degrees in industrial and systems engineering.</p>
-    <p class="lede">Build decision models, solve them in Colab, and check what the computer, or an AI, tells you.</p>
-    <p class="actions"><a class="btn primary" href="weeks.html">Explore the weeks</a><a class="btn ghost" href="{SYLLABUS}">Syllabus</a></p>
-  </div>
-  <ol class="start" aria-label="Start here">
-    <li><a href="{SYLLABUS}"><b>Read the syllabus</b><span>How the course runs</span></a></li>
-    <li><a href="{COLAB_GUIDE}"><b>Set up Colab</b><span>Runs in your browser</span></a></li>
-    <li><a href="weeks.html#w1"><b>Start Week 1</b><span>The OR mindset</span></a></li>
-  </ol>
+    <p class="kicker">{esc(H["kicker"])}</p>
+    <h1>{H["title_html"]}</h1>
+    <p class="basis">{esc(H["based_on"])}</p>
+    <p class="lede">{esc(H["lede"])}</p>
+    <p class="actions">{btns}</p>
+  </div>{start}
 </div>"""
 
     def track(part, label):
@@ -378,58 +287,41 @@ def build_index():
             for w in WEEKS if w["part"] == part)
         return f'<section class="track"><h3>{label}</h3><ol>{chips}</ol></section>'
 
-    mid = next(w for w in WEEKS if w["part"] == "exam")
-    body = f"""
-<h2 class="section-title">How to use these materials</h2>
-<div class="audience">
-  <article>
-    <h3>Students</h3>
-    <p>Start with the syllabus and the Colab guide. Each week, read the notes, then run the lab in Colab.
-    The homework sets are for practice; solutions are not published.</p>
-  </article>
-  <article>
-    <h3>Instructors</h3>
-    <p>Reuse and adapt freely for noncommercial teaching under <a href="LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a>.
-    For homework keys, sample exams and keys, contact <a href="mailto:{CONTACT}">Dr. Ziteng Wang</a>.</p>
-  </article>
-</div>
-
-<h2 class="section-title">The semester at a glance</h2>
-<div class="tracks">
-  {track("opt", "Part 1 · Optimization")}
-  <a class="milestone" href="weeks.html#{anchor(mid)}"><span class="num">9</span><b>Midterm</b><small>Weeks 2–5</small></a>
-  {track("unc", "Part 2 · Uncertainty")}
-  <a class="milestone" href="{FINAL[2][:-3]}.html"><span class="num">F</span><b>Final</b><small>Weeks 7, 8, 10, 11</small></a>
-</div>
-
-<h2 class="section-title">Jump in</h2>
-<div class="tiles">
-  <a class="tile" href="weeks.html"><b>Weeks</b><small>Notes and Colab labs</small></a>
-  <a class="tile" href="homework.html"><b>Homework</b><small>Ten practice sets</small></a>
-  <a class="tile" href="resources.html"><b>Resources</b><small>Guides and exam prep</small></a>
-  <a class="tile" href="project/ISYE504_Project_Requirements.html"><b>Project</b><small>Requirements</small></a>
-</div>
-
-<div class="fineprint">
-  <p><b>AMPL license.</b> Optimization labs need a free <a href="https://ampl.com/ce">AMPL Community Edition</a> UUID in place of <code>YOUR-AMPL-LICENSE-UUID</code>.</p>
-  <p><b>Textbook.</b> None required. <a href="REFERENCES.html">Optional references</a>.</p>
-  <p><b>AI assistance.</b> Prepared by the instructor with Claude (Anthropic). The instructor is responsible for all content.</p>
-  <p><b>Files.</b> <a href="{REPO_URL}/archive/refs/heads/{BRANCH}.zip">Download everything</a> or <a href="{REPO_URL}/issues">report an error</a>.</p>
-</div>
-"""
-    write("index.html", SITE_TITLE, body, "Home",
-          "A Gentle Introduction to Operations Research Models: open course materials based on "
-          "ISYE 504 at Northern Illinois University.", hero)
+    labels = {p["id"]: p.get("label", "") for p in C.get("parts", [])}
+    sections = []
+    if H.get("audience"):
+        cards = "\n".join(f'  <article>\n    <h3>{esc(a["title"])}</h3>\n    <p>{fill(a["html"])}</p>\n  </article>'
+                          for a in H["audience"])
+        sections.append(f'<h2 class="section-title">How to use these materials</h2>\n<div class="audience">\n{cards}\n</div>')
+    if H.get("timeline"):
+        rows = []
+        for t in H["timeline"]:
+            if "part" in t:
+                rows.append("  " + track(t["part"], labels.get(t["part"], "")))
+            else:
+                rows.append(f'  <a class="milestone" href="{link(t["link"])[0]}"><span class="num">{esc(str(t["badge"]))}</span>'
+                            f'<b>{esc(t["milestone"])}</b><small>{esc(t.get("note", ""))}</small></a>')
+        sections.append(f'<h2 class="section-title">{esc(H.get("timeline_title", "At a glance"))}</h2>\n'
+                        f'<div class="tracks">\n' + "\n".join(rows) + "\n</div>")
+    if H.get("tiles"):
+        tiles = "\n".join(f'  <a class="tile" href="{link(t["link"])[0]}"><b>{esc(t["title"])}</b><small>{esc(t["text"])}</small></a>'
+                          for t in H["tiles"])
+        sections.append(f'<h2 class="section-title">Jump in</h2>\n<div class="tiles">\n{tiles}\n</div>')
+    if H.get("fineprint"):
+        notes = "\n".join(f"  <p>{fill(n)}</p>" for n in H["fineprint"])
+        sections.append(f'<div class="fineprint">\n{notes}\n</div>')
+    body = "\n" + "\n\n".join(sections) + "\n"
+    write("index.html", SITE["title"], body, "Home", SITE.get("description", ""), hero)
 
 
 def week_card(w, page_path="weeks.html"):
     links = []
-    for kind, label, path in w["items"]:
+    for kind, label, path in w.get("items", []):
         h, ext = href(path, page_path)
         sr = '<span class="sr"> (opens in Colab)</span>' if ext else ""
         links.append(f'<a class="chip {kind}" href="{h}"{ext_attr(ext)}>{esc(label)}{sr}</a>')
-    for n in w["hw"]:
-        links.append(f'<a class="chip hw" href="homework/ISYE504_HW{n}.html">HW {n}</a>')
+    for n in w.get("hw", []):
+        links.append(f'<a class="chip hw" href="{as_html(HOMEWORK[str(n)]["file"])}">HW {n}</a>')
     footer = f'<footer>{"".join(links)}</footer>' if links else ""
     return f"""<article class="week {w['part']}" id="{anchor(w)}">
   <header><span class="badge" aria-hidden="true">{w['n']}</span><hgroup><p class="eyebrow">Week {w['n']}</p><h2>{esc(w['title'])}</h2></hgroup></header>
@@ -439,76 +331,83 @@ def week_card(w, page_path="weeks.html"):
 
 
 def build_weeks():
-    parts = [("opt", "Part 1 · Optimization"), ("exam", None), ("unc", "Part 2 · Uncertainty")]
     out = []
-    for part, label in parts:
-        cards = "".join(week_card(w) for w in WEEKS if w["part"] == part)
-        if label:
-            out.append(f'<h2 class="section-title {part}">{label}</h2>')
+    for part in C.get("parts", []):
+        cards = "".join(week_card(w) for w in WEEKS if w["part"] == part["id"])
+        if part.get("label"):
+            out.append(f'<h2 class="section-title {part["id"]}">{part["label"]}</h2>')
         out.append(f'<div class="cards">{cards}</div>')
     legend = ('<p class="legend"><span class="chip notes">Notes</span><span class="chip lab">Lab · Colab</span>'
               '<span class="chip hw">Homework</span><span class="chip extra">Extra</span></p>')
     write("weeks.html", f"Weeks – {SHORT}", legend + "".join(out), "Weeks",
-          hero=band("Weeks", "Read the notes, then run the lab."))
+          hero=band("Weeks", C.get("weeks_intro", "")))
 
 
 def build_homework():
     cards = []
-    for n, (topic, wk, starter) in HOMEWORK.items():
-        btns = [f'<a class="chip notes" href="homework/ISYE504_HW{n}.html">Read<span class="sr"> Homework {n}</span></a>',
-                f'<a class="chip extra" href="homework/ISYE504_HW{n}.pdf" download>PDF<span class="sr"> of Homework {n}</span></a>']
-        if starter:
-            btns.append(f'<a class="chip lab" href="{COLAB_URL}{starter}" target="_blank" rel="noopener">Starter<span class="sr"> for Homework {n} (opens in Colab)</span></a>')
-        cards.append(f"""<article class="week {HW_PART[n]}">
-  <header><span class="badge" aria-hidden="true">{n}</span><hgroup><p class="eyebrow">{wk}</p><h2>Homework {n}</h2></hgroup></header>
-  <p>{esc(topic)}</p>
+    for n, h in HOMEWORK.items():
+        page_h = as_html(h["file"])
+        btns = [f'<a class="chip notes" href="{page_h}">Read<span class="sr"> Homework {n}</span></a>']
+        pdf = h["file"][:-3] + ".pdf"
+        if (ROOT / pdf).exists():
+            btns.append(f'<a class="chip extra" href="{pdf}" download>PDF<span class="sr"> of Homework {n}</span></a>')
+        if h.get("starter"):
+            href(h["starter"], "homework.html")  # existence check
+            btns.append(f'<a class="chip lab" href="{COLAB_URL}{h["starter"]}" target="_blank" rel="noopener">Starter<span class="sr"> for Homework {n} (opens in Colab)</span></a>')
+        cards.append(f"""<article class="week {h.get('part', '')}">
+  <header><span class="badge" aria-hidden="true">{n}</span><hgroup><p class="eyebrow">{h['week']}</p><h2>Homework {n}</h2></hgroup></header>
+  <p>{esc(h['topic'])}</p>
   <footer>{"".join(btns)}</footer>
 </article>""")
     write("homework.html", f"Homework – {SHORT}", f'<div class="cards">{"".join(cards)}</div>', "Homework",
-          hero=band("Homework", "Ten sets for practice. Solutions are not published."))
+          hero=band("Homework", C.get("homework_intro", "")))
 
 
 def build_resources():
     blocks = []
-    for title, intro, items in RESOURCES:
+    for res in RESOURCES:
         lis = []
-        for t, p in items:
+        for t, p in res["items"]:
             h, ext = href(p, "resources.html")
             tag = '<span class="tag">Colab</span>' if ext else ""
             lis.append(f'<li><a href="{h}"{ext_attr(ext)}>{esc(t)}</a>{tag}</li>')
-        blocks.append(f'<article class="res"><h2>{esc(title)}</h2><p>{esc(intro)}</p><ul>{"".join(lis)}</ul></article>')
+        blocks.append(f'<article class="res"><h2>{esc(res["title"])}</h2><p>{esc(res.get("intro", ""))}</p><ul>{"".join(lis)}</ul></article>')
     write("resources.html", f"Resources – {SHORT}", f'<div class="res-grid">{"".join(blocks)}</div>',
-          "Resources", hero=band("Resources", "Guides, practice and exam prep."))
+          "Resources", hero=band("Resources", C.get("resources_intro", "")))
 
 
 def collect_titles():
     for w in WEEKS:
-        for kind, label, p in w["items"]:
+        for kind, label, p in w.get("items", []):
             if p.endswith(".md"):
                 DOC_TITLES[p] = f'Week {w["n"]}: {w["title"]}' if kind == "notes" else f'Week {w["n"]} {label}'
-    for n, (topic, _, _) in HOMEWORK.items():
-        DOC_TITLES[f"homework/ISYE504_HW{n}.md"] = f"Homework {n}: {topic}"
-    for _, _, items in RESOURCES:
-        for t, p in items:
+    for n, h in HOMEWORK.items():
+        DOC_TITLES[h["file"]] = f"Homework {n}: {h['topic']}"
+    for res in RESOURCES:
+        for t, p in res["items"]:
             DOC_TITLES[p] = t
-    DOC_TITLES["syllabus/ISYE504_Syllabus_Fall2026.md"] = "Syllabus"
-    DOC_TITLES["project/ISYE504_Project_Requirements.md"] = "Course project"
-    DOC_TITLES["LICENSE-CONTENT.md"] = "Content license"
+    DOC_TITLES.update(C["docs"].get("titles") or {})
 
 
 def main():
     check_forbidden()
     pandoc = pandoc_path()
     collect_titles()
-    docs = [ROOT / p for p in ROOT_DOCS] + sorted(p for d in DOC_DIRS for p in (ROOT / d).rglob("*.md"))
+    docs_cfg = C["docs"]
+    docs = [ROOT / p for p in docs_cfg.get("root", []) if (ROOT / p).exists()] + sorted(
+        p for d in docs_cfg.get("dirs", []) for p in (ROOT / d).rglob("*.md"))
     for md in docs:
         render_doc(pandoc, md)
     build_index()
-    build_weeks()
-    build_homework()
-    build_resources()
+    hubs = 1
+    if WEEKS:
+        build_weeks(); hubs += 1
+    if HOMEWORK:
+        build_homework(); hubs += 1
+    if RESOURCES:
+        build_resources(); hubs += 1
     (ROOT / ".nojekyll").touch()
-    print(f"Built 4 hub pages and {len(docs)} document pages.")
+    print(f"Built {hubs} hub pages and {len(docs)} document pages.")
 
 
 if __name__ == "__main__":

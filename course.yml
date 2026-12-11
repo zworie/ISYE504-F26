@@ -1,0 +1,252 @@
+# Course website configuration, read by tools/build.py.
+# Everything specific to this course lives here; tools/build.py and assets/ are shared
+# across courses (template: zworie/course-site-template).
+#
+# Paths are relative to the repository root. A link to a .md file becomes its .html page,
+# a link to an .ipynb file opens in Google Colab, anything else is linked as is.
+# Text fields marked "html" may contain inline HTML; {repo_url} and {branch} are filled in.
+
+repo: zworie/ISYE504-F26
+branch: main
+
+site:
+  title: A Gentle Introduction to Operations Research Models     # home page <title>
+  short: ISYE 504                                                 # header name; suffix of other page titles
+  logo: "504"                                                     # text in the square header logo
+  tagline: A Gentle Introduction to OR Models                     # header subtitle (hidden on phones)
+  description: "A Gentle Introduction to Operations Research Models: open course materials based on ISYE 504 at Northern Illinois University."
+  footer: NIU · Fall 2026 · Dr. Ziteng Wang
+  content_license: {label: CC BY-NC-SA 4.0, page: LICENSE-CONTENT.md}
+  code_license: {label: MIT (code), file: LICENSE}
+
+# Top navigation, in order. index/weeks/homework/resources are generated hub pages;
+# a hub page whose section below is empty is skipped.
+nav:
+  - [Home, index.html]
+  - [Weeks, weeks.html]
+  - [Homework, homework.html]
+  - [Resources, resources.html]
+  - [Project, project/ISYE504_Project_Requirements.md]
+  - [Syllabus, syllabus/ISYE504_Syllabus_Fall2026.md]
+
+# Markdown converted to web pages: every .md under these folders, plus the listed root files.
+docs:
+  dirs: [syllabus, lectures, homework, handouts, exam-prep, project]
+  root: [REFERENCES.md, LICENSE-CONTENT.md]
+  # Which nav item a document belongs to (by its top folder or root file name).
+  sections:
+    lectures: Weeks
+    homework: Homework
+    handouts: Resources
+    exam-prep: Resources
+    REFERENCES.md: Resources
+    project: Project
+    syllabus: Syllabus
+  # Page titles for documents not named in the tables below.
+  titles:
+    syllabus/ISYE504_Syllabus_Fall2026.md: Syllabus
+    project/ISYE504_Project_Requirements.md: Course project
+    LICENSE-CONTENT.md: Content license
+
+home:
+  kicker: Open course materials · Fall 2026
+  title_html: A Gentle Introduction to <span class="ac">Operations Research Models</span>
+  based_on: "Based on NIU course ISYE 504: Operations Research Models for ISYE Applications, an online course for first-year graduate students, especially those without prior degrees in industrial and systems engineering."
+  lede: Build decision models, solve them in Colab, and check what the computer, or an AI, tells you.
+  buttons:
+    - {label: Explore the weeks, link: weeks.html, style: primary}
+    - {label: Syllabus, link: syllabus/ISYE504_Syllabus_Fall2026.md, style: ghost}
+  start:                       # numbered "Start here" steps beside the title
+    - {title: Read the syllabus, text: How the course runs, link: syllabus/ISYE504_Syllabus_Fall2026.md}
+    - {title: Set up Colab, text: Runs in your browser, link: handouts/ISYE504_Handout_Getting_Started_with_Google_Colab.md}
+    - {title: Start Week 1, text: The OR mindset, link: "weeks.html#w1"}
+  audience:                    # "How to use these materials" cards (html)
+    - title: Students
+      html: "Start with the syllabus and the Colab guide. Each week, read the notes, then run the lab in Colab. The homework sets are for practice; solutions are not published."
+    - title: Instructors
+      html: 'Reuse and adapt freely for noncommercial teaching under <a href="LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a>. For homework keys, sample exams and keys, contact <a href="mailto:zwang3@niu.edu">Dr. Ziteng Wang</a>.'
+  timeline_title: The semester at a glance
+  timeline:                    # a part (its weeks as chips) or a milestone bar
+    - {part: opt}
+    - {milestone: Midterm, badge: "9", note: Weeks 2–5, link: "weeks.html#w9"}
+    - {part: unc}
+    - {milestone: Final, badge: F, note: "Weeks 7, 8, 10, 11", link: exam-prep/ISYE504_Final_Prep_Guide.md}
+  tiles:
+    - {title: Weeks, text: Notes and Colab labs, link: weeks.html}
+    - {title: Homework, text: Ten practice sets, link: homework.html}
+    - {title: Resources, text: Guides and exam prep, link: resources.html}
+    - {title: Project, text: Requirements, link: project/ISYE504_Project_Requirements.md}
+  fineprint:                   # small notes at the bottom (html)
+    - '<b>AMPL license.</b> Optimization labs need a free <a href="https://ampl.com/ce">AMPL Community Edition</a> UUID in place of <code>YOUR-AMPL-LICENSE-UUID</code>.'
+    - '<b>Textbook.</b> None required. <a href="REFERENCES.html">Optional references</a>.'
+    - '<b>AI assistance.</b> Prepared by the instructor with Claude (Anthropic). The instructor is responsible for all content.'
+    - '<b>Files.</b> <a href="{repo_url}/archive/refs/heads/{branch}.zip">Download everything</a> or <a href="{repo_url}/issues">report an error</a>.'
+
+# Groups on the Weeks page, in order. A part without a label shows no heading.
+parts:
+  - {id: opt, label: Part 1 · Optimization}
+  - {id: exam}
+  - {id: unc, label: Part 2 · Uncertainty}
+
+weeks_intro: Read the notes, then run the lab.
+
+# Item kinds (chip style): notes, slides, lab, data, reading, exercise, extra, prep.
+# hw lists homework numbers from the homework table below.
+weeks:
+  - n: "1"
+    part: opt
+    title: The OR mindset
+    summary: What operations research is and how an optimization model is built.
+    items:
+      - [notes, Notes, lectures/Week01/ISYE504_Wk01_Notes_Course_Overview_and_OR_Mindset.md]
+      - [slides, Slides, lectures/Week01/ISYE504_Wk01_Slides_Course_Overview.pdf]
+      - [exercise, Exercise, handouts/ISYE504_Wk01_Exercise_Carpenters_Dilemma.md]
+      - [lab, Optional lab, lectures/Week01/ISYE504_Wk01_Lab_Setup_and_First_Model.ipynb]
+    hw: []
+  - n: "2"
+    part: opt
+    title: Linear optimization models
+    summary: From a verbal problem to an LP, and five standard model families.
+    items:
+      - [notes, Notes, lectures/Week02/ISYE504_Wk02_Notes_Intro_LP_Models.md]
+    hw: ["1"]
+  - n: "3"
+    part: opt
+    title: Models in AMPL
+    summary: Write a .mod and a .dat file, solve in Colab, read the answer.
+    items:
+      - [notes, Notes, lectures/Week03/ISYE504_Wk03_Notes_AMPL_and_Colab.md]
+      - [lab, Lab, lectures/Week03/ISYE504_Wk03_Lab_AMPL_Intro.ipynb]
+      - [lab, Week 2 models in AMPL, lectures/Week03/ISYE504_Wk03_Supplement_Wk02_Models_in_AMPL.ipynb]
+    hw: ["2"]
+  - n: "4"
+    part: opt
+    title: Sensitivity analysis
+    summary: "Shadow prices and ranges: what they let a manager conclude."
+    items:
+      - [notes, Notes, lectures/Week04/ISYE504_Wk04_Notes_Sensitivity_Analysis.md]
+      - [lab, Lab, lectures/Week04/ISYE504_Wk04_Lab_Sensitivity_StepByStep.ipynb]
+      - [exercise, Exercise, handouts/ISYE504_Wk04_Exercise_Reading_a_Sensitivity_Report.md]
+      - [extra, Supplement, lectures/Week04/supplement/ISYE504_Wk04_Supplement_Advanced_LP_Models.md]
+      - [lab, Supplement lab, lectures/Week04/supplement/ISYE504_Wk04_Supplement_Lab_Advanced_LP_StepByStep.ipynb]
+      - [extra, Practice, lectures/Week04/supplement/ISYE504_Wk04_Supplement_Practice.md]
+      - [lab, Practice starter, lectures/Week04/supplement/ISYE504_Wk04_Supplement_Practice_Starter.ipynb]
+    hw: ["3"]
+  - n: "5"
+    part: opt
+    title: Integer models
+    summary: Yes-or-no decisions and five standard integer model families.
+    items:
+      - [notes, Notes, lectures/Week05/ISYE504_Wk05_Notes_Integer_Models.md]
+    hw: ["4"]
+  - n: "6"
+    part: opt
+    title: Solving integer models
+    summary: Incumbent, bound and gap; auditing a model before acting on it.
+    items:
+      - [notes, Notes, lectures/Week06/ISYE504_Wk06_Notes_Solving_Integer_Models.md]
+      - [lab, Lab, lectures/Week06/ISYE504_Wk06_Lab_Gap_Experiment_and_AI_Audit.ipynb]
+    hw: ["5"]
+  - n: "7"
+    part: opt
+    title: Transshipment and min-cost flow
+    summary: Distribution as a network of nodes and arcs, solved in AMPL.
+    items:
+      - [notes, Notes, lectures/Week07/ISYE504_Wk07_Notes_Intro_Networks.md]
+      - [lab, Lab, lectures/Week07/ISYE504_Wk07_Lab_Transshipment_and_MinCost_Flow.ipynb]
+    hw: ["6"]
+  - n: "8"
+    part: opt
+    title: Shortest path and max flow
+    summary: Routing and throughput with networkx; finding the bottleneck.
+    items:
+      - [notes, Notes, lectures/Week08/ISYE504_Wk08_Notes_Shortest_Path_and_Max_Flow.md]
+      - [lab, Lab, lectures/Week08/ISYE504_Wk08_Lab_Shortest_Path_and_Max_Flow.ipynb]
+    hw: ["6"]
+  - n: "9"
+    part: exam
+    title: Midterm
+    summary: Covers Weeks 2–5. No new material.
+    items:
+      - [prep, Prep guide, exam-prep/ISYE504_Midterm_Prep_Guide.md]
+    hw: []
+  - n: "10"
+    part: unc
+    title: Bayesian modeling
+    summary: Priors, likelihoods and posteriors; base rates; updating with evidence.
+    items:
+      - [notes, Notes, lectures/Week10/ISYE504_Wk10_Notes_Bayesian_Modeling.md]
+      - [lab, Lab, lectures/Week10/ISYE504_Wk10_Lab_Posterior_and_Sequential_Update.ipynb]
+    hw: ["7"]
+  - n: "11"
+    part: unc
+    title: Markov chains
+    summary: Transition matrices, steady state, long-run cost, absorbing chains.
+    items:
+      - [notes, Notes, lectures/Week11/ISYE504_Wk11_Notes_Markov_Chains.md]
+      - [lab, Lab, lectures/Week11/ISYE504_Wk11_Lab_Machine_Condition_Chain.ipynb]
+    hw: ["8"]
+  - n: "12"
+    part: unc
+    title: Markov decision processes
+    summary: Policies, and choosing the best one by long-run average reward.
+    items:
+      - [notes, Notes, lectures/Week12/ISYE504_Wk12_Notes_MDP.md]
+      - [lab, Lab, lectures/Week12/ISYE504_Wk12_Lab_Printer_MDP.ipynb]
+    hw: ["9"]
+  - n: "13"
+    part: unc
+    title: Queuing systems
+    summary: Little’s Law, utilization and the M/M/1 queue.
+    items:
+      - [notes, Notes, lectures/Week13/ISYE504_Wk13_Notes_Queuing.md]
+      - [slides, Slides, lectures/Week13/ISYE504_Wk13_Slides_Waiting_Curve.pdf]
+      - [lab, Lab, lectures/Week13/ISYE504_Wk13_Lab_LittlesLaw_and_MM1.ipynb]
+      - [data, Lab data, lectures/Week13/ISYE504_Wk13_Lab_QC_Log.csv]
+      - [reading, TSA case, lectures/Week13/ISYE504_Wk13_Reading_TSA_Case.md]
+    hw: ["10"]
+
+homework_intro: Ten sets for practice. Solutions are not published.
+
+# n, topic, week label, Markdown file (a PDF with the same name is linked if present),
+# optional Colab starter notebook, and part (card color group).
+homework:
+  - {n: "1", topic: Formulating LP models, week: Week 2, file: homework/ISYE504_HW1.md, part: opt}
+  - {n: "2", topic: Solving LP models in AMPL, week: Week 3, file: homework/ISYE504_HW2.md, starter: homework/ISYE504_HW2_Starter.ipynb, part: opt}
+  - {n: "3", topic: Sensitivity analysis, week: Week 4, file: homework/ISYE504_HW3.md, starter: homework/ISYE504_HW3_Starter.ipynb, part: opt}
+  - {n: "4", topic: Integer formulation, week: Week 5, file: homework/ISYE504_HW4.md, part: opt}
+  - {n: "5", topic: Solving integer models, week: Week 6, file: homework/ISYE504_HW5.md, starter: homework/ISYE504_HW5_Starter.ipynb, part: opt}
+  - {n: "6", topic: Network models, week: Weeks 7–8, file: homework/ISYE504_HW6.md, starter: homework/ISYE504_HW6_Starter.ipynb, part: opt}
+  - {n: "7", topic: Bayesian updating, week: Week 10, file: homework/ISYE504_HW7.md, starter: homework/ISYE504_HW7_Starter.ipynb, part: unc}
+  - {n: "8", topic: Markov chains, week: Week 11, file: homework/ISYE504_HW8.md, starter: homework/ISYE504_HW8_Starter.ipynb, part: unc}
+  - {n: "9", topic: Markov decision processes, week: Week 12, file: homework/ISYE504_HW9.md, starter: homework/ISYE504_HW9_Starter.ipynb, part: unc}
+  - {n: "10", topic: Queuing, week: Week 13, file: homework/ISYE504_HW10.md, starter: homework/ISYE504_HW10_Starter.ipynb, part: unc}
+
+resources_intro: Guides, practice and exam prep.
+
+resources:
+  - title: Get set up
+    intro: Nothing to install.
+    items:
+      - [Getting started with Google Colab, handouts/ISYE504_Handout_Getting_Started_with_Google_Colab.md]
+      - [Your first Colab notebook, handouts/ISYE504_Colab_Intro.ipynb]
+      - [Reading the course notes (.md), handouts/ISYE504_Handout_Reading_Course_Notes_Markdown.md]
+      - [AMPL quick reference, handouts/ISYE504_Handout_AMPL_Quick_Reference_Guide.md]
+  - title: Check your work
+    intro: Audit any model, including one an AI wrote.
+    items:
+      - [The Five-Minute Verification Routine, handouts/ISYE504_Handout_Five_Minute_Verification_Routine.md]
+  - title: Practice
+    intro: Ungraded warm-ups.
+    items:
+      - ["Week 1: the Carpenter’s Dilemma", handouts/ISYE504_Wk01_Exercise_Carpenters_Dilemma.md]
+      - ["Week 4: reading a sensitivity report", handouts/ISYE504_Wk04_Exercise_Reading_a_Sensitivity_Report.md]
+  - title: Exam prep
+    intro: Scope and strategy. Exams are not published.
+    items:
+      - [Midterm prep guide, exam-prep/ISYE504_Midterm_Prep_Guide.md]
+      - [Final prep guide, exam-prep/ISYE504_Final_Prep_Guide.md]
+  - title: References
+    intro: Every source cited in the materials.
+    items:
+      - [Consolidated references, REFERENCES.md]

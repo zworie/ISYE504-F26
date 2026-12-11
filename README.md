@@ -83,12 +83,14 @@ The site is plain HTML generated from the Markdown files and served by GitHub Pa
 (Settings → Pages → Deploy from a branch → `main` / root).
 
 ```bash
-pip install pypandoc_binary      # once; provides pandoc
-python3 tools/build.py           # regenerates index.html and every *.html page
+pip install pypandoc_binary pyyaml   # once; provides pandoc and a YAML reader
+python3 tools/build.py                # regenerates index.html and every *.html page
 ```
 
-- To add material, put the file in the right folder and add an entry to `WEEKS`, `HOMEWORK`
-  or `RESOURCES` in `tools/build.py`.
+- Everything specific to this course (title, home-page text, weeks, homework, resources) is in
+  `course.yml`. To add material, put the file in the right folder and add an entry there.
+- `tools/build.py` and `assets/` are the shared site engine from
+  [zworie/course-site-template](https://github.com/zworie/course-site-template); avoid course-specific edits there.
 - Keep `YOUR-AMPL-LICENSE-UUID` in every notebook; never commit a real license UUID.
 - `.gitignore` and `tools/build.py` both block files whose names look like solutions, keys or exams.
 
