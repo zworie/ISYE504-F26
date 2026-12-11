@@ -255,7 +255,8 @@ def page(title, body, page_path, description="", active="", hero="", doc=False):
 <meta name="description" content="{esc(description or SITE_TITLE)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="{r('assets/fonts/manrope-latin.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r('assets/style.css')}">
 {MATHJAX if doc else ''}
 </head>
@@ -392,7 +393,7 @@ def build_index():
   <article>
     <h3>Instructors</h3>
     <p>Reuse and adapt freely for noncommercial teaching under <a href="LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a>.
-    For homework keys, a sample exam and its key, contact <a href="mailto:{CONTACT}">Dr. Ziteng Wang</a>.</p>
+    For homework keys, sample exams and keys, contact <a href="mailto:{CONTACT}">Dr. Ziteng Wang</a>.</p>
   </article>
 </div>
 
