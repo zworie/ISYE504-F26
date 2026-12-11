@@ -12,7 +12,7 @@ Northern Illinois University · Fall 2026 · Dr. Ziteng Wang
 
 ### What is different about this assignment
 
-Homework 9 chose actions for a chain that moves once a month. This set grades the Week 13 queuing tools on systems where customers arrive and wait: Problem 1 on a receiving dock with measured data, from Little's Law to a crew decision priced in dollars, and Problem 2 on an analysis whose arithmetic is right and whose conclusion is not. No AMPL is needed. The set can be completed after the Week 13 lab. The due date was posted in the course LMS.
+Homework 9 chose actions for chains that move once a week. This set grades the Week 13 queuing tools on systems where customers arrive and wait: Problem 1 on a receiving dock with measured data, from Little's Law to a crew decision priced in dollars, and Problem 2 on an analysis whose arithmetic is right and whose conclusion is not. No AMPL is needed. The set can be completed after the Week 13 lab. The due date was posted in the course LMS.
 
 ---
 
