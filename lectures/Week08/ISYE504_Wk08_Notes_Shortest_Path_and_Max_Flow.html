@@ -47,7 +47,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p><img src="ISYE504_Wk08_Fig1_DeKalb_Chicago.png" alt="Figure 1. DeKalb to Chicago: the fastest route and the shortest route." /></p>
 <h3 id="how-the-method-works">1.2 How the method works</h3>
 <p>The method <code>networkx</code> uses for this problem is <strong>Dijkstra’s algorithm</strong>. Its idea fits in one paragraph. Starting from DeKalb, it keeps a list of the best travel time found so far to every town. At each step it takes the town with the smallest time that has not yet been settled, declares that time final, and checks whether going through that town improves the time to any of its neighbors. Because every road takes a positive time, the town with the smallest tentative time cannot be reached faster by any other way, so each declaration is safe. Towns are therefore settled in order of their distance from the origin:</p>
-<table style="width:100%;">
+<div class="table-scroll" tabindex="0"><table style="width:100%;">
 <colgroup>
 <col style="width: 16%" />
 <col style="width: 16%" />
