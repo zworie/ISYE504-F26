@@ -362,7 +362,7 @@ def build_index():
     hero = f"""<div class="wrap hero-grid">
   <div>
     <p class="kicker">Open course materials · Fall 2026</p>
-    <h1>{COURSE_TITLE}</h1>
+    <h1>A Gentle Introduction to <span class="ac">Operations Research Models</span></h1>
     <p class="basis">Based on NIU course ISYE 504: Operations Research Models for ISYE Applications, an online course for first-year graduate students, especially those without prior degrees in industrial and systems engineering.</p>
     <p class="lede">Build decision models, solve them in Colab, and check what the computer, or an AI, tells you.</p>
     <p class="actions"><a class="btn primary" href="weeks.html">Explore the weeks</a><a class="btn ghost" href="{SYLLABUS}">Syllabus</a></p>
