@@ -37,7 +37,6 @@ Every document is provided as Markdown (`.md`, for reading on GitHub) and as PDF
 | 11 | Markov chains | Notes, lab | HW8 |
 | 12 | Markov decision processes | Notes, lab | HW9 |
 | 13 | Queuing systems | Notes, lab, data file, case reading, slides | HW10 |
-| 14–15 | Further queuing models; course review | Not included | |
 | Final | Weeks 7, 8, 10 and 11 | Final prep guide | |
 
 ## For students and self-learners
