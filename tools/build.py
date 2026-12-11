@@ -33,7 +33,9 @@ ROOT_DOCS = ["REFERENCES.md", "LICENSE-CONTENT.md"]
 FORBIDDEN = re.compile(
     r"solution|answer|instructor|[_-]key([_.-]|$)|(midterm|final)(?![_-]prep)", re.I)
 
-SITE_TITLE = "ISYE 504 · Operations Research Models for ISYE Applications"
+COURSE_TITLE = "A Gentle Introduction to Operations Research Models"
+SITE_TITLE = COURSE_TITLE
+CONTACT = "zwang3@niu.edu"
 SHORT = "ISYE 504"
 SYLLABUS = "syllabus/ISYE504_Syllabus_Fall2026.html"
 COLAB_GUIDE = "handouts/ISYE504_Handout_Getting_Started_with_Google_Colab.html"
@@ -262,7 +264,7 @@ def page(title, body, page_path, description="", active="", hero="", doc=False):
 {'<div class="progress" aria-hidden="true"></div>' if doc else ''}
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="{r('index.html')}"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <a class="brand" href="{r('index.html')}"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>A Gentle Introduction to OR Models</small></span></a>
     <nav class="site-nav" aria-label="Primary">
       <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">{MENU_ICON}<span>Menu</span></button>
       <ul id="site-menu" class="site-menu" popover="auto">{items}</ul>
@@ -359,9 +361,10 @@ def anchor(w):
 def build_index():
     hero = f"""<div class="wrap hero-grid">
   <div>
-    <p class="kicker">Northern Illinois University · Fall 2026</p>
-    <h1>Operations Research <span>Models</span></h1>
-    <p class="lede">Build decision models, solve them in Colab, and check what the computer, or an AI, tells you. No calculus required.</p>
+    <p class="kicker">Open course materials · Fall 2026</p>
+    <h1>{COURSE_TITLE}</h1>
+    <p class="basis">Based on NIU course ISYE 504: Operations Research Models for ISYE Applications, an online course for first-year graduate students, especially those without prior degrees in industrial and systems engineering.</p>
+    <p class="lede">Build decision models, solve them in Colab, and check what the computer, or an AI, tells you.</p>
     <p class="actions"><a class="btn primary" href="weeks.html">Explore the weeks</a><a class="btn ghost" href="{SYLLABUS}">Syllabus</a></p>
   </div>
   <ol class="start" aria-label="Start here">
@@ -375,36 +378,50 @@ def build_index():
         chips = "".join(
             f'<li><a href="weeks.html#{anchor(w)}"><span class="num">{w["n"]}</span>{esc(w["title"])}</a></li>'
             for w in WEEKS if w["part"] == part)
-        return f'<section class="track {part}"><h3>{label}</h3><ol>{chips}</ol></section>'
+        return f'<section class="track"><h3>{label}</h3><ol>{chips}</ol></section>'
 
     mid = next(w for w in WEEKS if w["part"] == "exam")
     body = f"""
+<h2 class="section-title">How to use these materials</h2>
+<div class="audience">
+  <article>
+    <h3>Students</h3>
+    <p>Start with the syllabus and the Colab guide. Each week, read the notes, then run the lab in Colab.
+    The homework sets are for practice; solutions are not published.</p>
+  </article>
+  <article>
+    <h3>Instructors</h3>
+    <p>Reuse and adapt freely for noncommercial teaching under <a href="LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a>.
+    For homework keys, a sample exam and its key, contact <a href="mailto:{CONTACT}">Dr. Ziteng Wang</a>.</p>
+  </article>
+</div>
+
 <h2 class="section-title">The semester at a glance</h2>
 <div class="tracks">
   {track("opt", "Part 1 · Optimization")}
   <a class="milestone" href="weeks.html#{anchor(mid)}"><span class="num">9</span><b>Midterm</b><small>Weeks 2–5</small></a>
   {track("unc", "Part 2 · Uncertainty")}
-  <a class="milestone" href="{FINAL[2][:-3]}.html"><span class="num">★</span><b>Final</b><small>Weeks 7, 8, 10, 11</small></a>
+  <a class="milestone" href="{FINAL[2][:-3]}.html"><span class="num">F</span><b>Final</b><small>Weeks 7, 8, 10, 11</small></a>
 </div>
 
 <h2 class="section-title">Jump in</h2>
 <div class="tiles">
-  <a class="tile" href="weeks.html"><span class="ico" aria-hidden="true">📚</span><b>Weeks</b><small>Notes and Colab labs</small></a>
-  <a class="tile" href="homework.html"><span class="ico" aria-hidden="true">✏️</span><b>Homework</b><small>Ten practice sets</small></a>
-  <a class="tile" href="resources.html"><span class="ico" aria-hidden="true">🧭</span><b>Resources</b><small>Guides and exam prep</small></a>
-  <a class="tile" href="project/ISYE504_Project_Requirements.html"><span class="ico" aria-hidden="true">🎯</span><b>Project</b><small>Requirements</small></a>
+  <a class="tile" href="weeks.html"><b>Weeks</b><small>Notes and Colab labs</small></a>
+  <a class="tile" href="homework.html"><b>Homework</b><small>Ten practice sets</small></a>
+  <a class="tile" href="resources.html"><b>Resources</b><small>Guides and exam prep</small></a>
+  <a class="tile" href="project/ISYE504_Project_Requirements.html"><b>Project</b><small>Requirements</small></a>
 </div>
 
 <div class="fineprint">
   <p><b>AMPL license.</b> Optimization labs need a free <a href="https://ampl.com/ce">AMPL Community Edition</a> UUID in place of <code>YOUR-AMPL-LICENSE-UUID</code>.</p>
   <p><b>Textbook.</b> None required. <a href="REFERENCES.html">Optional references</a>.</p>
   <p><b>AI assistance.</b> Prepared by the instructor with Claude (Anthropic). The instructor is responsible for all content.</p>
-  <p><b>Not published.</b> Solutions, keys and exams. <a href="{REPO_URL}/archive/refs/heads/{BRANCH}.zip">Download everything</a> or <a href="{REPO_URL}/issues">report an error</a>.</p>
+  <p><b>Files.</b> <a href="{REPO_URL}/archive/refs/heads/{BRANCH}.zip">Download everything</a> or <a href="{REPO_URL}/issues">report an error</a>.</p>
 </div>
 """
     write("index.html", SITE_TITLE, body, "Home",
-          "Open course materials for ISYE 504 at Northern Illinois University: lecture notes, "
-          "Colab notebooks, homework and guides.", hero)
+          "A Gentle Introduction to Operations Research Models: open course materials based on "
+          "ISYE 504 at Northern Illinois University.", hero)
 
 
 def week_card(w, page_path="weeks.html"):
