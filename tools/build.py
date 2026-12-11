@@ -120,9 +120,6 @@ WEEKS = [
                ("data", "Lab data", L + "Week13/ISYE504_Wk13_Lab_QC_Log.csv"),
                ("reading", "TSA case", L + "Week13/ISYE504_Wk13_Reading_TSA_Case.md")],
      "hw": ["10"]},
-    {"n": "14–15", "part": "off", "title": "Queuing II and review",
-     "summary": "Not included in this public edition.",
-     "items": [], "hw": []},
 ]
 
 FINAL = ("Final", "Covers Weeks 7, 8, 10 and 11.", "exam-prep/ISYE504_Final_Prep_Guide.md")
@@ -442,7 +439,7 @@ def week_card(w, page_path="weeks.html"):
 
 
 def build_weeks():
-    parts = [("opt", "Part 1 · Optimization"), ("exam", None), ("unc", "Part 2 · Uncertainty"), ("off", None)]
+    parts = [("opt", "Part 1 · Optimization"), ("exam", None), ("unc", "Part 2 · Uncertainty")]
     out = []
     for part, label in parts:
         cards = "".join(week_card(w) for w in WEEKS if w["part"] == part)
