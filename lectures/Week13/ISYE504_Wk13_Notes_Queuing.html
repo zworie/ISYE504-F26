@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Week 13: Queuing systems – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk13_Notes_Queuing.md" download>Markdown</a> · <a href="ISYE504_Wk13_Notes_Queuing.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk13_Notes_Queuing.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk13_Notes_Queuing.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-13-queuing-systems-variability-not-just-capacity">Week 13: Queuing Systems — Variability, Not Just Capacity</h2>
@@ -42,7 +48,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h2 id="the-anatomy-of-a-queuing-system">2 The anatomy of a queuing system</h2>
 <h3 id="the-components">2.1 The components</h3>
 <p>Every queuing system has the same five components.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -89,10 +95,10 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Limited by the space in the terminal</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The “customers” need not be people. Engineering change orders waiting for review, samples waiting for a laboratory test, trucks waiting for a dock and jobs waiting for a machine are all customers of a queuing system, and the same models apply to them.</p>
 <h3 id="symbols">2.2 Symbols</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -152,7 +158,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>50 minutes</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><span class="math inline">\(\lambda\)</span> and <span class="math inline">\(\mu\)</span> are rates, measured in customers per unit of time; <span class="math inline">\(1/\mu\)</span>, <span class="math inline">\(W\)</span> and <span class="math inline">\(W_q\)</span> are times. <strong><span class="math inline">\(\lambda\)</span> and <span class="math inline">\(\mu\)</span> must be stated in the same unit of time</strong> before any formula is used. A service time of 10 minutes is a rate of <span class="math inline">\(\mu = 60/10 = 6\)</span> per hour, not 10 per hour and not 1/10 per hour. Most errors in queuing calculations are errors of this kind (§7, check 1).</p>
 <h3 id="kendall-notation">2.3 Kendall notation</h3>
 <p>A queuing model is named in the form <strong>A / S / c</strong>: the arrival process, the service process and the number of servers. The letters used for A and S are</p>
@@ -197,7 +203,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h3 id="the-waiting-curve">4.2 The waiting curve</h3>
 <p>For the M/M/1 model of §5, the average time in the system, measured in multiples of the mean service time, depends on the utilization alone:</p>
 <p><span class="math display">\[\frac{W}{1/\mu} = \frac{1}{1 - \rho}, \qquad \frac{W_q}{1/\mu} = \frac{\rho}{1 - \rho}.\]</span></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -256,7 +262,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>99</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><img src="ISYE504_Wk13_Fig1_Waiting_Curve.png" alt="Figure 1. Average time in the system and average time waiting, in multiples of the mean service time, as utilization increases (M/M/1)." /></p>
 <p>Figure 1 is the most useful picture in this half of the course. At low utilization, more demand costs little waiting. Above about 80%, each further increase in utilization costs more waiting than the last: going from 80% to 90% doubles the time in the system, and going from 90% to 95% doubles it again. A server cannot be run near full utilization and also give short waits.</p>
 <h3 id="the-help-desk-10-busier">4.3 The help desk, 10% busier</h3>
@@ -269,7 +275,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <hr />
 <h2 id="the-mm1-queue">5 The M/M/1 queue</h2>
 <h3 id="what-the-model-assumes">5.1 What the model assumes</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -306,11 +312,11 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Long run, with <span class="math inline">\(\rho &lt; 1\)</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Each line of this table is a claim about the real system, and §6 examines each one.</p>
 <h3 id="the-results">5.2 The results</h3>
 <p>With <span class="math inline">\(\rho = \lambda/\mu &lt; 1\)</span>, the long-run performance of the M/M/1 queue is</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -365,7 +371,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>5/6 hour = 50 minutes</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>These results are stated, not derived; they come from the steady state of the Markov chain described in §2.3. Four relations tie them together and are worth more than the formulas themselves, because they are how a result is checked:</p>
 <p><span class="math display">\[L = \lambda W, \qquad L_q = \lambda W_q, \qquad W = W_q + \frac{1}{\mu}, \qquad L = L_q + \rho .\]</span></p>
 <p>The first two are Little’s Law. The third says the time in the system is the time waiting plus the time in service. The fourth says that the number in the system is the number waiting plus the number in service, and a single server is serving one customer a fraction <span class="math inline">\(\rho\)</span> of the time.</p>
@@ -402,7 +408,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <hr />
 <h2 id="what-the-assumptions-claim-and-which-way-reality-bends">6 What the assumptions claim, and which way reality bends</h2>
 <p>The M/M/1 results are exact only for a system that satisfies every line of the table in §5.1, and no real system does. The useful question is not whether the model is exactly right, but <strong>in which direction a real system departs from its answer</strong>. The table gives the direction for each assumption.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -457,7 +463,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>Shorter early in the day</strong>, approaching the model as the day goes on.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Two conclusions follow. First, the M/M/1 answer is a reasonable first estimate for a single-server process, and it is pessimistic when service is more regular than exponential and optimistic when demand is peaked or bunched. Second, <strong>the waiting curve survives every one of these departures</strong>: whatever the distributions, waiting grows without limit as utilization approaches 1. The numbers in §5 may be off; the shape of Figure 1 is not.</p>
 <p>Measuring the real system is the remedy when the stakes are high, and Little’s Law (§3) is the tool that needs no model to do it. The lab compares an M/M/1 prediction with a week of measurements from a real-looking laboratory log.</p>
 <hr />
@@ -473,7 +479,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 </ol>
 <hr />
 <h2 id="summary">Summary</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -514,7 +520,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>One server, memoryless arrivals and service, FCFS, unlimited capacity; results in §5.2.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Three points carry the week.</p>
 <ol type="1">
 <li>Waiting is caused by variability as well as by a shortage of capacity, and its amount depends very strongly on utilization. Near full utilization, a small increase in demand or a small loss of capacity produces a large increase in waiting.</li>
@@ -555,11 +561,44 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

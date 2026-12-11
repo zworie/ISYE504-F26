@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Week 10: Bayesian modeling – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk10_Notes_Bayesian_Modeling.md" download>Markdown</a> · <a href="ISYE504_Wk10_Notes_Bayesian_Modeling.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk10_Notes_Bayesian_Modeling.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk10_Notes_Bayesian_Modeling.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-10-bayesian-modeling-updating-beliefs-with-evidence">Week 10: Bayesian Modeling — Updating Beliefs with Evidence</h2>
@@ -60,7 +66,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>Of the 600 Type A machines, 5% fail: 30. Of the 400 Type B machines, 12% fail: 48. In all, 78 machines fail. The question concerns only these 78, and 30 of them are Type A:</p>
 <p><span class="math display">\[P(\text{Type A} \mid \text{fails}) = \frac{30}{78} = 0.385.\]</span></p>
 <p>The same count fits in a table, which is the form used for the rest of the week.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 20%" />
 <col style="width: 20%" />
@@ -100,7 +106,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>1.000</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Type A machines are the majority of the fleet, but a failed machine is more likely to be Type B, because Type B machines fail more than twice as often. The evidence moved the probability of Type B from 0.40 to 0.615. For maintenance planning, this says where spare parts and technician time for failures will be needed.</p>
 <h3 id="the-formula">2.3 The formula</h3>
 <p>The table is Bayes’ rule. For two hypotheses, <span class="math inline">\(H\)</span> and “not <span class="math inline">\(H\)</span>” (written <span class="math inline">\(\neg H\)</span>),</p>
@@ -110,7 +116,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <hr />
 <h2 id="more-than-two-hypotheses">3 More than two hypotheses</h2>
 <p>The table extends without change to any number of hypotheses. A plant buys one component from three suppliers.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 20%" />
 <col style="width: 20%" />
@@ -157,7 +163,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>1.000</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>A defective part is found on the line. Overall, 2.9% of parts are defective. Given the defect, Suppliers X and Z are equally likely sources, at 34.5% each, although Z’s defect rate is two and a half times X’s: X’s volume offsets its better quality. The general form is</p>
 <p><span class="math display">\[P(H_i \mid E) = \frac{P(E \mid H_i)\,P(H_i)}{\sum_{j=1}^{n} P(E \mid H_j)\,P(H_j)}.\]</span></p>
 <p>The posterior answers a narrow question: <em>where did this defect most likely come from?</em> It does not, by itself, answer <em>which supplier to audit</em>. Halving Z’s defect rate would remove <span class="math inline">\(0.20 \times 0.025 = 0.005\)</span> defects per part; halving X’s would remove <span class="math inline">\(0.50 \times 0.01 = 0.005\)</span>, the same amount. Which audit is worth doing therefore depends on which rate an audit can actually reduce, and at what cost. The posterior is an input to that judgment, not a substitute for it.</p>
@@ -165,7 +171,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h2 id="diagnostic-tests">4 Diagnostic tests</h2>
 <h3 id="four-outcomes-and-two-rates">4.1 Four outcomes and two rates</h3>
 <p>An inspection that classifies each item as positive (flagged) or negative (passed) can be right or wrong in two ways each.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -190,7 +196,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>True negative (TN)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Two rates describe the test itself.</p>
 <ul>
 <li><strong>Sensitivity</strong> <span class="math inline">\(= P(\text{flagged} \mid \text{defective}) = \text{TP}/(\text{TP}+\text{FN})\)</span>: the fraction of defective items the test catches.</li>
@@ -204,7 +210,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 </ul>
 <h3 id="chip-inspection">4.2 Chip inspection</h3>
 <p>A semiconductor plant inspects every chip with an automated optical inspection (AOI) system. Historically 3% of chips are defective. The AOI system has sensitivity 0.98 and specificity 0.95. Counting 10,000 chips:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -227,7 +233,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>9,221</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The defective column is 300 chips, of which 98% (294) are flagged. The good column is 9,700 chips, of which 5% (485) are flagged by mistake. Of the 779 flagged chips, only 294 are defective:</p>
 <p><span class="math display">\[\text{PPV} = \frac{294}{779} = 0.377.\]</span></p>
 <p>Of the 9,221 passed chips, 9,215 are good, so <span class="math inline">\(\text{NPV} = 9{,}215/9{,}221 = 0.99935\)</span>; a passed chip is defective with probability <span class="math inline">\(6/9{,}221 = 0.00065\)</span>.</p>
@@ -244,7 +250,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>Evidence often arrives one piece at a time. After each observation, the posterior becomes the prior for the next one, and the table of §2 is applied again.</p>
 <p>A quality engineer receives a batch of components. It comes either from a good production run, in which 2% of items are defective, or from a bad run, with 15% defective. From the supplier’s record, <span class="math inline">\(P(\text{Good}) = 0.80\)</span>. Two items are inspected.</p>
 <p><strong>First item: defective.</strong></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 20%" />
 <col style="width: 20%" />
@@ -284,9 +290,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Second item: not defective.</strong> The prior is now 0.348.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 20%" />
 <col style="width: 20%" />
@@ -326,7 +332,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>One defect cut the probability of a good batch from 80% to 34.8%; one good item raised it only to 38.1%, because a good item is almost as likely from a bad batch (85%) as from a good one (98%).</p>
 <h3 id="order-does-not-matter">5.2 Order does not matter</h3>
 <p>Treating the two items as one piece of evidence — one defective and one good, in either order — gives likelihoods <span class="math inline">\(2(0.02)(0.98) = 0.0392\)</span> for a good batch and <span class="math inline">\(2(0.15)(0.85) = 0.255\)</span> for a bad one, and</p>
@@ -337,7 +343,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>Each update multiplies the odds on <span class="math inline">\(H\)</span> by the <strong>likelihood ratio</strong> <span class="math inline">\(P(E \mid H) / P(E \mid \neg H)\)</span>. A ratio above 1 raises the probability of <span class="math inline">\(H\)</span>, a ratio below 1 lowers it, and a ratio of 1 leaves it unchanged; the evidence is then uninformative. For a good batch, a defective item has ratio <span class="math inline">\(0.02/0.15 = 0.13\)</span> and a good item has ratio <span class="math inline">\(0.98/0.85 = 1.15\)</span>. One defect carries far more information than one good item, which is what the two tables showed.</p>
 <h3 id="several-sensors-on-one-machine">5.4 Several sensors on one machine</h3>
 <p>A machine is monitored by three sensors. From maintenance records, 15% of machines showing an abnormal operating pattern are close to failure. The sensors behave as follows.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -367,9 +373,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>0.25</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>A machine shows high vibration, high temperature and normal noise. Updating one reading at a time, starting from 0.15:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -410,13 +416,13 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>0.629</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Normal noise is evidence <em>against</em> imminent failure (ratio <span class="math inline">\(0.30/0.75 = 0.4\)</span>), so it pulls the probability down. The final 0.629 is the same whatever the order of the three readings.</p>
 <p>This calculation assumes that the three sensors are <strong>independent given the machine’s condition</strong>: once the condition is known, one sensor’s reading says nothing more about another’s. The assumption is what allows the likelihoods to be multiplied. It fails when sensors respond to the same physical cause — vibration and noise from one loose mount, for instance. The model then counts one piece of evidence twice and the posterior is <strong>overconfident</strong>, too close to 0 or 1. When readings are correlated, the honest course is to treat them as one combined piece of evidence with its own likelihoods, estimated from data.</p>
 <hr />
 <h2 id="using-the-posterior-comparing-two-actions">6 Using the posterior: comparing two actions</h2>
 <p>A posterior matters because of what is done with it. Return to the chip plant of §4.2. A flagged chip can be <strong>scrapped</strong>, at a cost of $8 (the value of the chip), or <strong>shipped</strong>. Shipping a defective chip leads to a field return costing $40; shipping a good chip costs nothing. The expected cost of each action is computed with the posterior:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Action</th>
@@ -433,7 +439,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><span class="math inline">\(0.377 \times \$40 = \$15.10\)</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Scrapping is cheaper. For a <em>passed</em> chip the same comparison gives <span class="math inline">\(0.00065 \times \$40 = \$0.03\)</span> against $8 for scrapping, so passed chips are shipped.</p>
 <p>The comparison has a <strong>break-even probability</strong>: shipping is cheaper exactly when <span class="math inline">\(P(\text{defective}) \times \$40 &lt; \$8\)</span>, that is, when <span class="math inline">\(P(\text{defective}) &lt; 0.20\)</span>. The decision therefore depends on the posterior only through which side of 0.20 it falls. Figure 2 shows where that line is crossed: at a base rate of 1.26%. On a line whose defect rate falls to 1%, the PPV is 0.165, the expected cost of shipping a flagged chip is $6.61, and scrapping every flag would discard more value than it protects. The right response there is usually not to ship flagged chips but to add a second, more specific test for flagged chips only, whose result would update 0.165 again.</p>
 <p>The same test, at the same cost figures, leads to different actions on different lines. The decision changed because the base rate changed, and only the posterior carries that information. This is the managerial content of the week.</p>
@@ -452,7 +458,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>The lab audits an AI-written loop that updates a machine-condition probability over 1,000 sensor readings. It runs, its first update is correct, and its final answer is wrong.</p>
 <hr />
 <h2 id="summary-the-vocabulary-of-week-10">8 Summary — the Vocabulary of Week 10</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -505,7 +511,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Using each posterior as the prior for the next observation.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Three points carry the week.</p>
 <ol type="1">
 <li>A posterior is prior × likelihood, normalized. A table of counts computes it, shows every step, and keeps the two conditional probabilities <span class="math inline">\(P(E \mid H)\)</span> and <span class="math inline">\(P(H \mid E)\)</span> apart.</li>
@@ -545,11 +551,44 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

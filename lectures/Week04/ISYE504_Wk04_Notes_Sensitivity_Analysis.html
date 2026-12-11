@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Week 4: Sensitivity analysis – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk04_Notes_Sensitivity_Analysis.md" download>Markdown</a> · <a href="ISYE504_Wk04_Notes_Sensitivity_Analysis.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk04_Notes_Sensitivity_Analysis.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk04_Notes_Sensitivity_Analysis.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-4-sensitivity-analysis-of-linear-programs">Week 4: Sensitivity Analysis of Linear Programs</h2>
@@ -56,7 +62,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <hr />
 <h2 id="binding-constraints-and-slack">2 Binding Constraints and Slack</h2>
 <p>The first question to put to any solution is which constraints it presses against.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Constraint</th>
@@ -91,14 +97,14 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>80</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>A constraint is <strong>binding</strong> when the plan uses all of it: its slack is zero. All three departments are binding. The contract is not; the plan makes 80 more brackets than the customer requires. For a <span class="math inline">\(\le\)</span> constraint the unused amount is called <em>slack</em>; for a <span class="math inline">\(\ge\)</span> constraint the excess over the requirement is called <em>surplus</em>. AMPL reports both under the single name <code>slack</code>.</p>
 <p>The distinction matters because only a binding constraint is holding the objective back. Loosening a non-binding constraint changes nothing: the contract could be cut from 120 brackets to zero and the plan would stay at 200 brackets and $15,700. Every question about what additional resource is worth is therefore a question about the binding constraints.</p>
 <hr />
 <h2 id="shadow-prices">3 Shadow Prices</h2>
 <p><strong>The shadow price of a constraint is the change in the optimal objective value per unit increase in its right-hand side, all other data held fixed.</strong> Solvers also call it the <em>dual value</em> or <em>dual</em>; the three terms mean the same number. This course writes it <span class="math inline">\(\pi_r\)</span> for constraint <span class="math inline">\(r\)</span>.</p>
 <p>For Kishwaukee:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -133,7 +139,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Changing the contract quantity by one bracket changes nothing</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Three properties follow from the definition.</p>
 <p><strong>A shadow price has units, and they are the objective’s units divided by the constraint’s units.</strong> Machining is worth $20 <em>per hour</em>, not $20. The distinction is not pedantic: a rate reported as if it were a total is the form in which shadow prices are most often misused.</p>
 <p><strong>A non-binding constraint has a shadow price of zero.</strong> The contract has 80 brackets of surplus, so a small change in it cannot affect the plan. The converse does not hold, and it is a common error: a binding constraint <em>can</em> report a zero shadow price, which then says nothing about what happens if that constraint is tightened.</p>
@@ -187,11 +193,11 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>2</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Inspection is the most valuable resource per hour, and also the one whose value runs out fastest.</p>
 <h3 id="the-rate-expires-an-inspection-sweep">4.1 The rate expires: an inspection sweep</h3>
 <p>The meaning of the range is clearest when the model is re-solved for a sequence of inspection capacities, one hour apart, with everything else fixed.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 9%" />
 <col style="width: 9%" />
@@ -248,12 +254,12 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>0</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The margin climbs a straight line at $40 an hour and then goes flat at exactly 82 hours, the upper end of the reported range. The reason is visible in the plan. To use additional inspection time with machining and welding still full, the plan shifts production away from brackets and housings and toward frames: at 82 hours it makes 120 brackets, 130 housings and 88 frames. Brackets have then reached the contract floor of 120, and the shift can go no further. Beyond that point additional inspection hours cannot be used and are worth nothing.</p>
 <p>The general statement: <strong>the endpoints of a right-hand-side range are the values at which the set of binding constraints changes.</strong> Inside the range the same constraints bind and the same rate applies. At the endpoint something new binds, or something stops binding, and the rate changes.</p>
 <h3 id="why-the-range-matters-twenty-extra-hours">4.2 Why the range matters: twenty extra hours</h3>
 <p>Kishwaukee is offered 20 additional hours in one department of its choosing. The shadow prices rank inspection first. Multiplying through and then checking by re-solving:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 20%" />
 <col style="width: 20%" />
@@ -293,14 +299,14 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>$80</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Where the offer lies inside the range, the prediction is exact. Where it does not, the prediction is wrong by a factor of ten, and the ranking inverts: welding, not inspection, is the right place for the hours. <strong>A shadow price multiplied by a quantity is valid only if the quantity lies within the allowable range.</strong> Checking the range is the step that makes the multiplication legitimate.</p>
 <h3 id="the-range-is-not-symmetric">4.3 The range is not symmetric</h3>
 <p>The allowable decrease on inspection is 4.29 hours, not 2. Below 75.71 hours the loss per hour rises to $180: losing six inspection hours, from 80 to 74, costs $480, not the $240 that six times $40 suggests. Outside its range a shadow price <strong>overstates the gain</strong> from adding a resource and <strong>understates the loss</strong> from removing one. Both errors point in the same direction — toward optimism — which is why they survive review.</p>
 <hr />
 <h2 id="objective-coefficient-ranging">5 Objective-Coefficient Ranging</h2>
 <p>The second question concerns the margins. For each variable the solver reports an <strong>objective-coefficient range</strong>: the interval over which <span class="math inline">\(c_j\)</span> can move, all other data held fixed, without changing the optimal plan.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -335,7 +341,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>$87.14 to $100.00</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Two things change when a margin moves, and the range governs only one of them.</p>
 <p><strong>Inside the range, the plan does not change, but the objective value does.</strong> A housing margin of $44 instead of $42 leaves the plan at 200, 150 and 60 and raises the weekly margin by <span class="math inline">\(2 \times 150 = \$300\)</span>, to $16,000. Within the range the objective changes at a rate equal to the variable’s value in the plan.</p>
 <p><strong>Outside the range, the plan changes.</strong> A sweep of the housing margin makes the boundaries concrete:</p>
@@ -410,7 +416,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>16,492.86</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><em>‡ At exactly $36 and $46 two plans earn the same margin, and the solver may report either.</em></p>
 <p>Below $36 housings are not worth making at all and frames take their place; above $46 frames drop out. The width of the range is a statement of how much confidence the plan requires in the margin estimate. Brackets are the delicate case here: their range is $18 to $21, so an overhead allocation that is uncertain by more than a dollar upward is enough to change the recommended schedule.</p>
 <p><strong>Reduced cost.</strong> Every product in Kishwaukee’s plan is made, so the question of a product that is <em>not</em> made does not arise here; it does in the exercise and in Homework 3. For a variable at zero, the solver reports a <strong>reduced cost</strong>: the amount by which its objective coefficient must improve before the variable would enter the plan. A product with a margin of $300 and a reduced cost of −$32 enters the plan at a margin of $332, and the same figure appears as the upper end of that product’s objective-coefficient range. The two are one fact reported twice. For a variable already in the plan the reduced cost is zero.</p>
@@ -419,7 +425,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>The model files do not change. One option line, added before the solve, asks Gurobi to compute the sensitivity information:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>m.option[<span class="st">&quot;gurobi_options&quot;</span>] <span class="op">=</span> <span class="st">&quot;sensitivity=1&quot;</span></span></code></pre></div>
 <p>Each quantity is then read by name, with a suffix attached to the constraint or variable:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -478,7 +484,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>parameters in the <code>.dat</code> file</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The same suffixes <code>.down</code> and <code>.up</code> mean different things on the two kinds of entity: on a constraint they bracket the right-hand side, on a variable they bracket the objective coefficient. A whole family is read in one call:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(m.get_data(<span class="st">&quot;Capacity.dual, Capacity.slack, Capacity.down, Capacity.up&quot;</span>).to_pandas().astype(<span class="bu">float</span>).<span class="bu">round</span>(<span class="dv">2</span>))</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(m.get_data(<span class="st">&quot;Make.val, Make.rc, Make.down, Make.up&quot;</span>).to_pandas().astype(<span class="bu">float</span>).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
@@ -502,7 +508,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>The audit in both cases is the same: locate the range, or the slack, and compare the quantity in the question against it.</p>
 <hr />
 <h2 id="summary-the-vocabulary-of-week-4">9 Summary — the Vocabulary of Week 4</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -551,7 +557,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Changing a parameter and solving again; the answer when the question lies outside a range.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The two rules that carry most of the weight: <strong>check the range before multiplying a shadow price by a quantity</strong>, and <strong>inside an objective-coefficient range the plan holds but the objective value still moves.</strong></p>
 <hr />
 <h2 id="practice-before-the-lab">Practice — Before the Lab</h2>
@@ -586,11 +592,44 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

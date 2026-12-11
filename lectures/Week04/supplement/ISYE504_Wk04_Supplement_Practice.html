@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Optional supplemental practice – ISYE 504</title>
+<meta name="color-scheme" content="light dark">
+<title>Week 4 Practice – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../../index.html">Home</a><a href="../../../weeks.html" class="on">Weeks</a><a href="../../../homework.html">Homework</a><a href="../../../resources.html">Resources</a><a href="../../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../../index.html">Home</a></li><li><a href="../../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../../homework.html">Homework</a></li><li><a href="../../../resources.html">Resources</a></li><li><a href="../../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk04_Supplement_Practice.md" download>Markdown</a> · <a href="ISYE504_Wk04_Supplement_Practice.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk04_Supplement_Practice.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk04_Supplement_Practice.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications">ISYE 504 — Operations Research Models for ISYE Applications</h1>
 <h2 id="week-4-supplemental-practice-linear-programs-that-do-not-look-linear">Week 4 Supplemental Practice — Linear Programs That Do Not Look Linear</h2>
@@ -45,7 +51,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h2 id="problem-1-two-requirements-stated-as-ratios">Problem 1 · Two requirements stated as ratios</h2>
 <p><em>Topic: ratio constraints and their denominators. Supplemental reading, §3.</em></p>
 <p>Waterman Pump needs <strong>8,000 good impellers</strong> next month. Defective impellers are scrapped on receipt, so Waterman must buy more than 8,000. Four suppliers can provide them:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Supplier</th>
@@ -80,7 +86,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>1.2%</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Purchasing must meet two policies in addition to the 8,000 good units:</p>
 <ul>
 <li><strong>Quality.</strong> The blended defect rate of all impellers received must not exceed <strong>1.8%</strong>.</li>
@@ -93,7 +99,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 \sum_{s \in S} (1-\delta_s)\, x_s \ge n, \qquad 0 \le x_s \le k_s \;\; \text{for all } s \in S,
 \]</span></p>
 <p>plus the two policies, which are Problem 1’s work.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -133,7 +139,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>the objective and the constraints</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>(a)</strong> Write each policy first as the ratio it is stated as, and then as a <strong>linear</strong> constraint in the symbols above, showing the step between the two. For each, state in words what the denominator is.</p>
 <p><strong>(b)</strong> Add both constraints to <code>waterman.mod</code>, named <code>Quality</code> and <code>Share</code>, and solve. Report the solve status, the monthly cost, the purchase from each supplier, the total units received, the blended defect rate and the largest single-supplier share.</p>
 <p><strong>(c)</strong> Re-solve twice more: with neither policy, and with the quality policy only. Report the cost of each, and state what the quality policy costs Waterman per month and what the supply-risk policy costs on top of it.</p>
@@ -148,7 +154,7 @@ subject to Share {s in SUPPLIERS}:
 <h2 id="problem-2-a-cash-plan-across-six-months">Problem 2 · A cash plan across six months</h2>
 <p><em>Topic: multi-period balances and timing. Supplemental reading, §4.</em></p>
 <p>Maple Park Machine forecasts its net operating cash flow for July through December, in thousands of dollars:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Month</th>
@@ -180,7 +186,7 @@ subject to Share {s in SUPPLIERS}:
 <td>+110</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The company starts July with $30,000 and must hold at least $15,000 at the end of every month. It can:</p>
 <ul>
 <li>draw on a <strong>credit line</strong>, up to $60,000 in any month, repaid with <strong>1.4%</strong> interest the following month;</li>
@@ -210,11 +216,44 @@ y_t \ge m, \quad 0 \le b_t \le \bar b, \quad 0 \le n_t \le \bar n, \quad b_6 = 0
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

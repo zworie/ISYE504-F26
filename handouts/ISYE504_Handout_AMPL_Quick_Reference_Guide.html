@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AMPL quick reference guide – ISYE 504</title>
+<meta name="color-scheme" content="light dark">
+<title>AMPL quick reference – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html">Homework</a><a href="../resources.html" class="on">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../index.html">Home</a></li><li><a href="../weeks.html">Weeks</a></li><li><a href="../homework.html">Homework</a></li><li><a href="../resources.html" aria-current="page">Resources</a></li><li><a href="../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../resources.html">← Resources</a><span>Download: <a href="ISYE504_Handout_AMPL_Quick_Reference_Guide.md" download>Markdown</a> · <a href="ISYE504_Handout_AMPL_Quick_Reference_Guide.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../resources.html">← Resources</a><span class="dl"><a class="pill" href="ISYE504_Handout_AMPL_Quick_Reference_Guide.pdf" download>PDF</a> <a class="pill" href="ISYE504_Handout_AMPL_Quick_Reference_Guide.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="ampl-quick-reference-guide">AMPL Quick Reference Guide</h1>
 <p><strong>ISYE 504 · Operations Research Models for ISYE Applications</strong> | Northern Illinois University <strong>Fall 2026 · Dr. Ziteng Wang</strong></p>
@@ -215,7 +221,7 @@ param: PRODUCTS: profit  cost :=
 <hr />
 <h2 id="mathematical-notation-to-ampl-translation">3. Mathematical Notation to AMPL Translation</h2>
 <h3 id="summations">3.1 Summations</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 67%" />
 <col style="width: 32%" />
@@ -248,9 +254,9 @@ param: PRODUCTS: profit  cost :=
 <td style="text-align: left;"><code>sum {(i,j) in ARCS} x[i,j]</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="constraints-1">3.2 Constraints</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 63%" />
 <col style="width: 36%" />
@@ -287,7 +293,7 @@ param: PRODUCTS: profit  cost :=
 <td style="text-align: left;"><code>var x {J} &gt;= 0 integer;</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="common-formulation-patterns">3.3 Common Formulation Patterns</h3>
 <p><strong>Resource Constraint:</strong></p>
 <pre class="ampl"><code># Math: sum_{j in J} a_ij * x_j &lt;= b_i for all i in I
@@ -510,7 +516,7 @@ subject to Facility_Capacity {i in FACILITIES}:
 <hr />
 <h2 id="debugging-guide">6. Debugging Guide</h2>
 <h3 id="common-syntax-errors">6.1 Common Syntax Errors</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 44%" />
 <col style="width: 41%" />
@@ -550,12 +556,12 @@ subject to Facility_Capacity {i in FACILITIES}:
 <td style="text-align: left;">Add to .dat file</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="model-errors">6.2 Model Errors</h3>
 <p><strong>Infeasible Problem:</strong> - Check for conflicting constraints (e.g., demand &gt; supply) - Verify data values are correct - Look for typos in constraint definitions - Add slack variables to identify which constraints conflict</p>
 <p><strong>Unbounded Problem:</strong> - Missing constraints (e.g., no capacity limit) - Variable bounds missing - Objective coefficient sign error</p>
 <h3 id="data-file-errors">6.3 Data File Errors</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 36%" />
 <col style="width: 36%" />
@@ -590,7 +596,7 @@ subject to Facility_Capacity {i in FACILITIES}:
 <td style="text-align: left;">Remove duplicates</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="debugging-commands">6.4 Debugging Commands</h3>
 <pre class="ampl"><code># Display model structure
 display PRODUCTS;
@@ -621,7 +627,7 @@ display {i in RESOURCES} Capacity[i].body, Capacity[i].slack;</code></pre>
 <hr />
 <h2 id="quick-reference-tables">7. Quick Reference Tables</h2>
 <h3 id="arithmetic-operators">7.1 Arithmetic Operators</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th style="text-align: left;">Operator</th>
@@ -666,9 +672,9 @@ display {i in RESOURCES} Capacity[i].body, Capacity[i].slack;</code></pre>
 <td style="text-align: left;"><code>a div b</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="built-in-functions">7.2 Built-in Functions</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th style="text-align: left;">Function</th>
@@ -717,9 +723,9 @@ display {i in RESOURCES} Capacity[i].body, Capacity[i].slack;</code></pre>
 <td style="text-align: left;">Base-10 logarithm</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="comparison-operators">7.3 Comparison Operators</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th style="text-align: left;">Operator</th>
@@ -752,9 +758,9 @@ display {i in RESOURCES} Capacity[i].body, Capacity[i].slack;</code></pre>
 <td style="text-align: left;">Greater than or equal</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="logical-operators">7.4 Logical Operators</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th style="text-align: left;">Operator</th>
@@ -775,9 +781,9 @@ display {i in RESOURCES} Capacity[i].body, Capacity[i].slack;</code></pre>
 <td style="text-align: left;">Logical NOT</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="set-operations">7.5 Set Operations</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th style="text-align: left;">Operation</th>
@@ -822,9 +828,9 @@ display {i in RESOURCES} Capacity[i].body, Capacity[i].slack;</code></pre>
 <td style="text-align: left;">A is subset of B</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="solver-status-codes">7.6 Solver Status Codes</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 32%" />
 <col style="width: 36%" />
@@ -864,7 +870,7 @@ display {i in RESOURCES} Capacity[i].body, Capacity[i].slack;</code></pre>
 <td style="text-align: left;">Check model/data</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="common-solver-options">7.7 Common Solver Options</h3>
 <div class="sourceCode" id="cb34"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solver selection</span></span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>model.option[<span class="st">&#39;solver&#39;</span>] <span class="op">=</span> <span class="st">&#39;gurobi&#39;</span></span>
@@ -900,11 +906,44 @@ display {i in RESOURCES} Capacity[i].body, Capacity[i].slack;</code></pre>
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

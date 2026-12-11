@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Optional supplement: four LPs that do not look linear – ISYE 504</title>
+<meta name="color-scheme" content="light dark">
+<title>Week 4 Supplement – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../../index.html">Home</a><a href="../../../weeks.html" class="on">Weeks</a><a href="../../../homework.html">Homework</a><a href="../../../resources.html">Resources</a><a href="../../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../../index.html">Home</a></li><li><a href="../../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../../homework.html">Homework</a></li><li><a href="../../../resources.html">Resources</a></li><li><a href="../../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk04_Supplement_Advanced_LP_Models.md" download>Markdown</a> · <a href="ISYE504_Wk04_Supplement_Advanced_LP_Models.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk04_Supplement_Advanced_LP_Models.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk04_Supplement_Advanced_LP_Models.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-4-supplemental-reading-four-linear-programs-that-do-not-look-linear">Week 4 Supplemental Reading: Four Linear Programs That Do Not Look Linear</h2>
@@ -44,7 +50,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h2 id="balancing-load-minimizing-the-largest-utilization">2 Balancing Load: Minimizing the Largest Utilization</h2>
 <h3 id="the-problem">2.1 The problem</h3>
 <p>Cortland Controls assembles three motor-control products — starters, drives and relays — on three assembly lines. Every product can be built on every line, but the lines differ in equipment and crew, so the time per unit differs. Each line has 4,800 minutes (80 hours) available next week.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 20%" />
 <col style="width: 20%" />
@@ -91,9 +97,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>4,800 min</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The obvious model minimizes total assembly time. It has the shape of the Week 2 transportation model — every unit of demand is sent to some line, and each line has a capacity — and its answer is:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -119,7 +125,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>It is the cheapest plan in minutes, and a production manager would reject it. Two lines have no time left for a breakdown, a changeover or a rush order, while the third is mostly idle. The requirement actually stated is different: <strong>make the busiest line as lightly loaded as possible.</strong></p>
 <h3 id="the-formulation">2.2 The formulation</h3>
 <p>Let <span class="math inline">\(P\)</span> be the products and <span class="math inline">\(L\)</span> the lines. Data: <span class="math inline">\(d_p\)</span> is the weekly demand for product <span class="math inline">\(p\)</span>, <span class="math inline">\(t_{p\ell}\)</span> the minutes per unit of product <span class="math inline">\(p\)</span> on line <span class="math inline">\(\ell\)</span>, and <span class="math inline">\(H_\ell\)</span> the minutes available on line <span class="math inline">\(\ell\)</span>. Decisions: <span class="math inline">\(x_{p\ell} \ge 0\)</span> is the number of units of product <span class="math inline">\(p\)</span> assigned to line <span class="math inline">\(\ell\)</span>.</p>
@@ -134,7 +140,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 \]</span></p>
 <p>The second family is the original utilization requirement multiplied through by <span class="math inline">\(H_\ell\)</span>, a constant, so it is linear. The constraints alone say only that <span class="math inline">\(u\)</span> is <em>some</em> number at least as large as every utilization. The objective pushes <span class="math inline">\(u\)</span> down until it meets the largest one, and it can go no lower. At the optimum, therefore, <span class="math inline">\(u\)</span> <em>equals</em> the largest utilization.</p>
 <p><strong>Symbols to AMPL names.</strong></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -184,9 +190,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>the objective and the two constraint families</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="the-answer">2.3 The answer</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -233,7 +239,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The peak falls from 100% to <strong>82.5%</strong>, and every line now keeps 840 minutes — 14 hours — in reserve. The price is 530 additional minutes of total assembly time: relays leave Line 1 for Line 3, and some drives leave Line 2 for Lines 1 and 3, where each takes longer. That trade is the management decision, and the two models together are what make it visible: one reports the cheapest plan, the other the most balanced, and the difference between them is the cost of balance.</p>
 <p>All three lines finish at exactly 82.5%. That is not accidental: every product can be built on every line, so if one line sat below the peak, work could be shifted onto it from the lines at the peak and the peak would fall. In this instance the assignment is the only one that reaches 82.5%. That is not true of minimax models in general: when several assignments tie at the peak, the peak is unique and the assignment the solver reports is one of several optimal ones.</p>
 <h3 id="the-condition-the-direction-of-the-objective">2.4 The condition: the direction of the objective</h3>
@@ -247,7 +253,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h2 id="a-requirement-stated-as-a-ratio">3 A Requirement Stated as a Ratio</h2>
 <h3 id="the-problem-1">3.1 The problem</h3>
 <p>Malta Implement needs <strong>10,000 good cast bushings</strong> next month for an assembly line. Four suppliers can provide them. They differ in price, monthly capacity and historical defect rate; defective bushings are scrapped on receipt, so Malta must buy more than 10,000 to end up with 10,000 good ones.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Supplier</th>
@@ -282,7 +288,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>1.5%</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Quality engineering sets a second requirement: <strong>the blended defect rate of everything received must not exceed 2.0%</strong>, because scrap on the receiving dock costs inspection time that the price does not capture.</p>
 <h3 id="the-formulation-1">3.2 The formulation</h3>
 <p>Let <span class="math inline">\(S\)</span> be the suppliers. Data: <span class="math inline">\(c_s\)</span> is the price, <span class="math inline">\(k_s\)</span> the capacity and <span class="math inline">\(\delta_s\)</span> the defect rate of supplier <span class="math inline">\(s\)</span>; <span class="math inline">\(n = 10{,}000\)</span> is the number of good units required and <span class="math inline">\(q = 0.02\)</span> the defect-rate target. Decisions: <span class="math inline">\(x_s\)</span> is the number of units bought from supplier <span class="math inline">\(s\)</span>, with <span class="math inline">\(0 \le x_s \le k_s\)</span>.</p>
@@ -307,7 +313,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 \end{aligned}
 \]</span></p>
 <p><strong>Symbols to AMPL names.</strong></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -347,9 +353,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>the objective and the two constraints</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="the-answer-1">3.3 The answer</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 12%" />
 <col style="width: 12%" />
@@ -394,7 +400,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>2.00%</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Without the ratio, Malta buys everything it can from Crest and fills in from Bolt, and receives material at 3.66% defective. With it, Crest nearly leaves the plan, Bolt and Delta run at capacity, and Apex — the most expensive supplier and the only one well below the target — supplies the credit that makes Bolt’s volume admissible. The quality requirement costs $3,959.36 a month. The model has turned a quality policy into a price, which is the number a purchasing manager needs in order to argue about the policy.</p>
 <h3 id="the-condition-the-right-denominator">3.4 The condition: the right denominator</h3>
 <p>The rearrangement is exact only if the denominator is the quantity the ratio is actually stated over. Here it is <strong>units received</strong>, <span class="math inline">\(\sum_s x_s\)</span>, which is itself a decision — about 10,204 in the optimal plan, not 10,000.</p>
@@ -404,7 +410,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h2 id="money-that-moves-between-months">4 Money That Moves Between Months</h2>
 <h3 id="the-problem-2">4.1 The problem</h3>
 <p>Hinckley Tooling forecasts its net operating cash flow for the next six months, in thousands of dollars:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Month</th>
@@ -427,9 +433,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>+120</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The company starts January with $40,000 and must keep at least $20,000 on hand at the end of every month. Three instruments are available.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -454,7 +460,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Each month-end balance earns 0.5% and is available the following month. The opening $40,000 is not a month-end balance and earns nothing in January.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The objective is to finish June with as much cash as possible, having repaid all borrowing.</p>
 <h3 id="the-formulation-2">4.2 The formulation</h3>
 <p>Let <span class="math inline">\(t = 1, \dots, 6\)</span> index the months. Data: <span class="math inline">\(f_t\)</span> is the net cash flow in month <span class="math inline">\(t\)</span>, <span class="math inline">\(s_0\)</span> the opening cash, <span class="math inline">\(m\)</span> the minimum balance; <span class="math inline">\(r^{L}\)</span>, <span class="math inline">\(r^{N}\)</span> and <span class="math inline">\(r^{I}\)</span> are the line, note and investment rates; <span class="math inline">\(\bar{b}\)</span> and <span class="math inline">\(\bar{n}\)</span> are the line and note limits. Decisions: <span class="math inline">\(b_t\)</span> is the credit-line draw in month <span class="math inline">\(t\)</span>, <span class="math inline">\(n_t\)</span> the note taken in month <span class="math inline">\(t\)</span>, and <span class="math inline">\(y_t\)</span> the cash balance at the end of month <span class="math inline">\(t\)</span>.</p>
@@ -469,7 +475,7 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
 \]</span></p>
 <p>and the objective is <span class="math inline">\(\max\; y_6\)</span>. The last three conditions exist because a draw in June would be repaid in July, and a note taken in May or June would be repaid after the horizon; without them, the model could borrow in the final months and never repay within the six months it can see.</p>
 <p><strong>Symbols to AMPL names.</strong></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -514,7 +520,7 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
 <td>the objective and the balance family</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>In AMPL, the terms that refer to earlier months are written with a conditional, so month 1 does not reach for a month 0 or −1 that does not exist:</p>
 <pre><code>subject to Balance {t in MONTHS}:
     Cash[t] = (if t = 1 then start_cash else (1 + invest_rate) * Cash[t-1])
@@ -523,7 +529,7 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
             - (if t &gt; 2 then (1 + note_rate) * Note[t-2] else 0);</code></pre>
 <h3 id="the-answer-2">4.3 The answer</h3>
 <p>Hinckley ends June with <strong>$84,712.67</strong>. One optimal schedule, in thousands of dollars:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -564,7 +570,7 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
 <td>84.71</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Two features of the schedule follow from the rates. The balance sits at exactly the $20,000 minimum from January through May: holding idle cash earns 0.5% a month while every borrowed dollar costs at least 1.25% a month, so the model never borrows more than it needs. And the note, which costs 1.25% a month against the line’s 1.5%, carries most of the borrowing.</p>
 <p>The ending cash is unique, but the schedule is not. A dollar borrowed on the line in February and rolled into a note in March costs exactly what a February note rolled onto the line in April costs, because the two orders multiply the same interest factors. The solver reports one of these schedules; the figure to check against another run is the ending cash.</p>
 <h3 id="the-condition-the-timing-is-the-model">4.4 The condition: the timing is the model</h3>
@@ -663,7 +669,7 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
 <td>def.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Pressure testing is slow and destroys the part. Quality engineering wants a rule that uses the two gauge readings alone to flag a part as likely defective: a weighted score, compared against a cutoff.</p>
 <h3 id="the-formulation-3">5.2 The formulation</h3>
 <p>A rule of the form “flag the part if <span class="math inline">\(a_1 p_i + a_2 w_i &gt; c\)</span>” is a straight line in the plane of the two readings. The weights <span class="math inline">\(a_1\)</span>, <span class="math inline">\(a_2\)</span> and the cutoff <span class="math inline">\(c\)</span> are the decisions; the fourteen parts are the data. This inverts the pattern of every earlier model: the data are fixed observations, and the LP chooses the parameters of a rule.</p>
@@ -679,7 +685,7 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
 <p>A part on its correct side by at least the margin of 1 needs no error: <span class="math inline">\(e_i = 0\)</span>. A part on the wrong side of the line, or on the correct side but within the margin, can satisfy its constraint only by taking a positive <span class="math inline">\(e_i\)</span>, and the objective makes it take no more than necessary, so at the optimum <span class="math inline">\(e_i\)</span> measures exactly how far the part’s score falls short of the margin. This is the same move as in §2 — a variable held up by a constraint and pushed down by the objective — applied once per data point.</p>
 <p>Two details of the formulation matter. The weights and cutoff are <strong>unrestricted in sign</strong>: a line may tilt either way, and in AMPL this is a <code>var</code> declared with no bound at all. And the right-hand sides are <strong>1 and −1, not 0</strong>. With zeros, the rule <span class="math inline">\(a_1 = a_2 = c = 0\)</span> puts every part exactly on the line, satisfies every constraint with zero error, and is useless. The <span class="math inline">\(\pm 1\)</span> requires every part to clear the line by a margin; because the weights can be scaled freely, the particular value 1 costs nothing and only rules out the empty answer.</p>
 <p><strong>Symbols to AMPL names.</strong></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -719,7 +725,7 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
 <td>the objective and the two constraint families</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="the-answer-3">5.3 The answer</h3>
 <p>The solver returns <span class="math inline">\(a_1 = 3.333\)</span>, <span class="math inline">\(a_2 = 13.333\)</span>, <span class="math inline">\(c = 17.667\)</span> and a total error of <strong>2</strong>. Dividing through by 3.333 gives a rule a gauge operator can apply:</p>
 <p><span class="math display">\[
@@ -732,7 +738,7 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
 <hr />
 <h2 id="where-these-translations-go-wrong">6 Where These Translations Go Wrong</h2>
 <p>Each section ended with a condition. They share a feature: breaking one does not stop the solver.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -773,11 +779,11 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
 <td>Confirm the rule is not trivial</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Only the first failure announces itself. The other three return <code>solved</code> and a number that is more attractive than the correct one, or — in the ratio case — merely different from it. That is the failure mode that matters when an AI tool writes the translation. A tool asked to “write the blended defect rate as a linear constraint” can rearrange it correctly and still multiply by the requirement instead of by the quantity received. Asked to write a cash balance, it can get the structure right and still place a repayment in the wrong month. In both cases the code looks right. <strong>The audit is the check in the right-hand column, applied to the code the tool produced</strong>, not a re-reading of its explanation.</p>
 <hr />
 <h2 id="summary-the-vocabulary-of-the-supplemental-reading">7 Summary — the Vocabulary of the Supplemental Reading</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -822,7 +828,7 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
 <td>Several solutions with the same optimal objective value. The value is unique; the solution reported is one of them.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The rule that carries most of the weight: <strong>every translation holds under a condition, and a model that breaks the condition usually still solves.</strong> Check the condition, not the status.</p>
 <hr />
 <h2 id="practice-before-the-supplemental-lab">Practice — Before the Supplemental Lab</h2>
@@ -862,11 +868,44 @@ y_t \ge m, \qquad 0 \le b_t \le \bar b, \qquad 0 \le n_t \le \bar n, \qquad b_6 
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

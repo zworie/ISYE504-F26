@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Week 2: Introduction to linear optimization models – ISYE 504</title>
+<meta name="color-scheme" content="light dark">
+<title>Week 2: Linear optimization models – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk02_Notes_Intro_LP_Models.md" download>Markdown</a> · <a href="ISYE504_Wk02_Notes_Intro_LP_Models.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk02_Notes_Intro_LP_Models.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk02_Notes_Intro_LP_Models.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-2-introduction-to-linear-optimization-models">Week 2: Introduction to Linear Optimization Models</h2>
@@ -88,7 +94,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p><span class="math display">\[\sum_{j \in J} x_{ij} \le s_i \qquad \text{for all } i \in I\]</span></p>
 <p>Here <span class="math inline">\(j\)</span> is summed away but <span class="math inline">\(i\)</span> is not. This is not one constraint but <strong>one constraint for each plant <span class="math inline">\(i\)</span></strong>, three constraints if there are three plants. “For all <span class="math inline">\(i \in I\)</span>” is the instruction to make copies. Most constraints in the remainder of this course are written this way, and reading them correctly is most of what “reading a formulation” means.</p>
 <h3 id="a-vocabulary-to-check-yourself-against">3.4 A vocabulary to check yourself against</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -133,7 +139,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Make one copy of this constraint per <span class="math inline">\(i\)</span>.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The distinction between a <strong>decision variable</strong> and a <strong>parameter</strong> causes the most trouble under time pressure. One test: a quantity that can be looked up, requested from someone, or found in a spreadsheet is a parameter. A quantity that exists only after somebody decides is a variable.</p>
 <hr />
 <h2 id="what-linear-assumes">4 What “Linear” Assumes</h2>
@@ -146,7 +152,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <hr />
 <h2 id="five-model-families">5 Five Model Families</h2>
 <p>The rest of this week is five worked models. They are five recurring <em>shapes</em>, and once the shapes are familiar most real problems declare which one they are within a paragraph.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -193,12 +199,12 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Supply out, demand in, on two indices</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Each is built below with data, and every figure reported was computed.</p>
 <hr />
 <h3 id="model-1-resource-allocation-what-should-the-plant-make">5.1 Model 1 — Resource Allocation: What Should the Plant Make?</h3>
 <p><strong>The situation.</strong> Kishwaukee Fabrication is a contract metal shop with three products: a <strong>mounting bracket</strong>, a <strong>pump housing</strong>, and a <strong>drive frame</strong>. Each passes through machining, welding, and inspection, and each consumes those three departments in different proportions. Capacity is fixed for the coming week; the shop cannot hire a welder by Tuesday. One customer holds a standing agreement for at least 120 brackets a week. The plant manager wants next week’s most profitable schedule.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 20%" />
 <col style="width: 20%" />
@@ -245,7 +251,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>80 h</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Step 1 — decisions.</strong> The manager chooses quantities.</p>
 <blockquote>
 <p><span class="math inline">\(x_1\)</span> = mounting brackets produced next week (units) <span class="math inline">\(x_2\)</span> = pump housings produced next week (units) <span class="math inline">\(x_3\)</span> = drive frames produced next week (units)</p>
@@ -266,7 +272,7 @@ x_1,\, x_2,\, x_3 &amp;\ge 0
 <p><span class="math display">\[\max \sum_{j \in P} c_j x_j \qquad \text{subject to} \qquad \sum_{j \in P} a_{rj} x_j \le b_r \;\; \text{for all } r \in R, \qquad x_j \ge 0 \;\; \text{for all } j \in P\]</span></p>
 <p>Three products and three resources, or three hundred and thirty: the formulation does not change. That is what the notation bought.</p>
 <p><strong>The answer</strong> (computed; margins in dollars per week):</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -285,12 +291,12 @@ x_1,\, x_2,\, x_3 &amp;\ge 0
 <td><strong>$15,700</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Margin per unit is the wrong ranking.</strong> The optimal plan is not “make the highest-margin product.” Drive frames earn $90 each, four and a half times a bracket, and the model makes only 60 of them. A frame consumes 0.5 inspection hours and a bracket 0.1, so per <em>inspection hour</em>, the scarcest resource in the shop, a frame returns $180 and a bracket $200. No amount of experience makes the correct ranking obvious when three resources compete at once, which is the argument for the method.</p>
 <hr />
 <h3 id="model-2-blending-what-proportions-meet-the-spec-at-least-cost">5.2 Model 2 — Blending: What Proportions Meet the Spec at Least Cost?</h3>
 <p><strong>The situation.</strong> Prairie Alloy Works pours a 1,000-pound batch of bearing bronze. It can charge the furnace from four inputs: two grades of purchased scrap, and pure copper and pure tin ingot to trim the chemistry. The finished batch must analyze between 86% and 89% copper and at least 9% tin. Scrap is cheap and variable; ingot is expensive and exact. The metallurgist wants the cheapest charge that passes the spec.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Input</th>
@@ -330,7 +336,7 @@ x_1,\, x_2,\, x_3 &amp;\ge 0
 <td>unlimited</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Decisions.</strong> <span class="math inline">\(x_j\)</span> = pounds of input <span class="math inline">\(j\)</span> charged into this batch, for <span class="math inline">\(j \in \{\text{Cu scrap}, \text{bronze scrap}, \text{pure Cu}, \text{pure Sn}\}\)</span>.</p>
 <p><strong>Objective.</strong> Total charge cost, in dollars:</p>
 <p><span class="math display">\[\min\; 2.90x_1 + 2.40x_2 + 4.10x_3 + 9.50x_4\]</span></p>
@@ -352,7 +358,7 @@ x_1,\, x_2,\, x_3,\, x_4 &amp;\ge 0
 <p><span class="math display">\[0.92x_1 + 0.84x_2 + 1.00x_3 \ge 0.86\,(x_1+x_2+x_3+x_4)\]</span></p>
 <p>Here the batch size is fixed at 1,000, so the right side is simply 860 and the step is invisible. When the batch size is itself a decision, meaning the pour quantity is unknown, the denominator must be cleared and every term moved to the left. <strong>Write the ratio first, then clear it.</strong> Formulations that go straight to the linear form are where the sign errors live, and AI-drafted blending models fail here more often than anywhere else: the prose states the ratio correctly and the constraint then compares a pound count to a percentage.</p>
 <p><strong>The answer</strong> (computed; pounds to one decimal):</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 20%" />
 <col style="width: 20%" />
@@ -378,11 +384,11 @@ x_1,\, x_2,\, x_3,\, x_4 &amp;\ge 0
 <td><strong>$2,607.33</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h3 id="model-3-covering-how-many-people-starting-when">5.3 Model 3 — Covering: How Many People, Starting When?</h3>
 <p><strong>The situation.</strong> A distribution center’s inbound dock runs around the clock. Staffing requirements vary sharply by time of day, and dock associates work eight-hour shifts, two consecutive four-hour blocks, starting at one of six times. Because the day wraps around, the crew starting at 2:00 a.m. covers the 2:00–6:00 a.m. block and the 6:00–10:00 a.m. block. Night shifts carry a pay differential. The operations manager wants the cheapest weekly staffing plan that never leaves the dock short.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -435,7 +441,7 @@ x_1,\, x_2,\, x_3,\, x_4 &amp;\ge 0
 <td>$200</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Decisions.</strong> This is the step most often gotten wrong. The natural choice of variable is “how many people are on the dock during block <span class="math inline">\(j\)</span>,” which is a consequence rather than a choice: the manager does not schedule presence, she schedules <strong>shift starts</strong>, and presence follows. So:</p>
 <blockquote>
 <p><span class="math inline">\(s_k\)</span> = number of associates whose shift <strong>starts</strong> at block <span class="math inline">\(k\)</span>, for <span class="math inline">\(k = 1, \dots, 6\)</span></p>
@@ -447,7 +453,7 @@ x_1,\, x_2,\, x_3,\, x_4 &amp;\ge 0
 <p>That last clause makes it a cycle: block 1 is covered by the crews starting at blocks 6 and 1. Written out, the first constraint is <span class="math inline">\(s_6 + s_1 \ge 8\)</span>.</p>
 <p><strong>The signature of this family</strong> is the overlap. In an allocation model each constraint owns a distinct resource. In a covering model the same decision appears in several constraints, because one hire covers more than one time period, which is why the answer is not obvious. Hiring for the 2 p.m. peak also staffs the 6 p.m. block, so the peak requirement and the evening requirement are not two separate hiring decisions.</p>
 <p><strong>The answer</strong> (computed):</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 12%" />
 <col style="width: 12%" />
@@ -482,13 +488,13 @@ x_1,\, x_2,\, x_3,\, x_4 &amp;\ge 0
 <td><strong>29</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Weekly cost <strong>$4,930</strong>. Five of the six blocks are covered exactly; block 2 is staffed 15 against a requirement of 12, three more than needed. That overcoverage is unavoidable rather than an oversight, because the eight associates needed at 6 a.m. are still on the clock at 10 a.m. Nobody starts a shift at 2 a.m. at all, and the four people required there are supplied by the 10 p.m. crew.</p>
 <p><strong>Divisibility, and the honest caveat.</strong> Here the answer came out whole, which is luck. Change the requirements and the same model could report 22.33 associates, and a third of a person cannot be hired. Rounding each number up is always <em>feasible</em> for a covering model, since more people never uncovers a block, but it is frequently <em>not optimal</em>, sometimes by several hires.</p>
 <hr />
 <h3 id="model-4-multi-period-planning-how-much-and-when">5.4 Model 4 — Multi-Period Planning: How Much, and When?</h3>
 <p><strong>The situation.</strong> A plant builds one product against a seasonal demand forecast for the next four months. Regular-time capacity is 600 units a month at $20 a unit; overtime adds up to 200 more at $28. Anything produced early and not shipped sits in inventory at $3 per unit per month. There are 100 units on hand today, and the plant has agreed to finish the four months with at least 50 units in stock. Demand is 400, 700, 900, and 500 units.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -521,7 +527,7 @@ x_1,\, x_2,\, x_3,\, x_4 &amp;\ge 0
 <td>200</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Month 3 demands 900 against a regular capacity of 600. The plant can cover the gap with overtime in month 3, or by building ahead in months 1 and 2 and carrying the units. Overtime costs $8 a unit extra; carrying costs $3 a unit per month. That trade-off is the problem, and it cannot be settled by looking at one month at a time.</p>
 <p><strong>Decisions.</strong> Three variables per period, indexed by <span class="math inline">\(t \in T = \{1,2,3,4\}\)</span>:</p>
 <blockquote>
@@ -536,7 +542,7 @@ x_1,\, x_2,\, x_3,\, x_4 &amp;\ge 0
 <p><span class="math display">\[R_t \le 600, \qquad O_t \le 200, \qquad I_4 \ge 50, \qquad R_t,\, O_t,\, I_t \ge 0 \quad \text{for all } t \in T\]</span></p>
 <p>The non-negativity on <span class="math inline">\(I_t\)</span> is doing real work, since it is what forbids backorders. A business that does allow backlog needs a different model, splitting <span class="math inline">\(I_t\)</span> into a positive stock variable and a positive shortage variable, each with its own cost.</p>
 <p><strong>The answer</strong> (computed; total cost <strong>$51,450</strong>):</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -569,14 +575,14 @@ x_1,\, x_2,\, x_3,\, x_4 &amp;\ge 0
 <td>50</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Months 1 and 2 run regular time at capacity even though demand does not require it, building 300 units of stock by the end of month 1. That stock is drawn down through month 3, which still needs 100 units of overtime, because building ahead was not enough by itself against a capped regular capacity. Month 4 throttles back to 550, exactly enough to leave the promised 50 units.</p>
 <p>The model did not run 200 units of overtime in month 3 and skip the inventory, and it did not build a mountain of stock in month 1. It located the crossover, and the crossover depends on four numbers — the overtime premium, the holding rate, the capacity, and the demand shape — that no manager holds in mind simultaneously.</p>
 <p><strong>Where this generalizes.</strong> Add a product index and the model becomes multi-product planning: <span class="math inline">\(R_{jt}\)</span>, <span class="math inline">\(I_{jt}\)</span>, one balance constraint per product per month. Add a plant index and it becomes a supply-chain plan. The balance constraint is the same sentence every time.</p>
 <hr />
 <h3 id="model-5-transportation-what-moves-from-where">5.5 Model 5 — Transportation: What Moves From Where?</h3>
 <p><strong>The situation.</strong> A manufacturer ships a single commodity from three plants to four distribution centers. Plant capacities and center requirements are known for the month, and the freight cost per unit depends on the lane. Total supply equals total demand. What is the cheapest shipping plan?</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Cost ($/unit)</th>
@@ -621,7 +627,7 @@ x_1,\, x_2,\, x_3,\, x_4 &amp;\ge 0
 <td>1,200</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Decisions.</strong> One quantity for every lane, which is what the second index is for. With <span class="math inline">\(I\)</span> the set of plants and <span class="math inline">\(J\)</span> the set of distribution centers:</p>
 <blockquote>
 <p><span class="math inline">\(x_{ij}\)</span> = units shipped from plant <span class="math inline">\(i\)</span> to distribution center <span class="math inline">\(j\)</span> this month</p>
@@ -639,7 +645,7 @@ x_{ij} &amp;\ge 0 &amp;&amp; \text{for all } i \in I,\, j \in J
 \]</span></p>
 <p>In the first, the sum is over <span class="math inline">\(j\)</span>, so it adds everything <em>leaving plant <span class="math inline">\(i\)</span></em>, and the index <span class="math inline">\(i\)</span> is free, so there is one such constraint per plant. The second sums over <span class="math inline">\(i\)</span>, everything <em>arriving at center <span class="math inline">\(j\)</span></em>, with one constraint per center. Reversing the two is the most common error in this family, and the check is mechanical: the summed index is the one being added across, and the free index is the one copies are made for.</p>
 <p><strong>The answer</strong> (computed; total cost <strong>$4,400</strong>):</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Units shipped</th>
@@ -672,13 +678,13 @@ x_{ij} &amp;\ge 0 &amp;&amp; \text{for all } i \in I,\, j \in J
 <td><strong>250</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Every plant ships out its full supply and every center receives exactly its requirement. Plant 2 has the cheapest lane into DC 3 at $5, yet DC 3’s requirement is split with plant 3 at $4, because plant 3’s capacity is also wanted at DC 4, where it holds the cheapest lane in the table. Cheapest-lane-first is not the optimal plan, for the same reason highest-margin-first was not in §5.1.</p>
 <p><strong>Integrality comes free here.</strong> Every shipment came out a whole number, and nothing in the formulation asked for that. Transportation models, and network models generally, have a structure that returns integer solutions automatically whenever the supplies and demands are integers.</p>
 <hr />
 <h2 id="recognizing-the-family">6 Recognizing the Family</h2>
 <p>Read a new problem and ask, in order:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -711,12 +717,12 @@ x_{ij} &amp;\ge 0 &amp;&amp; \text{for all } i \in I,\, j \in J
 <td>Transportation (§5.5)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Real problems combine them. A multi-period transportation model with blending at each plant is one model containing all three structures, and it is written by writing each structure down in turn. Composition of this kind is the practical payoff of learning shapes rather than memorizing examples.</p>
 <hr />
 <h2 id="where-formulations-go-wrong">7 Where Formulations Go Wrong</h2>
 <p>The errors below produce a model that runs and is wrong, which is the only kind worth worrying about, since a model that fails to run announces its own failure. They specialize the Five-Minute Verification Routine.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -757,11 +763,11 @@ x_{ij} &amp;\ge 0 &amp;&amp; \text{for all } i \in I,\, j \in J
 <td>Most solvers assume it, some do not. State it.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Where AI helps and where it does not.</strong> AI tools are reliable on AMPL syntax, on converting a formulation you have already written into working code, and on explaining an error message. They could be unreliable at the translation step: they may read “at least four chairs per table” as “exactly four,” they may drop a constraint that appeared only in the last sentence of a paragraph, and they return a well-formatted model of a problem adjacent to the one asked. Draft with them and verify against your own English constraint list before running anything.</p>
 <hr />
 <h2 id="summary-the-vocabulary-of-week-2">8 Summary — the Vocabulary of Week 2</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -826,7 +832,7 @@ x_{ij} &amp;\ge 0 &amp;&amp; \text{for all } i \in I,\, j \in J
 <td><span class="math inline">\(I_{t-1} + \text{production}_t - \text{demand}_t = I_t\)</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="practice-recognizing-and-formulating">Practice — Recognizing and Formulating</h2>
 <p>Ungraded, and worth twenty minutes before starting Homework 1. For each, name the family from §6, then define the decision variables in words. Do not solve them.</p>
@@ -861,11 +867,44 @@ x_{ij} &amp;\ge 0 &amp;&amp; \text{for all } i \in I,\, j \in J
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

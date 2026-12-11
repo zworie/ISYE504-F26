@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Week 11: Markov chains – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk11_Notes_Markov_Chains.md" download>Markdown</a> · <a href="ISYE504_Wk11_Notes_Markov_Chains.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk11_Notes_Markov_Chains.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk11_Notes_Markov_Chains.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-11-markov-chains-watching-a-system-move-between-states">Week 11: Markov Chains — Watching a System Move Between States</h2>
@@ -49,7 +55,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h2 id="the-transition-matrix">2 The transition matrix</h2>
 <h3 id="reading-the-matrix">2.1 Reading the matrix</h3>
 <p>The transition probabilities are collected in the <strong>one-step transition matrix</strong> <span class="math inline">\(P\)</span>. Its entry <span class="math inline">\(p_{ij}\)</span> is the probability that a system in state <span class="math inline">\(i\)</span> now is in state <span class="math inline">\(j\)</span> one step later. From the print farm’s maintenance logs:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>From  To</th>
@@ -78,7 +84,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>0.5</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The <strong>row</strong> is where the system is now; the <strong>column</strong> is where it goes next. A printer that is Degraded after a job is Optimal after the next job with probability 0.3, still Degraded with probability 0.5, and Down with probability 0.2. The diagonal entries are the probabilities of staying in the same state. Figure 1 shows the same information as a <strong>transition diagram</strong>: one circle per state and one arrow per nonzero entry, labeled with its probability.</p>
 <p><img src="ISYE504_Wk11_Fig1_Printer_Diagram.png" alt="Figure 1. Transition diagram of the 3D printer chain." /></p>
 <p>Every transition matrix has two properties, and both are checked before the matrix is used.</p>
@@ -89,7 +95,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h3 id="building-the-matrix-from-a-description">2.2 Building the matrix from a description</h3>
 <p>In practice <span class="math inline">\(P\)</span> is rarely handed over as a table. It is built from a verbal rule, from historical counts, or from the logic of an operating policy. Three cases cover most situations.</p>
 <p><strong>From historical frequencies.</strong> Five years of weather records show that a Good day is followed by a Good day 80% of the time and a Bad day is followed by a Good day 40% of the time. Each row is completed by its complement:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>From  To</th>
@@ -109,7 +115,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>0.6</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The two rows differ, so today’s weather changes the forecast for tomorrow. If the two rows were identical, the days would be independent and a Markov chain would add nothing.</p>
 <p><strong>From conditional wording.</strong> Descriptions often state one event and then a second event <em>among those that remain</em>. The printer’s Degraded row could have been recorded as: “A fault takes a Degraded printer Down in 20% of jobs. Of the jobs with no fault, three in eight end with the printer recalibrated to Optimal; otherwise it remains Degraded.” The second sentence applies to the 80% of jobs without a fault, so</p>
 <p><span class="math display">\[p_{DX} = 0.20, \qquad p_{DO} = 0.80 \times \tfrac{3}{8} = 0.30, \qquad p_{DD} = 0.80 \times \tfrac{5}{8} = 0.50.\]</span></p>
@@ -160,13 +166,13 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>0.3, 0.4, 0.3</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The matrix here is a consequence of the policy. A different reorder point <span class="math inline">\(s\)</span> produces a different matrix, and therefore different long-run behavior; §4.4 returns to this point.</p>
 <hr />
 <h2 id="where-will-the-system-be-in-n-steps">3 Where will the system be in <span class="math inline">\(n\)</span> steps?</h2>
 <h3 id="two-steps-by-paths">3.1 Two steps, by paths</h3>
 <p>A printer has just finished a job in Optimal condition. The probability that it is Down after two more jobs is not <span class="math inline">\(p_{OX} = 0.1\)</span>, because there are three ways to get there: the printer can pass through any of the three states after the first job. By the Markov property, the second step depends only on that intermediate state, so each path’s probability is a product, and the paths are added.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Path</th>
@@ -201,7 +207,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>0.16</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="matrix-multiplication-does-all-the-paths-at-once">3.2 Matrix multiplication does all the paths at once</h3>
 <p>The total above is row O of <span class="math inline">\(P\)</span> multiplied entry by entry with column X of <span class="math inline">\(P\)</span> and summed: <span class="math inline">\(0.7(0.1) + 0.2(0.2) + 0.1(0.5)\)</span>. Doing the same for every pair of states is exactly matrix multiplication, so all two-step probabilities form the matrix <span class="math inline">\(P^2 = P \times P\)</span>:</p>
 <p><span class="math display">\[P^2 = \begin{pmatrix} 0.57 &amp; 0.27 &amp; 0.16 \\ 0.40 &amp; 0.37 &amp; 0.23 \\ 0.33 &amp; 0.34 &amp; 0.33 \end{pmatrix}.\]</span></p>
@@ -296,7 +302,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>0.2195</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The rows become identical. After enough jobs, the probability of each condition no longer depends on the condition the printer started in. Figure 2 plots one column of <span class="math inline">\(P^n\)</span>: the probability of being Down after <span class="math inline">\(n\)</span> jobs, from each starting state. The three curves begin far apart and meet at 0.2195 within about eight jobs.</p>
 <p><img src="ISYE504_Wk11_Fig2_Convergence.png" alt="Figure 2. Probability that the printer is Down after n jobs, by starting state." /></p>
 <p>The common row is the <strong>steady-state distribution</strong>, and it can be found without computing any powers.</p>
@@ -346,7 +352,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h3 id="chains-that-stop">5.1 Chains that stop</h3>
 <p>A state is <strong>absorbing</strong> if, once entered, it is never left: its row of <span class="math inline">\(P\)</span> has a 1 on the diagonal and 0 elsewhere. The other states, which the system eventually leaves for good, are <strong>transient</strong>.</p>
 <p>A company tracks each employee’s career stage once a year: <strong>Junior (J)</strong>, <strong>Senior (S)</strong>, <strong>Manager (M)</strong>, or one of two exits — promoted to <strong>Director</strong>, which moves the employee onto the executive track and out of this pipeline, or <strong>Departed</strong> from the company. From ten years of HR records:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>From  To</th>
@@ -399,7 +405,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>1</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Juniors cannot become Managers directly; Managers are occasionally moved back to Senior roles. Every employee eventually reaches one of the two exits, so a steady state across all five states is uninformative: after ten years, 87% of a cohort of new Juniors has Departed and 6% has become Directors, and the remainder dwindles toward zero. The useful questions are different: <strong>how long</strong> an employee spends in the pipeline, and <strong>which exit</strong> is reached.</p>
 <h3 id="expected-time-to-absorption-and-absorption-probabilities">5.2 Expected time to absorption and absorption probabilities</h3>
 <p>Both answers come from two pieces of <span class="math inline">\(P\)</span>:</p>
@@ -410,7 +416,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>For the career chain,</p>
 <p><span class="math display">\[Q = \begin{pmatrix} 0.50 &amp; 0.30 &amp; 0.00 \\ 0.00 &amp; 0.60 &amp; 0.15 \\ 0.00 &amp; 0.05 &amp; 0.70 \end{pmatrix}, \qquad R = \begin{pmatrix} 0.00 &amp; 0.20 \\ 0.00 &amp; 0.25 \\ 0.10 &amp; 0.15 \end{pmatrix}.\]</span></p>
 <p>Three results are then computed, and are stated here without derivation.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -440,7 +446,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><span class="math inline">\(b_{ik}\)</span> = probability of ending in absorbing state <span class="math inline">\(k\)</span>, starting from <span class="math inline">\(i\)</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Here <span class="math inline">\(I\)</span> is the identity matrix and <span class="math inline">\((I - Q)^{-1}\)</span> its inverse, both of which the computer handles:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> Pc[:<span class="dv">3</span>, :<span class="dv">3</span>]                   <span class="co"># transient rows, transient columns</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> Pc[:<span class="dv">3</span>, <span class="dv">3</span>:]                   <span class="co"># transient rows, absorbing columns</span></span>
@@ -498,7 +504,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>0.6444</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>A new Junior spends on average 4.4 years in the pipeline — two as a Junior, 1.6 as a Senior and 0.8 as a Manager — and becomes a Director with probability 0.08. Even a Manager reaches Director only about one time in three. For workforce planning, the table says that filling one Director role from within takes on average <span class="math inline">\(1/0.08 = 12.5\)</span> Junior hires.</p>
 <p>The expected times satisfy a simple relation that serves as a hand check: the expected time from a state is one step plus the expected time from wherever the chain goes next, <span class="math inline">\(t = \mathbf{1} + Qt\)</span>. For a Manager,</p>
 <p><span class="math display">\[t_M = 1 + 0.05\,t_S + 0.70\,t_M = 1 + 0.05(4.0) + 0.70(4.0) = 4.0. \checkmark\]</span></p>
@@ -521,7 +527,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>The lab audits an AI-built transition matrix and the code that uses it. One error in the matrix fails check 1; a second sums correctly and is caught only by check 2; a third, in the code, is exposed by check 3.</p>
 <hr />
 <h2 id="summary-the-vocabulary-of-week-11">7 Summary — the Vocabulary of Week 11</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -574,7 +580,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><span class="math inline">\(NR\)</span>; the probability of ending in each absorbing state.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Three points carry the week.</p>
 <ol type="1">
 <li>A Markov chain is a list of states and a matrix of one-step probabilities. Building that matrix correctly from a description is most of the modeling work, and the checks of §6 apply to it before any result is used.</li>
@@ -612,11 +618,44 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Week 1: Course overview and the OR mindset – ISYE 504</title>
+<meta name="color-scheme" content="light dark">
+<title>Week 1: The OR mindset – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk01_Notes_Course_Overview_and_OR_Mindset.md" download>Markdown</a> · <a href="ISYE504_Wk01_Notes_Course_Overview_and_OR_Mindset.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk01_Notes_Course_Overview_and_OR_Mindset.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk01_Notes_Course_Overview_and_OR_Mindset.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-1-course-overview-and-the-operations-research-mindset">Week 1: Course Overview and the Operations Research Mindset</h2>
@@ -39,7 +45,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 </blockquote>
 <p>Three words in that definition matter. <strong>Decision:</strong> OR tells you what to <em>do</em>, not what will happen (that is forecasting). <strong>Best available:</strong> the honest claim is always “the best plan my model can see,” not “the best conceivable.” <strong>Defend:</strong> an unexplainable recommendation is worthless in an organization, however optimal.</p>
 <h3 id="what-it-is-not">1.1 What it is not</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -79,14 +85,14 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Learning fits a function to data; optimization chooses an action subject to rules.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>One test decides which field you are in: <strong>is there something I get to choose?</strong> If not, it is a forecasting or estimation problem. If yes, it is an operations research problem.</p>
 <hr />
 <h2 id="six-decisions-six-model-families">2 Six Decisions, Six Model Families</h2>
 <p>Six decisions from six corners of an organization. Each is a standard model with a name, and each is a week of this course. For each, ask: <em>What is being chosen? What is maximized or minimized? What is off limits?</em> The settings below are illustrative — the decisions, not the companies, are the point — and each is worked in full in the week noted, not here.</p>
 <h3 id="what-should-the-plant-make-next-month">2.1 What should the plant make next month?</h3>
 <p>A contract machine shop outside Rockford runs three CNC cells and makes four parts — two steel mounting brackets and two aluminum housings — for automotive and appliance customers. Each part earns a different margin and needs a different mix of cell time, bar stock, and a skilled setup operator whose hours are the real bottleneck in a busy week. The two aluminum housings both draw on one grade of extruded stock the supplier currently has on allocation, so they compete for a shared, limited input. And the plant manager has promised a standing weekly quantity of the lowest-margin bracket to an appliance customer she cannot afford to lose. Every Monday she must decide how many of each part to schedule so the week earns the most without breaking any of those limits.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -115,11 +121,11 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>The parts compete for the same resources in different proportions, so good plans are not obvious</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Model family:</strong> Linear optimization. <strong>Weeks 2–4</strong> build this in full; the two-product Carpenter’s Dilemma in §3.6 is the warm-up.</p>
 <h3 id="which-capital-projects-get-funded">2.2 Which capital projects get funded?</h3>
 <p>A regional hospital’s capital committee meets each fall with more good ideas than money. This year: eleven requests against a budget that will fund perhaps four — a second MRI, an HVAC replacement for an aging wing, a parking structure, a nurse-call system, and more. Two of the requests are competing bids for the same electronic-records module, so at most one can be funded. Another — fitting out the new outpatient wing — makes no sense unless the backup-generator replacement is approved first. Each request promises a different return in patient throughput or avoided cost, and each draws on the budget in a different fiscal year. The committee is not choosing <em>how much</em> of each to buy; every request is simply in or out.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -148,11 +154,11 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Decisions are yes-or-no; forbidding fractional answers changes the mathematics substantially</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Model family:</strong> Integer optimization. <strong>Weeks 5–6.</strong></p>
 <h3 id="what-ships-from-where">2.3 What ships from where?</h3>
 <p>A beverage distributor supplies forty convenience-store and grocery accounts across northern Illinois from three distribution centers — DeKalb, Joliet, and Rockford. Every center-to-store lane has its own delivery cost that depends on distance and route; each center starts the week with a limited quantity of each product; each store has placed a firm order that must arrive complete. One lane is capped by a third-party carrier contract that limits how many pallets can move on it per week. The dispatcher decides how much of each store’s order to fill from which center so the whole week’s freight bill is as low as possible while every order is still filled.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -181,13 +187,13 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Nothing, mathematically — this <em>network</em> structure is unusually easy to solve and unusually common, so it gets its own treatment</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Model family:</strong> Network models. <strong>Weeks 7–8.</strong></p>
 <h3 id="the-defect-rate-looks-high-is-the-process-actually-broken">2.4 The defect rate looks high — is the process actually broken?</h3>
 <p>An electronics contract manufacturer receives panels of circuit boards from an overseas supplier. History says about <strong>4%</strong> of incoming lots are genuinely out of spec. The automated optical inspection on the receiving dock catches a truly bad lot <strong>90%</strong> of the time, but it also false-alarms on a good lot about <strong>8%</strong> of the time. This morning a lot is flagged, and the line lead must decide: quarantine it, re-test, or release it to the floor. The instinct in the room is that a flagged lot is almost certainly bad, because the inspection “is 90% accurate.” The actual probability tells a different story:</p>
 <p><span class="math display">\[\frac{(0.04)(0.90)}{(0.04)(0.90) + (0.96)(0.08)} = \frac{0.036}{0.1128} \approx 0.32.\]</span></p>
 <p><strong>About 32%, not 90%.</strong> Two out of three flagged lots are fine. The intuition is off by a factor of three, and it fails predictably — people ignore how rare the condition is to begin with.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Component</th>
@@ -208,11 +214,11 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>What the evidence supports</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Model family:</strong> Bayesian modeling. <strong>Week 10.</strong></p>
 <h3 id="replace-the-machine-now-or-run-it-another-month">2.5 Replace the machine now, or run it another month?</h3>
 <p>The spindle on a CNC machining center wears with use. Right now it runs true, but over months it drifts from good, to visibly worn, to the edge of failure — and a failure mid-cut scraps the part and costs a shift to repair. The maintenance lead can replace the spindle during any planned weekend at a known cost, or gamble on a few more weeks of production. The choice comes back every month, and today’s choice changes the condition the machine is in next month. So what the lead really needs is not a single call but a standing <strong>policy</strong>: for each condition the spindle can be in, run it or replace it, chosen so the long-run average cost per month is as low as possible.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -241,11 +247,11 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Today’s action changes tomorrow’s situation, so no single choice can be evaluated in isolation</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Model family:</strong> Markov chains, then Markov decision processes. <strong>Weeks 11–12.</strong></p>
 <h3 id="how-many-people-belong-at-the-service-desk">2.6 How many people belong at the service desk?</h3>
 <p>A shared-services IT help desk fields walk-ups and tickets for a mid-size company. There is a line at 9 a.m., when everyone logs in, and nobody at 3 p.m. Adding a technician costs a salary; not adding one costs waiting time, paid by everyone in the queue. The counterintuitive part is in the numbers. A single-server desk with arrivals of 9 per hour and service of 10 per hour is busy 90% of the time; the average number in the system is <strong>9</strong> and the average time is <strong>60 minutes</strong>. Drop arrivals to 5 per hour (50% utilization) and those fall to <strong>1</strong> and <strong>12 minutes</strong>. Halving the load cut congestion ninefold — nobody worked faster.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -274,7 +280,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Congestion is wildly nonlinear in utilization, so “we are at 90%, so 10% from trouble” is catastrophically wrong</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Model family:</strong> Queuing systems. <strong>Week 13.</strong></p>
 <h3 id="what-the-six-have-in-common">2.7 What the six have in common</h3>
 <p>Six decisions — production, finance, logistics, quality, maintenance, service — and in every case the same four moves:</p>
@@ -301,7 +307,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>The single quantity to maximize or minimize, in terms of the decision variables. Two things go wrong. <strong>Direction:</strong> minimizing cost and maximizing profit are not always the same recommendation, and a flipped objective produces a plausible answer to the wrong question. <strong>Multiplicity:</strong> real decisions have several objectives; part of modeling is deciding which one is <em>the</em> objective and which become constraints.</p>
 <h3 id="constraints">3.3 Constraints</h3>
 <p>Everything you are not allowed to do. Constraints are not only resources. In the carpenter problem of §3.6, four constraints come from four different places:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -330,7 +336,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Common sense about furniture</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The constraints from policy, contract, or regulation are the ones most often left out, because they appear on no capacity report. When a model returns an answer a manager rejects as impossible, the usual cause is a missing constraint of this kind.</p>
 <h3 id="parameters">3.4 Parameters</h3>
 <p>The numbers you do not choose: margins, hours available, freight rates.</p>
@@ -345,7 +351,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>Feasibility you can check yourself in a minute; optimality you cannot. When anyone hands you a plan — colleague, consultant, chatbot — “is this even legal?” is always answerable without help, and it catches a large share of bad recommendations.</p>
 <h3 id="worked-example-the-carpenters-dilemma">3.6 Worked example: the Carpenter’s Dilemma</h3>
 <p>A workshop makes two products from oak and sets next week’s plan to maximize profit.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -374,7 +380,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>40 hours</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>For every table, at least four chairs must be produced (the shop sells dining sets). Extra chairs are fine; production must be in whole units.</p>
 <p><strong>Variables.</strong> <span class="math inline">\(T\)</span> = tables produced next week; <span class="math inline">\(C\)</span> = chairs produced next week.</p>
 <p><strong>Objective.</strong> <span class="math inline">\(\max \; 100\,T + 30\,C.\)</span></p>
@@ -400,7 +406,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p><span class="math display">\[\text{situation} \rightarrow \text{model} \rightarrow \text{solve} \rightarrow \text{interpret} \rightarrow \text{act}\]</span></p>
 <p>— then usually back to <em>model</em>, because interpreting the first answer shows what it was missing. Expect two or three loops; the second is much shorter than the first. An answer that feels wrong is the cycle working.</p>
 <p>The effort is not distributed as the diagram suggests:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -430,7 +436,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Sensitivity, robustness, a recommendation someone acts on</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>This is why the course grades formulation and interpretation far more heavily than computation.</p>
 <p><strong>Model and solver are different things.</strong> The <strong>model</strong> is the logic — variables, objective, constraints. The <strong>solver</strong> is the algorithm that searches for the best feasible point. You write models in <strong>AMPL</strong>, a modeling language built to look like the mathematics; you do not write solvers. <strong>Gurobi</strong>, a leading commercial engine provided to the class free through a course license, does the searching. That separation is why a working professional can do real optimization in four hours a week.</p>
 <blockquote>
@@ -438,7 +444,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 </blockquote>
 <hr />
 <h2 id="what-the-course-covers-and-what-it-does-not">5 What the Course Covers, and What It Does Not</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -528,7 +534,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Given a decision, which model applies?</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <table style="width:6%;">
 <colgroup>
 <col style="width: 5%" />
@@ -541,7 +547,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>| Term | Meaning | In the carpenter model | |—|—|—| | Decision variable | What you choose | <span class="math inline">\(T\)</span>, <span class="math inline">\(C\)</span> | | Objective function | The one quantity to max or min | <span class="math inline">\(100T + 30C\)</span>, maximized | | Constraint | Something you cannot do | Lumber, labor, four-chair policy, integrality | | Parameter | A number you supply | 100, 30, 20, 5, 200, 40, 4 | | Feasible solution | Satisfies every constraint | <span class="math inline">\(T=2\)</span>, <span class="math inline">\(C=8\)</span> — legal, $440 | | Optimal solution | Feasible, unbeaten on the objective | <span class="math inline">\(T=3\)</span>, <span class="math inline">\(C=12\)</span> — $660 | | Tight constraint | Satisfied with no room to spare | The sales policy: <span class="math inline">\(C = 4T\)</span> exactly | | Binding constraint | Tight <em>and</em> worth loosening | Labor — not the sales policy | | Shadow price | What one more unit of a limited resource is worth | $30 per labor hour; $0 per board-foot | | Model | The logic — variables, objective, constraints | Written in AMPL | | Solver | The algorithm that searches | Gurobi, which you do not write |</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="practice-recognizing-operations-research-problems">Practice: Recognizing Operations Research Problems</h2>
 <p>For each scenario, write: <strong>(a)</strong> what is chosen, <strong>(b)</strong> the objective, <strong>(c)</strong> two constraints including one that is <em>not</em> a physical resource, <strong>(d)</strong> which model family from §2 applies, <strong>(e)</strong> one engineering question the model could answer. Ungraded, no computation — recognition is the skill.</p>
 <p><strong>1.</strong> A regional bakery supplies four grocery chains from one plant. Each line uses oven time, mixer time, and overnight refrigerated storage. One chain’s contract requires a minimum weekly quantity regardless of profitability. Set next week’s schedule.</p>
@@ -576,11 +582,44 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

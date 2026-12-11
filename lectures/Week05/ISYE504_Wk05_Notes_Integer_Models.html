@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Week 5: Integer optimization models – ISYE 504</title>
+<meta name="color-scheme" content="light dark">
+<title>Week 5: Integer models – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk05_Notes_Integer_Models.md" download>Markdown</a> · <a href="ISYE504_Wk05_Notes_Integer_Models.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk05_Notes_Integer_Models.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk05_Notes_Integer_Models.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-5-integer-optimization-models">Week 5: Integer Optimization Models</h2>
@@ -62,7 +68,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <hr />
 <h2 id="capital-budgeting-marengo-controls">3 Capital budgeting — Marengo Controls</h2>
 <p><strong>The decision.</strong> Marengo Controls, a maker of industrial control panels, is reviewing eight capital projects for the next two fiscal years. Each project is either funded in full or not at all. Each requires a known spend in each year and returns a known net present value (NPV). All figures are in thousands of dollars.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th><span class="math inline">\(j\)</span></th>
@@ -130,7 +136,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>70</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The capital budget is $650,000 in Year 1 and $450,000 in Year 2. Three further conditions come from the operating side of the business:</p>
 <ol type="1">
 <li>The robotic cell cannot run on the existing electrical service; it requires the upgrade.</li>
@@ -155,7 +161,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>The dependency <span class="math inline">\(x_1 \le x_2\)</span> forces <span class="math inline">\(x_1 = 0\)</span> when <span class="math inline">\(x_2 = 0\)</span>, and leaves <span class="math inline">\(x_1\)</span> free when <span class="math inline">\(x_2 = 1\)</span>. Its direction is the most common error in this family: <span class="math inline">\(x_2 \le x_1\)</span> would state that the electrical upgrade requires the robotic cell. A reliable check is to substitute the one case the sentence forbids, here <span class="math inline">\(x_1 = 1\)</span> and <span class="math inline">\(x_2 = 0\)</span>, and confirm that the constraint rejects it.</p>
 <p><strong>The answer.</strong> The optimal portfolio funds the robotic cell, the electrical upgrade, the paint line retrofit and the vision system, for a total NPV of $1,020,000. It spends $570,000 in Year 1 and $410,000 in Year 2. The optimum is unique. The next-best feasible portfolio is worth $920,000.</p>
 <p>The plan leaves $80,000 of Year 1 money and $40,000 of Year 2 money unspent, and the reason is the staffing limit. Each of the three operating conditions changes the answer, and the way each one changes it shows what the condition is protecting against:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -190,7 +196,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Requires engineering leadership the firm does not have</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Every one of these wrong models solves without complaint and reports a <em>higher</em> value than the correct one. A missing logical constraint does not make a model fail. It makes the model optimistic. The last row is the one worth raising with management: the staffing limit costs $110,000 in NPV, which is an argument for a fifth project lead and not merely a modeling detail.</p>
 <p><strong>A benefit that requires both projects.</strong> Suppose the robotic cell and the vision system could share a fixture worth an additional $50,000, but only if both were funded. A new binary variable <span class="math inline">\(z\)</span>, meant to equal 1 exactly when <span class="math inline">\(x_1 = x_7 = 1\)</span>, adds <span class="math inline">\(50z\)</span> to the objective, together with</p>
 <p><span class="math display">\[ z \le x_1, \qquad z \le x_7, \qquad z \ge x_1 + x_7 - 1. \]</span></p>
@@ -198,7 +204,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <hr />
 <h2 id="covering-mendota-farm-equipment">4 Covering — Mendota Farm Equipment</h2>
 <p><strong>The decision.</strong> Mendota Farm Equipment services dealers across ten sales territories in north-central Illinois. It will lease service depots at some of seven candidate sites, labeled A through G. A territory is <em>covered</em> if a depot is within 45 minutes’ drive. The table lists, for each territory, the candidate sites that cover it, together with each site’s annual lease cost.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Territory</th>
@@ -280,7 +286,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Writing <span class="math inline">\(N_i\)</span> for the set of sites that cover territory <span class="math inline">\(i\)</span> (so <span class="math inline">\(N_1 = \{A, D\}\)</span>), the table is the entire data of the model.</p>
 <h3 id="minimum-cost-cover">4.1 Minimum-cost cover</h3>
 <p><strong>Variables.</strong> <span class="math inline">\(x_j = 1\)</span> if a depot is leased at site <span class="math inline">\(j\)</span>.</p>
@@ -305,7 +311,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>Choosing among the three is a modeling judgment, and the wrong choice changes the question. A covering requirement written as a partition, for instance, forbids a territory from being reached by two depots. For the Mendota data that version has no feasible solution at all. For other data it may solve and return a needlessly expensive plan.</p>
 <h3 id="maximum-coverage-under-a-depot-limit">4.3 Maximum coverage under a depot limit</h3>
 <p>Suppose the budget allows only <strong>two</strong> depots. Complete coverage is then impossible, and the question becomes which territories to leave uncovered. The territories differ in importance. Last year’s service calls were:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 8%" />
 <col style="width: 8%" />
@@ -352,7 +358,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>1,210</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Variables.</strong> <span class="math inline">\(x_j = 1\)</span> if site <span class="math inline">\(j\)</span> is leased. <span class="math inline">\(z_i = 1\)</span> if territory <span class="math inline">\(i\)</span> is counted as covered.</p>
 <p><strong>Formulation.</strong> With <span class="math inline">\(w_i\)</span> the call volume of territory <span class="math inline">\(i\)</span>:</p>
 <p><span class="math display">\[
@@ -413,7 +419,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>500</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Why a linear program cannot state this.</strong> The in-house cost of part <span class="math inline">\(p\)</span> is <span class="math inline">\(f_p + c_p x_p\)</span> if <span class="math inline">\(x_p &gt; 0\)</span> units are made and zero if none are made. That cost function jumps at zero. A linear objective has no way to represent a jump, but a binary switch does.</p>
 <p><strong>Variables.</strong> <span class="math inline">\(x_p\)</span> = units made in-house, <span class="math inline">\(w_p\)</span> = units bought, and <span class="math inline">\(y_p = 1\)</span> if part <span class="math inline">\(p\)</span> is tooled this week.</p>
 <p><strong>Formulation.</strong></p>
@@ -439,7 +445,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <hr />
 <h2 id="facility-location-plano-distribution">6 Facility location — Plano Distribution</h2>
 <p><strong>The decision.</strong> Plano Distribution will serve six customer regions from a network of warehouses. Four candidate sites are available, each with an annual fixed operating cost and an annual throughput capacity. Demand is in thousands of units per year, and shipping costs are in dollars per unit.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Site <span class="math inline">\(i\)</span></th>
@@ -469,8 +475,8 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>500</td>
 </tr>
 </tbody>
-</table>
-<table>
+</table></div>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Shipping cost <span class="math inline">\(c_{ij}\)</span> ($/unit)</th>
@@ -529,7 +535,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>220</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Facility location is the transportation model of Week 2 (§5.5) with a fixed-charge decision attached to each source. The transportation part decides how goods flow. The binary part decides which sources exist.</p>
 <p><strong>Variables.</strong> <span class="math inline">\(y_i = 1\)</span> if site <span class="math inline">\(i\)</span> is opened. <span class="math inline">\(x_{ij}\)</span> = thousands of units shipped from site <span class="math inline">\(i\)</span> to region <span class="math inline">\(j\)</span> per year.</p>
 <p><strong>Formulation.</strong></p>
@@ -553,7 +559,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h2 id="shift-rostering-belvidere-cold-storage">7 Shift rostering — Belvidere Cold Storage</h2>
 <p>The covering model of Week 2 (§5.3) staffed an inbound dock by shift start, and its answer happened to come out in whole people; the notes there warned that other requirements could produce fractional staff, and that rounding up is feasible but frequently not optimal. This section supplies the model that settles the question.</p>
 <p><strong>The decision.</strong> Belvidere Cold Storage runs its warehouse seven days a week. Each full-time employee works five consecutive days followed by two days off. The number of employees required on each day is:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -578,7 +584,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>13</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The firm wants the smallest workforce that meets every day’s requirement.</p>
 <p><strong>Variables.</strong> <span class="math inline">\(x_i\)</span> = number of employees whose five-day stretch <em>starts</em> on day <span class="math inline">\(i\)</span>. These are general integers, not binaries: they count people.</p>
 <p>Choosing start days as the variables, rather than “workers on Monday,” is the formulation step that makes the model work. Headcount on a given day is not a decision in its own right. It is the consequence of how many people started on each of the five days ending on that day.</p>
@@ -594,7 +600,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p><span class="math display">\[ x_{\text{Thu}} + x_{\text{Fri}} + x_{\text{Sat}} + x_{\text{Sun}} + x_{\text{Mon}} \ge 10. \]</span></p>
 <p>A formulation that stops each stretch at Sunday, so that a Friday starter is treated as working only Friday through Sunday, is the characteristic error in this model. It solves, and it recommends far more staff than necessary.</p>
 <p><strong>The answer.</strong> The requirements total 87 worker-days, and each employee supplies 5. Any roster therefore needs at least <span class="math inline">\(87/5 = 17.4\)</span> employees, and since employees are whole people, at least 18. The linear-programming version of the model reports exactly 17.4. The integer model finds a roster with 18, so 18 is optimal. One such roster is:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Start day</th>
@@ -632,13 +638,13 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The roster supplies 90 worker-days against 87 required: one extra person on Saturday and two on Sunday. Other 18-person rosters exist. The optimal headcount is unique, but the roster that achieves it is not, which leaves management free to choose among equally efficient schedules on grounds the model does not see, such as employee preference.</p>
 <p>A continuous answer of 17.4 employees is not a staffing plan. In this example the rounded-up bound happens to be achievable, but that is a property of these data. Nothing guarantees it in general, and a roster built by rounding each start-day value independently can overshoot considerably. The integer model is what establishes that 18 suffices.</p>
 <hr />
 <h2 id="recognizing-the-structure">8 Recognizing the structure</h2>
 <p>Most integer models encountered in practice are one of the five families above, or a combination of them. The first question to ask of a new problem is what kind of yes-or-no decision it contains.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -685,7 +691,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Coverage by start-time pattern</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The families also combine. Facility location is fixed charge attached to a transportation model.</p>
 <h3 id="where-integer-formulations-go-wrong">8.1 Where integer formulations go wrong</h3>
 <p>The errors below share one property: the model still solves. Each one therefore needs to be checked deliberately, following the Five-Minute Verification Routine from Week 1, rather than discovered from solver output.</p>
@@ -700,7 +706,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 </ol>
 <hr />
 <h2 id="summary-the-vocabulary-of-week-5">9 Summary — the Vocabulary of Week 5</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -745,7 +751,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>The same model with integrality dropped; its value bounds the integer optimum.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="practice-recognizing-and-formulating">Practice — Recognizing and Formulating</h2>
 <p>Ungraded, and intended before Homework 4. For each situation, name the family from §8, define the decision variables in words with their type, and write the one constraint that carries the logic. None needs to be solved.</p>
@@ -780,11 +786,44 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

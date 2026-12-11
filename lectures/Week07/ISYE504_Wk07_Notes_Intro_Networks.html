@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Week 7: Networks: transshipment and minimum-cost flow – ISYE 504</title>
+<meta name="color-scheme" content="light dark">
+<title>Week 7: Transshipment and min-cost flow – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk07_Notes_Intro_Networks.md" download>Markdown</a> · <a href="ISYE504_Wk07_Notes_Intro_Networks.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk07_Notes_Intro_Networks.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk07_Notes_Intro_Networks.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-7-network-models-transshipment-and-minimum-cost-flow">Week 7: Network Models — Transshipment and Minimum-Cost Flow</h2>
@@ -60,7 +66,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p><strong>flow in − flow out = net demand</strong>, at every node.</p>
 </blockquote>
 <h3 id="what-the-equation-says-at-each-kind-of-node">2.2 What the equation says at each kind of node</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Node</th>
@@ -85,7 +91,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>inflow = outflow</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>For the Week 2 model, where plants have no inflow and centers no outflow, the first row is <span class="math inline">\(\sum_j x_{ij} = s_i\)</span> and the second is <span class="math inline">\(\sum_i x_{ij} = d_j\)</span>. Week 2 §5.5 wrote these as <span class="math inline">\(\le\)</span> and <span class="math inline">\(\ge\)</span>, and observed that at the optimum every plant shipped its full supply and every center received exactly its requirement. Because total supply equaled total demand (1,200 units), the two inequalities could hold in no other way. Flow conservation states them as equations from the start.</p>
 <p>The third row is the new one. A <strong>transshipment node</strong> neither creates goods nor keeps them: whatever leaves it must have arrived, and whatever arrives must leave.</p>
 <h3 id="the-complete-model-and-total-supply-against-total-demand">2.3 The complete model, and total supply against total demand</h3>
@@ -106,7 +112,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>In practice supply usually exceeds demand. The standard device is a <strong>dummy sink</strong>: one more node, here called <code>Unused</code>, whose net demand is the excess, joined to every supply node by an arc that costs nothing. Supply and demand then balance, and the flow from each plant into the dummy sink is that plant’s unused capacity. Nothing physical moves on these arcs; they record what is not shipped.</p>
 <h3 id="the-same-model-in-ampl">2.4 The same model in AMPL</h3>
 <p>AMPL can index a set of arcs directly: <code>set ARCS within {NODES, NODES}</code> declares a set of ordered pairs of nodes, and <code>sum {(i,k) in ARCS}</code> adds over the arcs that end at <code>k</code>. Because <code>k</code> is already fixed by the constraint’s own index, AMPL reads <code>(i,k)</code> as “every arc whose second node is <code>k</code>.”</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -156,7 +162,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>the objective and the constraint family</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <pre><code># network.mod - minimum-cost network flow (Week 7)
 
 set NODES;
@@ -178,7 +184,7 @@ subject to Conserve {k in NODES}:   # flow in - flow out = net demand
 <h2 id="transshipment-goods-that-pass-through">3 Transshipment: goods that pass through</h2>
 <h3 id="the-situation">3.1 The situation</h3>
 <p>Elburn Beverage Company bottles at two plants, Elgin and Joliet, and supplies four regional distributors. Some freight moves directly from a plant to a distributor. Some moves to a cross-dock in Naperville, where pallets are unloaded from inbound trucks and reloaded onto outbound trucks without being stored. The cross-dock is cheap to reach from both plants and close to Aurora, but every unit that passes through it pays two freight legs.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Node</th>
@@ -246,9 +252,9 @@ subject to Conserve {k in NODES}:   # flow in - flow out = net demand
 <td>100</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Supply totals 1,100 pallets a week and demand 1,000, so 100 pallets of capacity will go unused somewhere. The dummy sink <code>Unused</code> (§2.3) absorbs them, with an arc of zero cost from each plant.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Arc</th>
@@ -295,7 +301,7 @@ subject to Conserve {k in NODES}:   # flow in - flow out = net demand
 <td>0.00</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>There is no direct arc from Elgin to Aurora or Kankakee, and none from Joliet to Rockford or DeKalb. The question is how many pallets should move on each of the ten real arcs.</p>
 <h3 id="the-model">3.2 The model</h3>
 <p>Eight nodes and twelve arcs, the dummy sink and its two arcs included, give eight conservation equations and twelve variables. Written out for four of the nodes, flow conservation reads:</p>
@@ -309,7 +315,7 @@ subject to Conserve {k in NODES}:   # flow in - flow out = net demand
 <h3 id="the-answer">3.3 The answer</h3>
 <p>Solved with <code>network.mod</code> and the Elburn data, the model returns <code>solved</code> at a weekly freight cost of <strong>$1,695</strong>. Figure 2 shows the plan.</p>
 <p><img src="ISYE504_Wk07_Fig2_Elburn_Network.png" alt="Figure 2. Elburn Beverage: arcs, unit costs and the optimal flows." /></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Arc</th>
@@ -344,7 +350,7 @@ subject to Conserve {k in NODES}:   # flow in - flow out = net demand
 <td>0</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Four things can be read from the plan.</p>
 <ol type="1">
 <li><strong>The hub balances.</strong> Naperville receives 50 + 250 = 300 pallets and ships 300, all to Aurora. Flow is conserved at the hub, as its equation requires.</li>
@@ -357,7 +363,7 @@ subject to Conserve {k in NODES}:   # flow in - flow out = net demand
 <h2 id="minimum-cost-flow-arcs-with-limits">4 Minimum-cost flow: arcs with limits</h2>
 <h3 id="the-situation-1">4.1 The situation</h3>
 <p>Elburn’s plan in §3.3 assumed that any number of pallets could move on any arc. Its carriers say otherwise. Three lanes have weekly limits:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -387,7 +393,7 @@ subject to Conserve {k in NODES}:   # flow in - flow out = net demand
 <td>one contracted carrier, no spot trucks</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The §3.3 plan sends 250 pallets on the first lane, 300 on the second and 200 on the third. It violates all three limits and cannot be carried out.</p>
 <h3 id="the-model-1">4.2 The model</h3>
 <p>A limit on an arc is a <strong>capacity</strong>. Writing <span class="math inline">\(u_{ij}\)</span> for the capacity of arc <span class="math inline">\((i,j)\)</span>, the model of §2.3 gains one condition per limited arc:</p>
@@ -410,7 +416,7 @@ var Ship {(i,j) in ARCS} &gt;= 0, &lt;= capacity[i,j];</code></pre>
 <p>Every other arc takes the default, <code>Infinity</code>, and is unlimited. A capacity is a <strong>bound</strong> on a variable, not a constraint: AMPL still builds eight <code>Conserve</code> constraints for eight nodes, and the count check of §6 is unchanged.</p>
 <h3 id="the-answer-1">4.3 The answer</h3>
 <p>The model returns <code>solved</code> at <strong>$1,735 per week</strong>, $40 more than the unlimited plan.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Arc</th>
@@ -463,7 +469,7 @@ var Ship {(i,j) in ARCS} &gt;= 0, &lt;= capacity[i,j];</code></pre>
 <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Four things can be read from the plan.</p>
 <ol type="1">
 <li><strong>Every limit is full.</strong> The three limited arcs carry exactly their capacities. A capacity that is full is the arc version of a binding constraint (Week 4).</li>
@@ -496,7 +502,7 @@ var Ship {(i,j) in ARCS} &gt;= 0, &lt;= capacity[i,j];</code></pre>
 <p>A missing conservation equation, or one written as an inequality, is the characteristic error in network models, for a specific reason. The habit formed by Week 2 is one constraint family for plants, written as <span class="math inline">\(\le\)</span>, and one for customers. A model written from that habit, by a person or by an AI tool, often gives hubs no constraint at all. The model then solves, returns <code>solved</code>, and reports a cost lower than the true optimum. Nothing about the solver’s output signals the error. The node count and the flow account do. The lab works one such case through from start to finish.</p>
 <hr />
 <h2 id="summary-the-vocabulary-of-week-7">7 Summary — the Vocabulary of Week 7</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -557,7 +563,7 @@ var Ship {(i,j) in ARCS} &gt;= 0, &lt;= capacity[i,j];</code></pre>
 <td>The property that a network model with whole-number net demands and capacities returns whole-number flows without being told to.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Three points carry the week.</p>
 <ol type="1">
 <li>A problem that can be drawn as nodes and arcs is modeled by writing one flow-conservation equation per node and one variable per arc. Transportation and transshipment are special cases of one minimum-cost flow model, solved by one model file with different data.</li>
@@ -598,11 +604,44 @@ var Ship {(i,j) in ARCS} &gt;= 0, &lt;= capacity[i,j];</code></pre>
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

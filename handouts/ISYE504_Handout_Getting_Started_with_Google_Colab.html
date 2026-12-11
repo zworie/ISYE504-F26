@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Getting Started with Google Colab – ISYE 504</title>
+<meta name="color-scheme" content="light dark">
+<title>Getting started with Google Colab – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../index.html">Home</a><a href="../weeks.html">Weeks</a><a href="../homework.html">Homework</a><a href="../resources.html" class="on">Resources</a><a href="../project/ISYE504_Project_Requirements.html">Project</a><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../index.html">Home</a></li><li><a href="../weeks.html">Weeks</a></li><li><a href="../homework.html">Homework</a></li><li><a href="../resources.html" aria-current="page">Resources</a></li><li><a href="../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../resources.html">← Resources</a><span>Download: <a href="ISYE504_Handout_Getting_Started_with_Google_Colab.md" download>Markdown</a> · <a href="ISYE504_Handout_Getting_Started_with_Google_Colab.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../resources.html">← Resources</a><span class="dl"><a class="pill" href="ISYE504_Handout_Getting_Started_with_Google_Colab.pdf" download>PDF</a> <a class="pill" href="ISYE504_Handout_Getting_Started_with_Google_Colab.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="getting-started-with-google-colab">Getting Started with Google Colab</h1>
 <p><em>This handout was prepared with the assistance of Claude (Anthropic). The instructor is responsible for all content and any errors.</em></p>
@@ -53,7 +59,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h2 id="the-notebook-at-a-glance">3. The notebook at a glance</h2>
 <p>Here is what you’re looking at. A notebook is just a stack of <strong>cells</strong> running top to bottom.</p>
 <p><img src="Colab_images/colab_overview.png" alt="The Colab notebook interface, labeled" /></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -82,11 +88,11 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Where results appear after you run it</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="colab-words-in-plain-english">4. Colab words, in plain English</h2>
 <p>A handful of terms show up in menus and error messages. Here is all of them, plainly:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -131,7 +137,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Getting a runtime assigned to your notebook. Colab does this automatically the first time you run a cell — nothing to click.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>So what is a “runtime”?</strong> When you run your first cell, Google hands you a temporary computer in the cloud — the runtime. It holds your variables and does the actual calculating. Two things are worth knowing. First, it <strong>resets if you leave it idle</strong> too long or close the tab for a while. Second, when it resets it <strong>forgets every variable</strong> — but your notebook file and all its text are safe in Google Drive; only the in-memory values are lost. The fix is always the same: reconnect and <strong>run your cells again from the top</strong>. Nothing is broken; the computer just started fresh.</p>
 <hr />
 <h2 id="running-code">5. Running code</h2>
@@ -153,7 +159,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>A <strong>text cell</strong> holds formatted writing — headings, bold, lists, even math. You use these to label your work and write up your answers. <strong>Double-click</strong> a text cell to edit it; you’ll see the plain text with a few formatting marks. Press <strong>Shift + Enter</strong> to render it back to clean text.</p>
 <p><img src="Colab_images/text_cell.png" alt="A text cell: the marks you type on the left, the formatted result on the right" /></p>
 <p>The marks you’ll actually use:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>You type</th>
@@ -182,13 +188,13 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Math, rendered as <span class="math inline">\(100T + 30C\)</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>That last one is the same math notation used throughout the course notes. One <code>$</code> on each side puts math inside a sentence; two <code>$$</code> puts an equation on its own line. Anything fancier, just ask an AI assistant for “the LaTeX for ___” — it always knows.</p>
 <hr />
 <h2 id="handy-actions-youll-use-all-the-time">7. Handy actions you’ll use all the time</h2>
 <p>None of these are essential on day one, but you’ll reach for them constantly once you get going.</p>
 <p><strong>Running cells</strong></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -221,9 +227,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>Runtime → Interrupt execution</strong> (or click the <strong>■</strong> stop square where the play button was)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Clearing output</strong></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -244,10 +250,10 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>Edit → Clear all outputs</strong> — do this before submitting, so the file is clean and small</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Clearing output only hides results; it does <strong>not</strong> forget your variables. To also forget variables, restart the runtime (below).</p>
 <p><strong>Managing the runtime (session)</strong></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -277,9 +283,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Frees the computer; you’ll reconnect automatically next time you run a cell.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Working with cells</strong></p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -324,12 +330,12 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>Tools → Keyboard shortcuts</strong>, or press <strong>Ctrl + M</strong> then <strong>H</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><em>(On a Mac, use <strong>⌘ Cmd</strong> wherever this says <strong>Ctrl</strong>.)</em></p>
 <hr />
 <h2 id="a-few-python-basics-youll-actually-use">8. A few Python basics you’ll actually use</h2>
 <p>You do not need to <em>learn Python</em>. You need to recognize five things when you see them.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -369,7 +375,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Anything in quotes is text; no quotes is a number</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>That’s genuinely enough to read and run everything in Week 1.</p>
 <hr />
 <h2 id="walk-through-the-example-notebook">9. Walk through the example notebook</h2>
@@ -385,7 +391,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <hr />
 <h2 id="when-something-goes-wrong">10. When something goes wrong</h2>
 <p>Almost every early problem is one of these three:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -420,11 +426,11 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Reconnect and <strong>Runtime → Run all</strong> to rebuild everything</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Anything else: copy the red error message, paste it to an AI assistant with “what does this mean and how do I fix it,” and — if it’s still stuck — email the instructor with a link to your notebook.</p>
 <hr />
 <h2 id="quick-reference">Quick reference</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -489,7 +495,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td><strong>File → Save a copy in Drive</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <p><em>ISYE 504, Fall 2026 · Northern Illinois University · Dr. Ziteng Wang</em></p>
 <hr />
@@ -498,11 +504,44 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Week 3: Writing and solving models in AMPL – ISYE 504</title>
+<meta name="color-scheme" content="light dark">
+<title>Week 3: Models in AMPL – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk03_Notes_AMPL_and_Colab.md" download>Markdown</a> · <a href="ISYE504_Wk03_Notes_AMPL_and_Colab.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk03_Notes_AMPL_and_Colab.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk03_Notes_AMPL_and_Colab.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-3-writing-and-solving-models-in-ampl">Week 3: Writing and Solving Models in AMPL</h2>
@@ -35,7 +41,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <h2 id="why-a-modeling-language">1 Why a Modeling Language</h2>
 <p>Week 2 ended with five formulations and no way to solve any of them. A three-product model has an answer that can be found by hand with effort; the same model with three hundred products has an answer that cannot. Closing that gap is the entire subject of this week, and the gap is closed by software rather than by mathematics.</p>
 <p>There are three common ways to put a linear program into a computer, and they differ in what the human writes down.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -65,7 +71,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Another syntax to learn.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>This course uses the third route. The argument for it is narrow and worth stating precisely: <strong>in a modeling language, the thing typed on the screen is the formulation, not a program that builds the formulation.</strong> The line</p>
 <pre><code>subject to Capacity {d in DEPARTMENTS}:
     sum {p in PRODUCTS} usage[d,p] * Make[p] &lt;= capacity[d];</code></pre>
@@ -92,7 +98,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>In every notebook of this public edition the license line reads <code>YOUR-AMPL-LICENSE-UUID</code>, to be replaced with the UUID of the reader’s own license.</p>
 <h3 id="when-setup-fails">2.2 When setup fails</h3>
 <p>Three failures account for nearly all of them.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -122,12 +128,12 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>Check the UUID against your AMPL account and rerun</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>A notebook whose setup cell has not printed a success message will fail at every cell below it, and the messages produced there will describe the wrong problem.</p>
 <hr />
 <h2 id="writing-the-model-the-.mod-file">3 Writing the Model: the <code>.mod</code> File</h2>
 <p>An AMPL model file contains five kinds of declaration, in the order a reader would want them.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -167,7 +173,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>What must hold</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Note what a <code>.mod</code> file does <em>not</em> contain: numbers. It declares that a margin exists for every product without saying what any margin is. That absence is the point, and §5.3 returns to it.</p>
 <h3 id="the-kishwaukee-model-in-ampl">3.1 The Kishwaukee model in AMPL</h3>
 <p>The model is Week 2 §5.1 unchanged. Kishwaukee Fabrication makes a mounting bracket, a pump housing, and a drive frame; each consumes machining, welding, and inspection hours; capacity is fixed for the week; and a standing contract requires at least 120 brackets. In algebra, with products <span class="math inline">\(P\)</span> and departments <span class="math inline">\(D\)</span>:</p>
@@ -280,7 +286,7 @@ set PRODUCTS;
 <hr />
 <h2 id="loading-and-solving-seven-steps">6 Loading and Solving: Seven Steps</h2>
 <p>Every model in this course is solved by the same seven steps, in the same order.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -330,7 +336,7 @@ set PRODUCTS;
 <td>Read the objective and the plan, by name</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Steps 2 and 3 are separate calls to separate methods: <code>read</code> for structure, <code>read_data</code> for numbers. Reversing them, or omitting one, produces the error in §8.2.</p>
 <p><strong>Each model gets a fresh <code>AMPL()</code> object.</strong> Reusing one object across two models leaves the first model’s declarations in place, and the second model’s failures then describe entities that are not in its file. Step 1 is repeated in full for every model in this course.</p>
 <hr />
@@ -354,7 +360,7 @@ frame     60.0
 housing  150.0</code></pre>
 <p>Two hundred brackets, 150 housings, 60 frames, $15,700 a week — the Week 2 figure, now produced by the solver rather than asserted. All three departments are fully used; the contract floor of 120 brackets is not binding, since the plan makes 200 anyway.</p>
 <p>Now suppose Kishwaukee is asked to quote a fourth part, a valve body: $56 margin, 1.2 machining hours, 0.7 welding hours, 0.2 inspection hours. A second data file adds a member to <code>PRODUCTS</code>, a row to <code>margin</code>, and a column to <code>usage</code>. <strong>The model file is not opened.</strong> The answer:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -383,7 +389,7 @@ housing  150.0</code></pre>
 <td>$15,760</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The result is worth more attention than the mechanics that produced it. Adding a profitable new part is worth $60 a week, roughly four tenths of one percent, because the shop’s capacity has not changed and the valve can only be made by displacing something else. Bracket production falls to 120 — exactly the contract floor — so the standing agreement that cost nothing under the old product line has become the binding restriction under the new one. Neither outcome is visible in the input data, and both changed a business conclusion.</p>
 <hr />
 <h2 id="when-it-does-not-run">8 When It Does Not Run</h2>
@@ -426,7 +432,7 @@ Margin reported: 0</code></pre>
 <p>The lab’s closing exercise asks for exactly this, on a model deliberately chosen to make the error easy to miss. As always in this course, AI use is disclosed: name the tool, state what was asked, and keep a sharable link to the conversation.</p>
 <hr />
 <h2 id="summary-the-vocabulary-of-week-3">10 Summary — the Vocabulary of Week 3</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -495,7 +501,7 @@ Margin reported: 0</code></pre>
 <td>Reading one number, or a family of them, by its declared name.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The seven steps of §6 are the week’s operational content, and the discipline that matters most is step 6 before step 7.</p>
 <hr />
 <h2 id="practice-before-the-lab">Practice — Before the Lab</h2>
@@ -531,11 +537,44 @@ Margin reported: 0</code></pre>
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

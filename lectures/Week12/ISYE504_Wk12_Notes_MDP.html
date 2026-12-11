@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Week 12: Markov decision processes – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk12_Notes_MDP.md" download>Markdown</a> · <a href="ISYE504_Wk12_Notes_MDP.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk12_Notes_MDP.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk12_Notes_MDP.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-12-markov-decision-processes">Week 12: Markov Decision Processes</h2>
@@ -34,7 +40,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <hr />
 <h2 id="from-markov-chains-to-decisions">1 From Markov chains to decisions</h2>
 <p>Week 10 compared two actions for a single decision, using probabilities revised by evidence. Week 11 modeled a system that moves between states over time, without any decision: the chain was observed, not steered.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -63,7 +69,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>No decisions; the chain is only observed</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Many operating problems combine the two: the system evolves over time, and at each step a decision changes how it evolves. A model of this kind is a <strong>Markov decision process (MDP)</strong>.</p>
 <h3 id="the-markov-chain-version">1.1 The Markov chain version</h3>
 <p>The Week 11 print farm classifies a 3D printer after every job as <strong>Optimal (O)</strong>, <strong>Degraded (D)</strong> or <strong>Down (X)</strong>, with transition matrix</p>
@@ -71,7 +77,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p>That analysis contained an assumption that was never stated: nobody intervenes. The printer moves from state to state on its own, and its condition is only recorded.</p>
 <h3 id="adding-decisions">1.2 Adding decisions</h3>
 <p>Suppose instead that, after each job, the farm manager observes the printer’s condition and chooses one of three <strong>actions</strong>.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -101,14 +107,14 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>$200</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Each action leads to a different set of transition probabilities.</p>
 <p><span class="math display">\[P^{DN} = \begin{pmatrix} 0.7 &amp; 0.2 &amp; 0.1 \\ 0.3 &amp; 0.5 &amp; 0.2 \\ 0.2 &amp; 0.3 &amp; 0.5 \end{pmatrix}, \quad
 P^{PM} = \begin{pmatrix} 0.9 &amp; 0.1 &amp; 0.0 \\ 0.6 &amp; 0.3 &amp; 0.1 \\ 0.4 &amp; 0.4 &amp; 0.2 \end{pmatrix}, \quad
 P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05 \\ 0.70 &amp; 0.20 &amp; 0.10 \end{pmatrix}.\]</span></p>
 <p><span class="math inline">\(P^{DN}\)</span> is the Week 11 matrix: doing nothing leaves the printer to behave as before. Preventive maintenance improves the chance of staying in or returning to Optimal; major repair improves it further, at four times the cost.</p>
 <p>Each job also earns a revenue that depends on print quality.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>State</th>
@@ -129,7 +135,7 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 <td>$0 (no production)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The question is: <strong>in each state, which action should the manager choose to maximize the long-run net profit per job?</strong></p>
 <h3 id="why-this-is-harder-than-either-earlier-topic">1.3 Why this is harder than either earlier topic</h3>
 <p>The problem does not end after one decision, as the Week 10 problems did. Today’s action changes the probabilities of tomorrow’s state, which changes the next decision, and so on. And the transition probabilities are no longer fixed, as in Week 11: they depend on the actions chosen. The answer is therefore not a single action but a <strong>rule</strong> that states what to do in every state.</p>
@@ -140,7 +146,7 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 <p><strong>Actions.</strong> The choices available after the state is observed. For the printer, the three actions DN, PM and MR are available in every state. In some problems the available actions depend on the state; a printer that is Down could not be “kept printing,” for example.</p>
 <p><strong>Transition probabilities.</strong> For each action <span class="math inline">\(a\)</span>, the probability <span class="math inline">\(p_{ij}(a)\)</span> of moving from state <span class="math inline">\(i\)</span> to state <span class="math inline">\(j\)</span> in one step when action <span class="math inline">\(a\)</span> is taken. There is one transition matrix per action: <span class="math inline">\(P^{DN}\)</span>, <span class="math inline">\(P^{PM}\)</span> and <span class="math inline">\(P^{MR}\)</span>. The Markov property of Week 11 still holds, with the action added: the next state depends on the current state and the action taken in it, and on nothing earlier.</p>
 <p><strong>Rewards.</strong> The immediate payoff <span class="math inline">\(r(i, a)\)</span> of taking action <span class="math inline">\(a\)</span> in state <span class="math inline">\(i\)</span>. For the printer, the reward is the net profit of the next job, revenue less action cost.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -175,14 +181,14 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 <td><span class="math inline">\(0 - 200 = -\$200\)</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Where a problem is stated in costs, as the Week 11 printer was, the rewards are negative costs, and the best rule is the one with the lowest long-run cost. Nothing else changes.</p>
 <p>Decisions are made after every job, and the farm runs indefinitely. Throughout this course, rules are therefore compared by their <strong>long-run average reward per step</strong>.</p>
 <hr />
 <h2 id="policies">3 Policies</h2>
 <h3 id="a-policy-is-a-rule">3.1 A policy is a rule</h3>
 <p>In Week 10, the answer to a decision problem was a single action. In an MDP the answer is a <strong>policy</strong>: a rule that assigns one action to each state. A policy is written <span class="math inline">\(\delta\)</span>, with <span class="math inline">\(\delta(i)\)</span> the action taken in state <span class="math inline">\(i\)</span>. Four policies for the printer:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Policy</th>
@@ -217,7 +223,7 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 <td>MR</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The action depends only on the current state, not on the job number or on the printer’s history.</p>
 <h3 id="how-many-policies-there-are">3.2 How many policies there are</h3>
 <p>A policy makes one choice in each state. With three states and three actions available in each, the printer has</p>
@@ -247,7 +253,7 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 <p><span class="math display">\[\pi_B = (0.6778,\ 0.2222,\ 0.1000).\]</span></p>
 <p><span class="math display">\[g_B = 0.6778(100) + 0.2222(10) + 0.1000(-200) = 67.78 + 2.22 - 20.00 = \$50.00 \text{ per job}.\]</span></p>
 <h3 id="comparing-the-two">4.5 Comparing the two</h3>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Policy</th>
@@ -273,13 +279,13 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 <td>$50.00</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Policy B keeps the printer Optimal far more often (67.8% of jobs against 46.3%) and cuts the share of Down jobs by more than half, yet it earns less, because the maintenance it pays for costs more than the extra output it buys. <strong>More maintenance is not always better.</strong> The best policy balances the cost of intervening against the value of the better states that intervention produces.</p>
 <hr />
 <h2 id="finding-the-best-policy-by-enumeration">5 Finding the best policy by enumeration</h2>
 <h3 id="evaluate-all-27-policies">5.1 Evaluate all 27 policies</h3>
 <p>For a problem this small, the best policy is found by evaluating every policy as in §4 and choosing the one with the largest <span class="math inline">\(g\)</span>. The lab notebook does this in a few lines. The results, best first:</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 12%" />
 <col style="width: 12%" />
@@ -414,7 +420,7 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 <td>−$102.42</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="reading-the-result">5.2 Reading the result</h3>
 <ol type="1">
 <li><strong>At these costs, the best policy is to never maintain</strong>, at $65.37 per job. Preventive maintenance in the Down state comes close ($64.75), but no form of maintenance pays for itself.</li>
@@ -426,7 +432,7 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 <p>Enumeration works here because there are only 27 policies, each needing one small linear system. The number of policies multiplies with every state added (§3.2), and a realistic model has far more policies than any computer could list. <strong>Enumeration is not how large MDPs are solved in practice.</strong> Larger problems are solved by methods that improve a policy step by step without listing all the others, such as dynamic programming; those methods are beyond the scope of this course. What carries over to a problem of any size is §4: any recommended policy, however it was found, induces a Markov chain whose long-run average reward can be computed and compared with the alternatives.</p>
 <hr />
 <h2 id="where-mdps-appear">6 Where MDPs appear</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -479,11 +485,11 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 <td>Maximize risk-adjusted return</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Reinforcement learning, the technique behind game-playing programs and the fine-tuning of large language models, solves MDPs whose transition probabilities are unknown and must be learned from experience.</p>
 <hr />
 <h2 id="summary">Summary</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -524,7 +530,7 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 <td>Evaluate every policy and choose the best; possible only for small problems</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Three points carry the week.</p>
 <ol type="1">
 <li>An MDP adds decisions to a Markov chain: one transition matrix and one reward for each action.</li>
@@ -552,11 +558,44 @@ P^{MR} = \begin{pmatrix} 0.95 &amp; 0.05 &amp; 0.0 \\ 0.85 &amp; 0.10 &amp; 0.05
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>

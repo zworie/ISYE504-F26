@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Week 6: Solving integer models – ISYE 504</title>
 <meta name="description" content="ISYE 504 · Operations Research Models for ISYE Applications">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../assets/style.css">
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
-<body>
-<header class="bar">
-  <div class="wrap">
-    <a class="course" href="../../index.html"><b>ISYE 504</b><span>Operations Research Models for ISYE Applications</span></a>
-    <nav><a href="../../index.html">Home</a><a href="../../weeks.html" class="on">Weeks</a><a href="../../homework.html">Homework</a><a href="../../resources.html">Resources</a><a href="../../project/ISYE504_Project_Requirements.html">Project</a><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></nav>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html"><span class="logo" aria-hidden="true">504</span><span class="brand-text"><b>ISYE 504</b><small>OR Models for ISYE Applications</small></span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+      <ul id="site-menu" class="site-menu" popover="auto"><li><a href="../../index.html">Home</a></li><li><a href="../../weeks.html" aria-current="page">Weeks</a></li><li><a href="../../homework.html">Homework</a></li><li><a href="../../resources.html">Resources</a></li><li><a href="../../project/ISYE504_Project_Requirements.html">Project</a></li><li><a href="../../syllabus/ISYE504_Syllabus_Fall2026.html">Syllabus</a></li></ul>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-<p class="docbar"><a href="../../weeks.html">← Weeks</a><span>Download: <a href="ISYE504_Wk06_Notes_Solving_Integer_Models.md" download>Markdown</a> · <a href="ISYE504_Wk06_Notes_Solving_Integer_Models.pdf" download>PDF</a></span></p>
+<main id="main" class="wrap">
+<div class="docbar"><a class="back" href="../../weeks.html">← Weeks</a><span class="dl"><a class="pill" href="ISYE504_Wk06_Notes_Solving_Integer_Models.pdf" download>PDF</a> <a class="pill" href="ISYE504_Wk06_Notes_Solving_Integer_Models.md" download>Markdown</a></span></div>
 <article class="prose">
 <h1 id="isye-504-operations-research-models-for-isye-applications-lecture-notes">ISYE 504: Operations Research Models for ISYE Applications — Lecture Notes</h1>
 <h2 id="week-6-solving-integer-models">Week 6: Solving Integer Models</h2>
@@ -99,7 +105,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 \end{aligned}
 \]</span></p>
 <p>Demand is in thousands of units, so the objective is in thousands of dollars per year. The model has 50 site variables, <span class="math inline">\(50 \times 250 = 12{,}500\)</span> assignment variables, and 300 constraints. The lab builds it in AMPL under the following names.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Symbol</th>
@@ -139,7 +145,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>$ per unit from site <span class="math inline">\(i\)</span> to zone <span class="math inline">\(j\)</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The relaxation of this model solves in a tenth of a second and gives $5,546,848 per year, a lower bound on every network Plano could build.</p>
 <h3 id="one-solve-watched-from-start-to-finish">4.2 One solve, watched from start to finish</h3>
 <p>Figure 2 follows the two numbers of §3.3 through a single Gurobi solve of the Midwest model on a two-core computer.</p>
@@ -160,7 +166,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 \]</span></p>
 <p>At the first moment above, the gap is <span class="math inline">\((5{,}882.703 - 5{,}588.634)/5{,}882.703 = 5.0\%\)</span>. The gap has a precise meaning that managers can use directly. Because the optimum lies between the incumbent and the bound, the incumbent can exceed the optimum by at most the difference between the two. A 5% gap on this model is therefore a guarantee: the network in hand costs no more than $294,069 per year above the best possible network. It is not an estimate of how far from optimal the network actually is. It is a ceiling on that distance.</p>
 <p>The actual distances are known here only because the solve was allowed to finish. The first two rows come from separate runs stopped at those settings, so their bounds differ slightly from the bounds in the log of the full solve at the same moments (§5.3).</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 12%" />
 <col style="width: 12%" />
@@ -215,7 +221,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>—</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Three observations follow from the table.</p>
 <ul>
 <li><strong>The guarantee is often pessimistic.</strong> The 5% answer was actually 2.1% from optimal, and the 1% answer 0.67%. In this solve the bound was the slower of the two numbers to move, so the gap overstated the true distance. That is common but not a rule, and the true distance cannot be known without closing the gap.</li>
@@ -241,7 +247,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <p><code>TotalCost</code> is the name of the objective in the <code>.mod</code> file, so the suffixes <code>.bestbound</code> and <code>.relmipgap</code> attach to it in the same way that <code>.dual</code> attached to a constraint in Week 4. The setting must be written in full as <code>mip:bestbound=1</code>. A shortened <code>bestbound=1</code> is accepted without complaint but is interpreted as a different option, and the bound is then unavailable.</p>
 <h3 id="the-status-solved-and-limit">5.2 The status: “solved” and “limit”</h3>
 <p>Week 3 established that <code>solve_result</code> is read before anything else. For integer models two values matter.</p>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -271,7 +277,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 <td>None.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>A run that ends at the time limit with an incumbent prints, for example, <code>time limit, feasible solution</code> as its message. A run that ends at the time limit before any incumbent exists has no plan to report at all, and the values printed for the variables are not a plan. A notebook written to stop whenever the status is not <code>solved</code> will discard every time-limited answer, including good ones. The lab’s notebook accepts both <code>solved</code> and <code>limit</code> and then reads the gap.</p>
 <p><strong><code>solved</code> does not mean optimal.</strong> When <code>mipgap=0.05</code> is set, Gurobi stops at a 5% gap, AMPL reports <code>solve_result</code> as <code>solved</code>, and Gurobi’s message reads <code>optimal solution; objective 5882.703</code>. The word “optimal” in that message means optimal <em>within the tolerance requested</em>. A reader who sees only the status and the message, and not the settings or the gap, will take a network that is $122,671 a year from the best as the best. This is a common misreading of integer solver output, and an AI tool given only the printed output can easily repeat it.</p>
 <h3 id="the-log-optional-reading">5.3 The log <em>(optional reading)</em></h3>
@@ -338,7 +344,7 @@ subject to Capacity {i in SITES}:
 <p>The correction is the one missing factor: <code>&lt;= capacity[i] * Open[i]</code>. With it, the model returns $311,400 and the three-site network of Week 5.</p>
 <hr />
 <h2 id="summary-the-vocabulary-of-week-6">8 Summary — the Vocabulary of Week 6</h2>
-<table>
+<div class="table-scroll" tabindex="0"><table>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -387,7 +393,7 @@ subject to Capacity {i in SITES}:
 <td>A time or work limit was reached first. The gap states the quality of the plan returned.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Three points carry the week.</p>
 <ol type="1">
 <li>An integer solver’s work consists of finding good plans and proving that no better plan exists. The second often takes longer than the first.</li>
@@ -429,11 +435,44 @@ subject to Capacity {i in SITES}:
 
 </article>
 </main>
-<footer class="foot">
+<footer class="site-footer">
   <div class="wrap">
-    <span>ISYE 504 · Northern Illinois University · Fall 2026 · Dr. Ziteng Wang</span>
-    <span><a href="https://github.com/zworie/ISYE504-F26">Source on GitHub</a> · Content <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · Code <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT</a></span>
+    <span>NIU · Fall 2026 · Dr. Ziteng Wang</span>
+    <span><a href="https://github.com/zworie/ISYE504-F26">GitHub</a> · <a href="../../LICENSE-CONTENT.html">CC BY-NC-SA 4.0</a> · <a href="https://github.com/zworie/ISYE504-F26/blob/main/LICENSE">MIT (code)</a></span>
   </div>
 </footer>
+<script>
+(() => {
+  const header = document.querySelector('.site-header');
+  const inner = header.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const setHeight = () => document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  new ResizeObserver(setHeight).observe(header);
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    menu.removeAttribute('popover');
+    header.classList.add('is-wide', 'no-popover');
+    return;
+  }
+  let lastWidth = 0;
+  const layout = () => {
+    const width = header.clientWidth;
+    const wide = header.classList.contains('is-wide');
+    if (!wide && width <= lastWidth) return;
+    lastWidth = width;
+    const wasOpen = menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+    if (inner.scrollWidth > inner.clientWidth) {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(header);
+  ro.observe(menu);
+})();
+</script>
 </body>
 </html>
